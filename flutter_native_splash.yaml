@@ -1,16 +1,14 @@
-# Regenerate with `fvm dart run flutter_native_splash:create`. Verified with
-# 2.4.8: Android styles.xml is only patched inside LaunchTheme, so the manual
-# #070A17 NormalTheme windowBackground in values*/styles.xml survives. The tool
-# does rewrite ios/Runner/Base.lproj/LaunchScreen.storyboard with a white view
-# backgroundColor (no option for it while background_image is set; `color`
-# and `background_image` are mutually exclusive). The full-screen #070A17
-# background image covers it, but restore red/green/blue="0.02745/0.03922/0.09020" there after
-# regenerating to keep the manual override.
+# Regenerate with `fvm dart run flutter_native_splash:create`.
+# Verified with 2.4.8: Android styles.xml is only patched inside LaunchTheme,
+# so the manual #070A17 NormalTheme windowBackground in values*/styles.xml survives.
+# The tool rewrites ios/Runner/Base.lproj/LaunchScreen.storyboard view
+# backgroundColor to white; restore red="0.027" green="0.039" blue="0.090"
+# after regenerating (the yaml header comment is updated to say so).
 flutter_native_splash:
-  background_image: assets/splash_background.png
-  background_image_dark: assets/splash_background.png
-  image: assets/splash.png
-  image_dark: assets/splash.png
+  color: "#070A17"
+  color_dark: "#070A17"
+  image: assets/brand/splash_wheel.png
+  image_dark: assets/brand/splash_wheel.png
 
   android: true
   ios: true
@@ -23,7 +21,6 @@ flutter_native_splash:
   android_12:
     color: "#070A17"
     color_dark: "#070A17"
-    image: assets/splash.png
-    image_dark: assets/splash.png
-    icon_background_color: "#070A17"
-    icon_background_color_dark: "#070A17"
+    image: assets/brand/splash_android12.png
+    image_dark: assets/brand/splash_android12.png
+    # No icon_background_color so the wheel sits directly on the night background

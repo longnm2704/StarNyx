@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StarNyx foreground">
+  <defs>
+    <radialGradient id="snxGlow">
+      <stop offset="0" stop-color="#F4C46A" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#F4C46A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="piscesGlow">
+      <stop offset="0" stop-color="#F4C46A" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#F4C46A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wheel scaled to fit within 640px circle (626px diameter = 66/108 * 1024) -->
+  <!-- Center at 512,512, scale factor such that outer ring at r=420 becomes ~313 -->
+  <!-- Scale factor = 313/420 = 0.745 -->
+  <!-- Actually, the safe zone is 66dp out of 108dp = 66/108 * 1024 = 626px diameter = 313px radius -->
+  <!-- The outer ring is at r=420, so we need to scale by 313/420 = 0.745 -->
+
+  <g transform="translate(512 512) scale(0.745) translate(-512 -512)">
+    <!-- Outer ring at r=420 -->
+    <circle cx="512" cy="512" r="420" fill="none" stroke="#B4BEFF" stroke-opacity="0.16" stroke-width="5"/>
+
+    <!-- Dashed ring at r=232 -->
+    <circle cx="512" cy="512" r="232" fill="none" stroke="#B4BEFF" stroke-opacity="0.18" stroke-width="4" stroke-dasharray="6 18"/>
+
+    <!-- Gold glow at r=200 -->
+    <circle cx="512" cy="512" r="200" fill="url(#snxGlow)"/>
+
+    <!-- Gold disc at r=140 (10% opacity) -->
+    <circle cx="512" cy="512" r="140" fill="#F4C46A" fill-opacity="0.10"/>
+
+    <!-- 4-point gold sparkle -->
+    <path d="M512 392c7 101 37 131 138 138-101 7-131 37-138 138-7-101-37-131-138-138 101-7 131-37 138-138Z" fill="#F4C46A" transform="translate(0 -18)"/>
+
+    <!-- 12 zodiac glyphs on r=330 -->
+    <g transform="translate(464 134) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11.9999 20V18.3309M11.9999 18.3309C11.9999 13.8055 10.8323 9.34991 8.6101 5.38638C7.72498 3.80769 5.53616 3.52069 4.26307 4.81821C3.47195 5.6245 3.27535 6.82962 3.77032 7.83856L4.24004 8.79602M11.9999 18.3309C11.9999 13.8055 13.1677 9.34991 15.3899 5.38638C16.275 3.80769 18.4638 3.52069 19.7369 4.81821C20.528 5.6245 20.7247 6.82962 20.2297 7.83856L19.76 8.79602"/>
+    </g>
+
+    <g transform="translate(629 178.2) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="15" r="6" stroke="#7D85AA" stroke-width="1.9"/>
+      <path d="M18 3C18 6.31371 15.3137 9 12 9C8.68629 9 6 6.31371 6 3" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(749.8 299) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 3C6.15142 4.87032 8.94579 6 12 6C15.0542 6 17.8486 4.87032 20 3" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M20 21C17.8486 19.1297 15.0542 18 12 18C8.94579 18 6.15142 19.1297 4 21" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M15 6V18" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 5.99982V17.9998" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(794 464) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6.5" cy="9.5" r="3.5" stroke="#7D85AA" stroke-width="1.9"/>
+      <circle cx="17.5" cy="14.5" r="3.5" transform="rotate(180 17.5 14.5)" stroke="#7D85AA" stroke-width="1.9"/>
+      <path d="M3 9.5C3 5.91015 7.02944 3 12 3C15.4829 3 18.5038 4.42887 20 6.51924" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M21 14.5C21 18.0899 16.9706 21 12 21C8.51707 21 5.49623 19.5711 4 17.4808" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(749.8 629) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 18C8.65685 18 10 16.6569 10 15C10 13.3431 8.65685 12 7 12C5.34315 12 4 13.3431 4 15C4 16.6569 5.34315 18 7 18Z" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20.75 18C20.75 17.5858 20.4142 17.25 20 17.25C19.5858 17.25 19.25 17.5858 19.25 18H20H20.75ZM9.25 15C9.25 15.4142 9.58579 15.75 10 15.75C10.4142 15.75 10.75 15.4142 10.75 15H10H9.25ZM20 18H19.25C19.25 19.2426 18.2426 20.25 17 20.25V21V21.75C19.0711 21.75 20.75 20.0711 20.75 18H20ZM17 21V20.25C15.7574 20.25 14.75 19.2426 14.75 18H14H13.25C13.25 20.0711 14.9289 21.75 17 21.75V21ZM10 15H10.75C10.75 12.932 10.4906 11.3788 10.2354 10.1029C9.97442 8.79784 9.75 7.90361 9.75 7H9H8.25C8.25 8.09639 8.52558 9.20216 8.76456 10.3971C9.00939 11.6212 9.25 13.068 9.25 15H10ZM9 7H9.75C9.75 5.20507 11.2051 3.75 13 3.75V3V2.25C10.3766 2.25 8.25 4.37665 8.25 7H9ZM13 3V3.75C14.7949 3.75 16.25 5.20507 16.25 7H17H17.75C17.75 4.37665 15.6234 2.25 13 2.25V3ZM17 7H16.25C16.25 9.33077 15.5588 10.958 14.819 12.5607C14.0832 14.1549 13.25 15.8067 13.25 18H14H14.75C14.75 16.1933 15.4168 14.8451 16.181 13.1893C16.9412 11.542 17.75 9.66923 17.75 7H17Z" fill="#7D85AA"/>
+    </g>
+
+    <g transform="translate(629 749.8) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 17V6.99998C6 5.34313 4.65685 3.99999 3 4" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 4C19.3431 4 18 5.34313 18 6.99998V16.4828" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 17V6.5C18 5.11929 19.1193 4 20.5 4C21.8807 4 23 5.11929 23 6.5V15C23 16.1046 22.1046 17 21 17L16 17" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19 14C19 14 22.006 16.2139 22.006 17.006C22.006 17.7981 19 20.0119 19 20.0119" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(464 794) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 15H5.95405C6.95019 15 7.44825 15 7.59776 14.7899C7.74728 14.5798 7.54483 13.9962 7.13995 12.8291C6.9567 12.3008 6.85714 11.7335 6.85714 11.1429C6.85714 8.30254 9.15968 6 12 6C14.8403 6 17.1429 8.30254 17.1429 11.1429C17.1429 11.7335 17.0433 12.3008 16.8601 12.8291C16.4552 13.9962 16.2527 14.5798 16.4022 14.7899C16.5517 15 17.0498 15 18.0459 15H21" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 18H21" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(299 749.8) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 3.99999C3.65685 3.99998 5 5.34312 5 6.99997V17" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 17V6.5C5 5.11929 6.11929 4 7.5 4C8.88071 4 10 5.11929 10 6.5V16.4828" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 17V6.5C10 5.11929 11.1193 4 12.5 4C13.8807 4 15 5.11929 15 6.5V15C15 16.1046 15.8954 17 17 17L22 17" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19 14C19 14 22.006 16.2139 22.006 17.006C22.006 17.7981 19 20.0119 19 20.0119" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(178.2 629) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 21L20 4" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M7 9L15 17" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 3.44251C13 3.44251 19.5617 2.44682 20.5574 3.44257C21.5532 4.43833 20.5574 11 20.5574 11" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(134 464) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.99979 4C4.62074 4 5.93478 5.31404 5.93478 6.935V17.4783" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5.93359 17.4783V8.03271C5.93359 5.8055 7.7391 4 9.96631 4C12.1935 4 13.999 5.80551 13.999 8.03271V17C13.999 18.6569 12.6559 20 10.999 20" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 15.5C21 17.433 19.433 19 17.5 19C15.567 19 14 17.433 14 15.5C14 13.567 15.567 12 17.5 12C19.433 12 21 13.567 21 15.5Z" stroke="#7D85AA" stroke-width="1.9"/>
+    </g>
+
+    <g transform="translate(178.2 299) scale(4)" fill="none" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10l3-3 3 3 3-3 3 3 3-3 3 3M3 16l3-3 3 3 3-3 3 3 3-3 3 3" stroke="#7D85AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Pisces - GOLD with glow -->
+    <g transform="translate(299 178.2) scale(4)" fill="none" stroke="#F4C46A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 4c4 4 4 12 0 16M18 4c-4 4-4 12 0 16M6 12h12"/>
+    </g>
+    <!-- Pisces glow -->
+    <circle cx="347" cy="226.2" r="70" fill="url(#piscesGlow)"/>
+  </g>
+</svg>
