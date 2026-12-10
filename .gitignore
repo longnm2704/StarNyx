@@ -50,3 +50,6 @@ app.*.map.json
 
 # Local MCP secrets
 .env.github-mcp
+
+# Designs
+/docs/designs
