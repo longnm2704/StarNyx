@@ -119,7 +119,8 @@ class HomeShellView extends StatelessWidget {
         children: <Widget>[
           _HeaderGlow(color: accentColor),
           SafeArea(
-            child: Center(
+            child: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: SingleChildScrollView(
@@ -136,15 +137,17 @@ class HomeShellView extends StatelessWidget {
                         ),
                         child: Row(
                           children: <Widget>[
-                            Flexible(
-                              child: _HabitPill(
-                                habit: activeStarnyx,
-                                color: accentColor,
-                                onPressed: onSearchPressed,
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: _HabitPill(
+                                  habit: activeStarnyx,
+                                  color: accentColor,
+                                  onPressed: onSearchPressed,
+                                ),
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            const Spacer(),
                             AppProfileButton(
                               onPressed: onProfilePressed,
                               inkKey: const Key('home-profile-button'),
