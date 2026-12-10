@@ -792,7 +792,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-E - Habit List
 
-- [ ] **STX-N010**: Habit list ("Chòm sao của bạn")
+- [x] **STX-N010**: Habit list ("Chòm sao của bạn")
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `02_habit_list.png`, `Habits.dc.html`
   - Files: `lib/features/habits/presentation/pages/habit_list_page.dart`

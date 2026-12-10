@@ -251,20 +251,14 @@
     "settings": "Cài đặt"
   },
   "habits": {
-    "title": "Bảng thói quen",
-    "subtitle": "Chuyển, viết hoặc điều chỉnh",
-    "active_pill": "Đang tập trung",
-    "settings_action": "Cài đặt",
-    "journal_action": "Nhật ký",
+    "title": "Chòm sao của bạn",
+    "subtitle": "Chạm để chuyển · Hôm nay đã thắp {} / {}",
     "add_action": "Thói quen mới",
-    "your_habits": "Các thói quen của bạn",
-    "edit": "Sửa",
+    "edit": "Sửa thứ tự",
     "done": "Xong",
     "edit_habit_semantics": "Sửa {}",
     "reorder_habit_semantics": "Sắp xếp lại {}",
     "active_habit_semantics": "Đang tập trung: {}",
-    "no_description": "Chưa có mô tả",
-    "footer": "HÔM NAY {}/{} ĐÃ XONG",
     "empty_title": "Chưa có thói quen",
     "empty_message": "Thêm thói quen đầu tiên để bắt đầu một nhịp điệu yên tĩnh mỗi ngày.",
     "empty_action": "Tạo thói quen",
@@ -272,7 +266,12 @@
     "load_error_message": "Đã xảy ra lỗi khi đọc thói quen trên thiết bị.",
     "retry": "Thử lại",
     "select_error": "Không thể chuyển thói quen.",
-    "order_error": "Không thể lưu thứ tự mới."
+    "order_error": "Không thể lưu thứ tự mới.",
+    "streak": {
+      "one": "{} ngày liền",
+      "other": "{} ngày liền"
+    },
+    "no_streak": "chưa có chuỗi"
   },
   "overview": {
     "title": "Tổng quan",

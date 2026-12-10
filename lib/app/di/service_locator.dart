@@ -276,6 +276,10 @@ void _registerBlocFactories() {
       saveStarNyxOrderUseCase: serviceLocator<SaveStarNyxOrderUseCase>(),
       countHabitsCompletedOnDateUseCase:
           serviceLocator<CountHabitsCompletedOnDateUseCase>(),
+      loadProgressStatsUseCase:
+          serviceLocator<LoadStarNyxProgressStatsUseCase>(),
+      loadCompletionDatesUseCase:
+          serviceLocator<LoadStarNyxCompletionDatesForYearUseCase>(),
       logger: serviceLocator<AppLogService>(),
     ),
   );

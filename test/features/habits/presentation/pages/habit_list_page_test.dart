@@ -48,14 +48,11 @@ void main() {
       await tester.tap(find.byKey(const Key('open-populated')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Habit deck'), findsOneWidget);
-      expect(find.text('Current focus'), findsOneWidget);
+      expect(find.text('Your constellations'), findsOneWidget);
       expect(find.text('Hydrate'), findsOneWidget);
       expect(find.text('Read'), findsWidgets);
-      expect(find.text('09:00 · Drink water'), findsOneWidget);
-      expect(find.text('TODAY 1/2 DONE'), findsOneWidget);
-      expect(find.byKey(const Key('habit-list-settings')), findsOneWidget);
-      expect(find.byKey(const Key('habit-list-journal')), findsOneWidget);
+      expect(find.text('Tap to switch · 1 / 2 lit today'), findsOneWidget);
+      expect(find.text('no streak yet'), findsWidgets);
       expect(find.byKey(const Key('habit-list-add')), findsOneWidget);
       expect(find.byKey(const Key('habit-list-edit-1')), findsOneWidget);
       expect(find.byKey(const Key('habit-list-edit-2')), findsOneWidget);
@@ -72,7 +69,7 @@ void main() {
       await tester.pump();
       await drag.moveBy(const Offset(0, 100));
       await tester.pump(const Duration(milliseconds: 120));
-      await drag.moveBy(const Offset(0, 60));
+      await drag.moveBy(const Offset(0, 120));
       await tester.pump(const Duration(milliseconds: 120));
       await drag.up();
       await tester.pumpAndSettle();
@@ -101,7 +98,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('starnyx-form-close')));
       await tester.pumpAndSettle();
-      expect(find.text('Habit deck'), findsOneWidget);
+      expect(find.text('Your constellations'), findsOneWidget);
 
       // ── Empty state ─────────────────────────────────────────────────────
       await tester.tap(find.byKey(const Key('habit-list-back')));
@@ -111,7 +108,6 @@ void main() {
 
       expect(find.text('No habits yet'), findsOneWidget);
       expect(find.text('Create habit'), findsOneWidget);
-      expect(find.text('TODAY 0/0 DONE'), findsNothing);
 
       // ── Selecting a row stores the active habit and pops ────────────────
       await tester.tap(find.byKey(const Key('habit-list-back')));
@@ -153,7 +149,7 @@ void main() {
     await tester.pump();
     await drag.moveBy(const Offset(0, 100));
     await tester.pump(const Duration(milliseconds: 120));
-    await drag.moveBy(const Offset(0, 60));
+    await drag.moveBy(const Offset(0, 120));
     await tester.pump(const Duration(milliseconds: 120));
     await drag.up();
     await tester.pumpAndSettle();

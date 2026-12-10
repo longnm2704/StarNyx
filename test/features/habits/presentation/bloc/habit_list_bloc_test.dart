@@ -7,6 +7,9 @@ import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:starnyx/domain/repositories/starnyx_repository.dart';
 import 'package:starnyx/domain/usecases/count_habits_completed_on_date_use_case.dart';
 import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
+import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
+import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
+import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
 import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
 import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
 import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
@@ -25,6 +28,11 @@ class _MockSaveOrder extends Mock implements SaveStarNyxOrderUseCase {}
 class _MockCount extends Mock implements CountHabitsCompletedOnDateUseCase {}
 
 class _MockRepository extends Mock implements StarNyxRepository {}
+
+class _MockStats extends Mock implements LoadStarNyxProgressStatsUseCase {}
+
+class _MockDates extends Mock
+    implements LoadStarNyxCompletionDatesForYearUseCase {}
 
 StarNyx _habit(String id) => StarNyx(
   id: id,
@@ -172,6 +180,65 @@ void main() {
       await SaveStarNyxOrderUseCase(repository)(<String>['b', 'a']);
 
       verify(() => repository.reorderStarnyxs(<String>['b', 'a'])).called(1);
+    },
+  );
+
+  test(
+    'loads each habit streak and the last 7 days across a year edge',
+    () async {
+      final stats = _MockStats();
+      final dates = _MockDates();
+      when(
+        () => stats(
+          starnyxId: any(named: 'starnyxId'),
+          year: any(named: 'year'),
+          today: any(named: 'today'),
+        ),
+      ).thenAnswer(
+        (_) async => const StarNyxProgressStats(
+          currentStreak: 3,
+          longestStreak: 3,
+          totalCompletedCount: 3,
+          completedCountForYear: 1,
+          validDayCountForYear: 2,
+          completionRateForYear: 0.5,
+        ),
+      );
+      when(
+        () => dates(starnyxId: any(named: 'starnyxId'), year: 2025),
+      ).thenAnswer((_) async => <DateTime>[DateTime(2025, 12, 31)]);
+      when(
+        () => dates(starnyxId: any(named: 'starnyxId'), year: 2026),
+      ).thenAnswer((_) async => <DateTime>[DateTime(2026, 1, 2)]);
+      final weekBloc = HabitListBloc(
+        loadStarnyxsUseCase: load,
+        loadActiveStarNyxUseCase: loadActive,
+        selectActiveStarNyxUseCase: select,
+        saveStarNyxOrderUseCase: saveOrder,
+        countHabitsCompletedOnDateUseCase: count,
+        loadProgressStatsUseCase: stats,
+        loadCompletionDatesUseCase: dates,
+        nowBuilder: () => DateTime(2026, 1, 2, 10),
+      );
+      addTearDown(weekBloc.close);
+
+      weekBloc.add(const HabitListLoadRequested());
+      final state = await weekBloc.stream.firstWhere(
+        (s) => s.status == HabitListStatus.success,
+      );
+
+      // Week = 27 Dec .. 2 Jan, oldest first.
+      expect(state.habitWeeks['1']?.streak, 3);
+      expect(state.habitWeeks['1']?.days, <bool>[
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+      ]);
+      expect(state.habitWeeks.keys, <String>['1', '2']);
     },
   );
 }

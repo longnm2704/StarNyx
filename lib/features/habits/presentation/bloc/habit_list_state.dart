@@ -6,6 +6,9 @@ enum HabitListStatus { initial, loading, success, failure }
 
 const Object _unset = Object();
 
+/// Current streak and the last 7 days (oldest first, true = lit) of a habit.
+typedef HabitWeek = ({int streak, List<bool> days});
+
 /// State for the full-screen habit list.
 ///
 /// [selectionFeedbackCount] and [orderFeedbackCount] increment on every
@@ -21,6 +24,7 @@ class HabitListState extends Equatable {
     this.orderStatus = AsyncStatus.idle,
     this.selectionFeedbackCount = 0,
     this.orderFeedbackCount = 0,
+    this.habitWeeks = const <String, HabitWeek>{},
   });
 
   final HabitListStatus status;
@@ -31,6 +35,9 @@ class HabitListState extends Equatable {
   final AsyncStatus orderStatus;
   final int selectionFeedbackCount;
   final int orderFeedbackCount;
+
+  /// Per habit id; missing when it could not be loaded.
+  final Map<String, HabitWeek> habitWeeks;
 
   bool get isEmpty => status == HabitListStatus.success && habits.isEmpty;
 
@@ -53,6 +60,7 @@ class HabitListState extends Equatable {
     AsyncStatus? orderStatus,
     int? selectionFeedbackCount,
     int? orderFeedbackCount,
+    Map<String, HabitWeek>? habitWeeks,
   }) {
     return HabitListState(
       status: status ?? this.status,
@@ -66,6 +74,7 @@ class HabitListState extends Equatable {
       selectionFeedbackCount:
           selectionFeedbackCount ?? this.selectionFeedbackCount,
       orderFeedbackCount: orderFeedbackCount ?? this.orderFeedbackCount,
+      habitWeeks: habitWeeks ?? this.habitWeeks,
     );
   }
 
@@ -78,6 +87,7 @@ class HabitListState extends Equatable {
     selectionStatus,
     orderStatus,
     selectionFeedbackCount,
+    habitWeeks,
     orderFeedbackCount,
   ];
 }

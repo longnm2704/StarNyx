@@ -202,7 +202,7 @@ class _HabitListPageState extends State<HabitListPage> {
                     return ReorderableListView.builder(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.pageHorizontal,
-                        AppSpacing.xs,
+                        AppSpacing.pageTop,
                         AppSpacing.pageHorizontal,
                         AppSpacing.xl,
                       ),
@@ -216,7 +216,7 @@ class _HabitListPageState extends State<HabitListPage> {
                               color: Colors.transparent,
                               elevation: 8,
                               borderRadius: BorderRadius.circular(
-                                AppRadius.stat,
+                                AppRadius.card,
                               ),
                               child: child,
                             );
@@ -225,9 +225,10 @@ class _HabitListPageState extends State<HabitListPage> {
                         final habit = habits[index];
                         return Padding(
                           key: ValueKey<String>('habit-list-row-${habit.id}'),
-                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          padding: const EdgeInsets.only(bottom: 10),
                           child: _HabitRow(
                             habit: habit,
+                            week: state.habitWeeks[habit.id],
                             isActive: habit.id == state.activeHabitId,
                             isReorderMode: _isReorderMode,
                             dragIndex: index,
@@ -250,243 +251,70 @@ class _HabitListPageState extends State<HabitListPage> {
   }
 
   Widget _buildHeader(BuildContext context, HabitListState state) {
-    final activeHabit = state.activeHabit;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppPageHeader(
-          title: 'habits.title'.tr(),
-          subtitle: 'habits.subtitle'.tr(),
-          backKey: const Key('habit-list-back'),
-          centerTitle: true,
-          onBack: _pop,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        if (activeHabit != null) ...<Widget>[
-          _ActiveHabitPill(habit: activeHabit),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ActionTile(
-                tileKey: const Key('habit-list-settings'),
-                icon: HugeIconsStrokeRounded.strokeRoundedSettings01,
-                semanticsLabel: 'habits.settings_action'.tr(),
-                onPressed: () => _pop(HabitListExitAction.settingsRequested),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _ActionTile(
-                tileKey: const Key('habit-list-journal'),
-                icon: HugeIconsStrokeRounded.strokeRoundedBookOpen01,
-                semanticsLabel: 'habits.journal_action'.tr(),
-                onPressed: () => _pop(HabitListExitAction.journalRequested),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _ActionTile(
-                tileKey: const Key('habit-list-add'),
-                icon: HugeIconsStrokeRounded.strokeRoundedPlus,
-                semanticsLabel: 'habits.add_action'.tr(),
-                onPressed: _openCreate,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                'habits.your_habits'.tr(),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            TextButton.icon(
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppPageHeader(
+            title: 'habits.title'.tr(),
+            backKey: const Key('habit-list-back'),
+            onBack: _pop,
+            trailing: TextButton(
               key: const Key('habit-list-edit-toggle'),
               onPressed: state.habits.length > 1
                   ? () => _toggleReorderMode(state.habits)
                   : null,
-              icon: AppIcon(
-                icon: _isReorderMode
-                    ? HugeIconsStrokeRounded.strokeRoundedCheckmarkCircle02
-                    : HugeIconsStrokeRounded.strokeRoundedDragDropVertical,
-                size: 16,
-                color: _isReorderMode ? AppColors.primary : AppColors.primary,
+              style: TextButton.styleFrom(
+                foregroundColor: _isReorderMode
+                    ? AppColors.primary
+                    : AppColors.textSecondary,
+                textStyle: textTheme.titleSmall,
               ),
-              label: Text(
+              child: Text(
                 _isReorderMode ? 'habits.done'.tr() : 'habits.edit'.tr(),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: _isReorderMode ? AppColors.primary : AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
+            ),
+          ),
+          if (state.habits.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'habits.subtitle'.tr(
+                args: <String>[
+                  '${state.completedTodayCount}',
+                  '${state.habits.length}',
+                ],
+              ),
+              key: const Key('habit-list-subtitle'),
+              style: textTheme.bodyMedium,
             ),
           ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-      ],
-    );
-  }
-
-  Widget _buildFooter(BuildContext context, HabitListState state) {
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xxs,
-        children: <Widget>[
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary,
-            ),
-          ),
-          Text(
-            'habits.footer'.tr(
-              args: <String>[
-                state.completedTodayCount.toString(),
-                state.habits.length.toString(),
-              ],
-            ),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
-              fontFamily: AppFonts.body,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
         ],
       ),
     );
   }
-}
 
-class _ActiveHabitPill extends StatelessWidget {
-  const _ActiveHabitPill({required this.habit});
-
-  final StarNyx habit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Semantics(
-      label: 'habits.active_habit_semantics'.tr(args: <String>[habit.title]),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.info.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(
-            color: AppColors.info.withValues(alpha: 0.7),
-            width: 1.2,
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.info.withValues(alpha: 0.12),
-              blurRadius: 18,
-            ),
-          ],
-        ),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xxs,
-          children: <Widget>[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.info,
-              ),
-            ),
-            Text(
-              'habits.active_pill'.tr(),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppColors.info,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              habit.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildFooter(BuildContext context, HabitListState state) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: AppPrimaryButton(
+        key: const Key('habit-list-add'),
+        label: 'habits.add_action'.tr(),
+        icon: HugeIconsStrokeRounded.strokeRoundedPlusSign,
+        variant: AppPrimaryButtonVariant.dashed,
+        onPressed: _openCreate,
       ),
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.tileKey,
-    required this.icon,
-    required this.semanticsLabel,
-    required this.onPressed,
-  });
-
-  final Key tileKey;
-  final List<List<dynamic>> icon;
-  final String semanticsLabel;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: AppCard(
-        padding: null,
-        child: InkWell(
-          key: tileKey,
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: SizedBox(
-            height: 56,
-            child: Center(
-              child: AppIcon(
-                icon: icon,
-                size: 24,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// Habit card: sign badge, title, `{sign} · {N} day streak` and a 7-day dot
+/// strip. The active habit gets `surfaceActive` and a habit-color border.
 class _HabitRow extends StatelessWidget {
   const _HabitRow({
     required this.habit,
+    required this.week,
     required this.isActive,
     required this.isReorderMode,
     required this.dragIndex,
@@ -495,6 +323,7 @@ class _HabitRow extends StatelessWidget {
   });
 
   final StarNyx habit;
+  final HabitWeek? week;
   final bool isActive;
   final bool isReorderMode;
   final int dragIndex;
@@ -505,30 +334,36 @@ class _HabitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = starnyxColorFromHex(habit.color);
-    final subtitle = _subtitle();
+    final radius = BorderRadius.circular(AppRadius.card);
 
     return Semantics(
       button: !isReorderMode,
+      selected: isActive,
+      label: isActive
+          ? 'habits.active_habit_semantics'.tr(args: <String>[habit.title])
+          : null,
       child: Material(
-        color: accent.withValues(alpha: 0.12),
+        color: isActive ? AppColors.surfaceActive : AppColors.surfaceLevel1,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.stat),
+          borderRadius: radius,
           side: BorderSide(
-            color: accent.withValues(alpha: isActive ? 0.55 : 0.22),
+            color: isActive
+                ? accent.withValues(alpha: 0.4)
+                : AppColors.borderSubtle,
           ),
         ),
         child: InkWell(
           onTap: isReorderMode ? null : onTap,
-          borderRadius: BorderRadius.circular(AppRadius.stat),
+          borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.18),
+                    color: accent.withValues(alpha: 0.13),
                     borderRadius: BorderRadius.circular(AppRadius.tile),
                   ),
                   child: Center(
@@ -545,45 +380,26 @@ class _HabitRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              habit.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: accent,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (isActive) ...<Widget>[
-                            const SizedBox(width: AppSpacing.xs),
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
                       Text(
-                        subtitle,
+                        habit.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _meta(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
+                if (week case final week?) ...<Widget>[
+                  const SizedBox(width: AppSpacing.xs),
+                  _WeekStrip(days: week.days, color: accent),
+                ],
                 if (isReorderMode)
                   ReorderableDragStartListener(
                     key: Key('habit-list-drag-${habit.id}'),
@@ -593,7 +409,7 @@ class _HabitRow extends StatelessWidget {
                         args: <String>[habit.title],
                       ),
                       child: const SizedBox.square(
-                        dimension: 40,
+                        dimension: AppSize.iconButton,
                         child: Center(
                           child: AppIcon(
                             icon: HugeIconsStrokeRounded
@@ -618,13 +434,13 @@ class _HabitRow extends StatelessWidget {
                         onTap: onEditPressed,
                         customBorder: const CircleBorder(),
                         child: const SizedBox.square(
-                          dimension: 40,
+                          dimension: AppSize.iconButton,
                           child: Center(
                             child: AppIcon(
                               icon: HugeIconsStrokeRounded
                                   .strokeRoundedPencilEdit02,
-                              size: 20,
-                              color: AppColors.textSecondary,
+                              size: 18,
+                              color: AppColors.textTertiary,
                             ),
                           ),
                         ),
@@ -639,14 +455,48 @@ class _HabitRow extends StatelessWidget {
     );
   }
 
-  String _subtitle() {
-    final description = habit.hasDescription
-        ? habit.description!.trim()
-        : 'habits.no_description'.tr();
-    if (habit.hasReminder && habit.reminderTime != null) {
-      return '${habit.reminderTime} · $description';
-    }
-    return description;
+  String _meta() {
+    final sign = HabitSymbols.isZodiac(habit.icon)
+        ? 'starnyx_form.zodiac.${habit.icon}'.tr()
+        : null;
+    final streak = week?.streak ?? 0;
+    final streakText = streak > 0
+        ? 'habits.streak'.plural(streak)
+        : 'habits.no_streak'.tr();
+    return sign == null ? streakText : '$sign · $streakText';
+  }
+}
+
+/// Last 7 days, oldest first: 6px dots, lit in the habit color with a glow.
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({required this.days, required this.color});
+
+  final List<bool> days;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final (i, lit) in days.indexed) ...<Widget>[
+            if (i > 0) const SizedBox(width: 4),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: lit ? color : AppColors.dotMissed,
+                boxShadow: lit
+                    ? <BoxShadow>[BoxShadow(color: color, blurRadius: 6)]
+                    : null,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 
