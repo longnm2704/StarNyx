@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome status-bar icon for reminders: a four-point sparkle. -->
+<!-- Monochrome status-bar icon for reminders: simplified mark (ring + dot + sparkle). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Ring r=330, stroke=56 (in 1024 viewport) -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M12,2C12.6,7.4 16.6,11.4 22,12C16.6,12.6 12.6,16.6 12,22C11.4,16.6 7.4,12.6 2,12C7.4,11.4 11.4,7.4 12,2Z" />
+        android:pathData="M512,182
+            A330,330 0 1,1 511.99,182
+            Z" />
+    <!-- Dot at 12 o'clock r=64 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M512,118
+            A64,64 0 1,1 511.99,118
+            Z" />
+    <!-- 4-point sparkle centered at 512,270 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M512,270 c13,180 62,229 242,242 -180,13 -229,62 -242,242 -13,-180 -62,-229 -242,-242 180,-13 229,-62 242,-242 z" />
 </vector>

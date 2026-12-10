@@ -20,6 +20,6 @@
          flutter_native_splash only patches LaunchTheme, so this
          survives regeneration; keep it if the file is ever recreated. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">#070A17</item>
+        <item name="android:windowBackground">@color/night_background</item>
     </style>
 </resources>

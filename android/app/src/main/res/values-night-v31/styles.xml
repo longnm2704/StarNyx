@@ -8,7 +8,6 @@
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowSplashScreenBackground">#070A17</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#070A17</item>
     </style>
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your
@@ -20,6 +19,6 @@
          flutter_native_splash only patches LaunchTheme, so this
          survives regeneration; keep it if the file is ever recreated. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">#070A17</item>
+        <item name="android:windowBackground">@color/night_background</item>
     </style>
 </resources>
