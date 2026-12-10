@@ -3,42 +3,54 @@ import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/habit_symbols.dart';
 
 void main() {
-  test('star is the default and fallback key', () {
+  test('star is the fallback key for unknown keys', () {
     expect(HabitSymbols.defaultKey, 'star');
-    expect(HabitSymbols.icons['star'], isNotNull);
     expect(HabitSymbols.iconFor(null), HabitSymbols.icons['star']);
     expect(HabitSymbols.iconFor('unknown-key'), HabitSymbols.icons['star']);
     expect(HabitSymbols.iconFor(''), HabitSymbols.icons['star']);
   });
 
-  test('every grouped key resolves to an icon', () {
-    for (final group in HabitSymbols.groups) {
-      for (final key in group.keys) {
-        expect(
-          HabitSymbols.icons[key],
-          isNotNull,
-          reason: 'missing icon for key "$key" in group "${group.id}"',
-        );
-      }
-    }
+  test('new habits start on aries', () {
+    expect(HabitSymbols.newHabitKey, 'aries');
+    expect(HabitSymbols.zodiac.first, HabitSymbols.newHabitKey);
   });
 
-  test('groups cover the expected categories', () {
+  test('the 12 zodiac keys resolve, in order, to Hugeicons zodiac glyphs', () {
+    expect(HabitSymbols.zodiac, <String>[
+      'aries',
+      'taurus',
+      'gemini',
+      'cancer',
+      'leo',
+      'virgo',
+      'libra',
+      'scorpio',
+      'sagittarius',
+      'capricorn',
+      'aquarius',
+      'pisces',
+    ]);
+    for (final key in HabitSymbols.zodiac) {
+      expect(HabitSymbols.isZodiac(key), isTrue);
+      expect(HabitSymbols.icons[key], isNotNull, reason: key);
+    }
     expect(
-      HabitSymbols.groups.map((group) => group.id),
-      containsAll(<String>[
-        'nature',
-        'feelings',
-        'energy',
-        'sky',
-        'daily_life',
-      ]),
+      HabitSymbols.iconFor('scorpio'),
+      HugeIconsStrokeRounded.strokeRoundedZodiacScorpio,
     );
   });
 
-  test('catalog has roughly twenty icons', () {
-    expect(HabitSymbols.icons.length, greaterThanOrEqualTo(18));
-    expect(HabitSymbols.icons.length, lessThanOrEqualTo(24));
+  test('legacy keys still resolve (persisted data contract)', () {
+    const legacy = <String>[
+      'star', 'clover', 'sprout', 'leaf', 'flower', 'tree', 'heart', //
+      'brain', 'music', 'pencil', 'flame', 'zap', 'dumbbell', 'bike', //
+      'run', 'moon', 'sun', 'cloud', 'coffee', 'book', 'home', 'droplet',
+    ];
+    for (final key in legacy) {
+      expect(HabitSymbols.icons[key], isNotNull, reason: key);
+      expect(HabitSymbols.isZodiac(key), isFalse);
+    }
+    expect(HabitSymbols.icons.length, legacy.length + 12);
   });
 
   test('every icon is a non-empty list of glyph elements', () {
@@ -49,12 +61,5 @@ void main() {
         expect(element.length, 2);
       }
     }
-  });
-
-  test('star icon matches the Hugeicons stroke-rounded star', () {
-    expect(
-      HabitSymbols.icons['star'],
-      HugeIconsStrokeRounded.strokeRoundedStar,
-    );
   });
 }

@@ -6,9 +6,12 @@ import 'package:starnyx/core/widgets/core_widgets.dart';
 const int _kGridColumns = 6;
 const double _kPreviewSize = 30;
 
-/// Symbol section of the create/edit form: title + helper, category filter
-/// chips ([HabitSymbols.groups]), a 6-column symbol grid and a live 7-day
-/// streak preview using the selected symbol and [color].
+/// Symbol section of the create/edit form: title + helper, a 6-column grid
+/// of the 12 zodiac signs ([HabitSymbols.zodiac]) and a live 7-day streak
+/// preview using the selected symbol and [color].
+///
+/// A habit saved with a legacy key gets an extra leading "current" tile with
+/// that icon, so saving without picking a sign keeps the key unchanged.
 class StarnyxFormSymbolPicker extends StatefulWidget {
   const StarnyxFormSymbolPicker({
     required this.selectedSymbol,
@@ -17,7 +20,7 @@ class StarnyxFormSymbolPicker extends StatefulWidget {
     super.key,
   });
 
-  /// Currently selected habit symbol key (e.g. 'star', 'clover', 'flame').
+  /// Currently selected habit symbol key (e.g. 'aries', or a legacy key).
   final String selectedSymbol;
 
   /// Accent color used for the selected symbol, chips and the preview.
@@ -32,16 +35,16 @@ class StarnyxFormSymbolPicker extends StatefulWidget {
 }
 
 class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
-  // Selected category id; null shows every symbol.
-  String? _category;
+  // The habit's legacy (non-zodiac) key, kept as a tile so the user can go
+  // back to it after trying a sign.
+  late final String? _legacySymbol =
+      HabitSymbols.isZodiac(widget.selectedSymbol)
+      ? null
+      : widget.selectedSymbol;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final keys = <String>[
-      for (final group in HabitSymbols.groups)
-        if (_category == null || _category == group.id) ...group.keys,
-    ];
 
     return AppCard(
       radius: AppRadius.hero,
@@ -64,25 +67,6 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                AppFilterChip(
-                  label: 'starnyx_form.symbol_category_all'.tr(),
-                  selected: _category == null,
-                  onTap: () => setState(() => _category = null),
-                ),
-                for (final group in HabitSymbols.groups)
-                  AppFilterChip(
-                    label: 'starnyx_form.symbol_category_${group.id}'.tr(),
-                    selected: _category == group.id,
-                    onTap: () => setState(() => _category = group.id),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
           GridView.count(
             crossAxisCount: _kGridColumns,
             mainAxisSpacing: AppSpacing.xs,
@@ -91,9 +75,18 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
             padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             children: <Widget>[
-              for (final key in keys)
+              if (_legacySymbol case final legacy?)
+                _SymbolCell(
+                  symbolKey: legacy,
+                  label: 'starnyx_form.symbol_current'.tr(),
+                  color: widget.color,
+                  isSelected: legacy == widget.selectedSymbol,
+                  onTap: () => widget.onSymbolSelected(legacy),
+                ),
+              for (final key in HabitSymbols.zodiac)
                 _SymbolCell(
                   symbolKey: key,
+                  label: 'starnyx_form.zodiac.$key'.tr(),
                   color: widget.color,
                   isSelected: key == widget.selectedSymbol,
                   onTap: () => widget.onSymbolSelected(key),
@@ -119,12 +112,14 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
 class _SymbolCell extends StatelessWidget {
   const _SymbolCell({
     required this.symbolKey,
+    required this.label,
     required this.color,
     required this.isSelected,
     required this.onTap,
   });
 
   final String symbolKey;
+  final String label;
   final Color color;
   final bool isSelected;
   final VoidCallback onTap;
@@ -132,7 +127,8 @@ class _SymbolCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'starnyx_form.symbol_semantics'.tr(args: <String>[symbolKey]),
+      label: label,
+      inMutuallyExclusiveGroup: true,
       button: true,
       selected: isSelected,
       child: GestureDetector(

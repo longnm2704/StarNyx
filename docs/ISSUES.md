@@ -685,7 +685,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-B - Zodiac Symbols
 
-- [ ] **STX-N004**: Zodiac symbol catalog (HabitSymbols)
+- [x] **STX-N004**: Zodiac symbol catalog (HabitSymbols)
   - _Must-have · kind:architecture · depends on: —_
   - Design: `06_habit_form.png` (6×2 picker), `01_home.png` (glyph grid)
   - Files: `lib/core/constants/habit_symbols.dart`, `lib/core/utils/json_validation_utils.dart` (no change expected), tests

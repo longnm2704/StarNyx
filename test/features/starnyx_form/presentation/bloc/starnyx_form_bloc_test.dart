@@ -235,7 +235,7 @@ void main() {
     expect(bloc.state.startDateError, StarnyxFormStartDateError.tooFarInPast);
   });
 
-  test('create mode defaults icon to star', () {
+  test('create mode defaults icon to aries', () {
     final bloc = StarnyxFormBloc(
       createStarNyxUseCase: createUseCase,
       updateStarNyxUseCase: updateUseCase,
@@ -244,7 +244,7 @@ void main() {
       nowBuilder: () => DateTime(2026, 4, 13, 10, 20),
     );
 
-    expect(bloc.state.icon, 'star');
+    expect(bloc.state.icon, 'aries');
   });
 
   test('edit mode loads the saved icon from the initial StarNyx', () {

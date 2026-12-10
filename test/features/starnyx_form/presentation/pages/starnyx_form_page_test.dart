@@ -178,24 +178,35 @@ void main() {
     expect(find.text('Start date can be at most 7 days ago'), findsOneWidget);
   });
 
-  testWidgets('selecting a symbol and filtering by category', (tester) async {
+  testWidgets('a legacy symbol is kept unless a sign is picked', (
+    tester,
+  ) async {
     final habit = _habit();
     await repository.saveStarnyx(habit);
     final host = _FormHost(starnyx: habit);
     await openForm(tester, host);
 
-    // Category chip narrows the grid to that group.
-    await tapVisible(tester, find.text('Energy'));
-    expect(find.byKey(const Key('starnyx-form-symbol-flame')), findsOneWidget);
-    expect(find.byKey(const Key('starnyx-form-symbol-clover')), findsNothing);
-
-    await tapVisible(
-      tester,
-      find.byKey(const Key('starnyx-form-symbol-flame')),
+    // Legacy key shows as the leading "current" tile; no category chips.
+    expect(
+      find.byKey(Key('starnyx-form-symbol-${habit.icon}')),
+      findsOneWidget,
     );
+    expect(find.text('Energy'), findsNothing);
+
+    await tapVisible(tester, submit);
+    expect(host.result?.savedStarnyx?.icon, habit.icon);
+  });
+
+  testWidgets('picking a zodiac sign saves its key', (tester) async {
+    final habit = _habit();
+    await repository.saveStarnyx(habit);
+    final host = _FormHost(starnyx: habit);
+    await openForm(tester, host);
+
+    await tapVisible(tester, find.byKey(const Key('starnyx-form-symbol-leo')));
     await tapVisible(tester, submit);
 
-    expect(host.result?.savedStarnyx?.icon, 'flame');
+    expect(host.result?.savedStarnyx?.icon, 'leo');
   });
 
   testWidgets('selecting a color updates the name chip', (tester) async {

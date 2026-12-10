@@ -913,6 +913,40 @@ void main() {
     },
   );
 
+  test('backup round-trips a zodiac symbol key', () async {
+    await starNyxRepository.saveStarnyx(
+      StarNyx(
+        id: 'habit-z',
+        title: 'Night walk',
+        description: null,
+        color: '#B49CFF',
+        icon: 'scorpio',
+        startDate: DateTime(2026, 4, 1),
+        reminderEnabled: false,
+        reminderTime: null,
+        createdAt: DateTime(2026, 4, 1, 8),
+        updatedAt: DateTime(2026, 4, 1, 8),
+      ),
+    );
+
+    final exported = await ExportDataUseCase(
+      starNyxRepository,
+      completionRepository,
+      journalEntryRepository,
+      appSettingsRepository,
+    )();
+    expect(exported, contains('"scorpio"'));
+    await ImportDataUseCase(
+      starNyxRepository,
+      completionRepository,
+      journalEntryRepository,
+      appSettingsRepository,
+    ).callFromJsonText(exported);
+
+    final restored = await starNyxRepository.getStarnyxById('habit-z');
+    expect(restored?.icon, 'scorpio');
+  });
+
   test('backup round-trips an edited journal entry unchanged', () async {
     await starNyxRepository.saveStarnyx(
       StarNyx(

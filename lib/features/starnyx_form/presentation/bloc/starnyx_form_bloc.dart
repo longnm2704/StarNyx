@@ -110,7 +110,7 @@ class StarnyxFormBloc extends Bloc<StarnyxFormEvent, StarnyxFormState> {
     String? initialIcon,
   ) {
     final resolvedIcon =
-        initialIcon ?? (initialStarnyx?.icon ?? HabitSymbols.defaultKey);
+        initialIcon ?? (initialStarnyx?.icon ?? HabitSymbols.newHabitKey);
 
     if (initialStarnyx != null) {
       return StarnyxFormState(
