@@ -585,3 +585,426 @@ Tick `[x]` when an issue is done.
     - Removed: `ConstellationSwitcherSheet`, `HomeSwipeUpHint`, `CosmicBackground`, `AnimatedCosmicStarfield`, `AppSheetBackground`, `GradientOutlineButton` (if renamed), `ActiveStarnyxSpotlight` (if unused), `FirstRunWelcomeView` (replaced by onboarding), `WelcomeHeroIcon`.
     - `flutter analyze` clean; no unused imports; `dart format` applied.
     - `docs/ISSUES.md` R-section is untouched; U-section is ticked as issues complete.
+
+---
+
+# StarNyx UI Redesign: Issues (Nocturne · Zodiac)
+
+Redesign the whole app to the **Nocturne** look: night-navy canvas, starlight-gold accent,
+Space Grotesk headings + Inter body, and **the 12 zodiac signs as habit symbols**: each
+habit picks a sign, and every lit day in the year grid is drawn with that sign's glyph.
+Replaces the Obsidian Lumina look (black + emerald) from the U-section.
+
+**Design source:**
+- Canvas (interactive, source of truth): https://claude.ai/artifact/Wrg12jU7cdKEanqNADdWAs
+- Screenshots (390×844 @2x): `docs/designs/01_home.png` … `08_onboarding_welcome.png`
+- Exact CSS values per screen: `docs/designs/source/*.dc.html` (open in an editor; every size,
+  color, radius and gap is inline in `style="…"`). When a value in an issue and the source
+  disagree, the source wins.
+
+| # | Screen | Screenshot | Source |
+|---|--------|------------|--------|
+| 1 | Home (Bầu trời) | `01_home.png` | `Main.dc.html` |
+| 2 | Habit list | `02_habit_list.png` | `Habits.dc.html` |
+| 3 | Overview | `03_overview.png` | `Overview.dc.html` |
+| 4 | Journal list | `04_journal.png` | `Journal.dc.html` |
+| 5 | Journal editor | `05_journal_editor.png` | `JournalEditor.dc.html` |
+| 6 | Create / edit habit | `06_habit_form.png` | `HabitForm.dc.html` |
+| 7 | Settings | `07_settings.png` | `Settings.dc.html` |
+| 8 | Onboarding welcome | `08_onboarding_welcome.png` | `Onboarding.dc.html` |
+
+Tick `[x]` when an issue is done.
+
+**Rule:** when an issue is done, tick its `[x]` in this file and commit the change (issue work + this file) before moving on to the next issue.
+
+**Suggested order:** N001 → N002 → N003 → N004 → N005 → N006 → N007 → N008 → N009 → N014 → N010 → N011 → N012 → N013 → N015 → N016 → N017 → N018 → N019 → N020 → N021.
+
+**Ground rules (apply to every issue):**
+- This is a visual redesign. Every existing feature stays working: past-7-days check-in via the selected date, year stepping, habit reorder, journal search / delete + undo / detail, mood, energy, sleep and tags, backup export/import with passphrase, delete-all, language, per-habit reminders, onboarding flow. Where a mockup omits a feature, keep the feature and style it with the new tokens; do not delete it.
+- No fake data, no new cloud/AI/PRO features. Numbers in the mockups (12, 31, 74 %, 812 …) are placeholders for the real values the blocs already compute.
+- Icons: Hugeicons `stroke-rounded` only (already a dependency). The 12 zodiac icons exist in `hugeicons` 4.4.0 as `HugeIconsStrokeRounded.strokeRoundedZodiac{Aries,Taurus,Gemini,Cancer,Leo,Virgo,Libra,Scorpio,Sagittarius,Capricorn,Aquarius,Pisces}`: use those, not the hand-drawn SVG paths in the mockup source. No emoji.
+- Tone: calm, short, no exclamation marks, no guilt on missed days.
+- Touch targets ≥ 44 px; text contrast ≥ 4.5:1 (all token pairs below pass on `#070A17`).
+
+## Epic N-A - Design Tokens & Shared Widgets
+
+- [ ] **STX-N001**: Replace AppColors with the Nocturne palette
+  - _Must-have · kind:architecture · depends on: —_
+  - Design: all screens; `docs/designs/source/*.dc.html`
+  - Files: `lib/core/constants/app_colors.dart`, `lib/app/theme/app_theme.dart`
+  - Acceptance criteria:
+    - `AppColors` exposes (names may vary, values must not):
+      - Canvas `background #070A17`; `surfaceSunken #0B1022` (year-grid card); `surfaceLevel1 #0E1326` (cards, inputs, icon buttons); `surfaceLevel2 #151B33` (tiles inside cards); `surfaceActive #121833` (active habit card); `navBar rgba(17,22,44,0.92)`.
+      - `track #1C2342` (progress tracks, heatmap empty, unselected energy); `dotMissed #2A3152`; `dotFuture #1A2040`.
+      - Borders: `borderSubtle rgba(180,190,255,0.08)`, `border rgba(180,190,255,0.12)`, `borderStrong rgba(180,190,255,0.16)`.
+      - Text: `textPrimary #EEF0FA`, `textSecondary #A3A9C6`, `textTertiary #7D85AA` (inactive nav icons, small labels), `textDisabled #4A5070`.
+      - Accent `primary #F4C46A` (starlight gold), `onPrimary #1A1405`, `primarySoft` = primary @ 14–16 % (active nav pill, icon badges), glow = primary used as a blur shadow.
+      - `info #6FD3E8` (privacy card, storage bar), `destructive #FF8FA3` (delete text).
+    - `starnyxPresetColorHexes` = `['#F4C46A', '#B49CFF', '#6FD3E8', '#FF8FA3']` (gold, lavender, ice blue, rose); the localized names in `starnyx_form_color_card.dart` follow (`color_gold`, `color_lavender`, `color_ice`, `color_rose`). Colors already saved on existing habits are left untouched.
+    - `AppTheme` `ColorScheme` is rebuilt from these tokens (primary gold, secondary lavender, tertiary ice, error rose, surface tiers); scaffold background `#070A17`.
+    - Obsidian Lumina tokens with no Nocturne counterpart (`secondary #06B6D4`, `tertiary #F59E0B`, `violet`, `primaryGlow*`, emerald confirm buttons from commit 70e94a7) are removed; `flutter analyze` has no references left.
+
+- [ ] **STX-N002**: Typography: Space Grotesk headings + Inter body
+  - _Must-have · kind:setup · depends on: STX-N001_
+  - Files: `pubspec.yaml`, `assets/fonts/`, `lib/core/constants/app_fonts.dart`, `lib/app/theme/app_theme.dart`
+  - Acceptance criteria:
+    - Bundle Inter 400/500/600 (OFL, add `OFL-Inter.txt`) under `assets/fonts/`; no runtime font fetch.
+    - `AppFonts.headline = 'Space Grotesk'` (already bundled), `AppFonts.body = 'Inter'`.
+    - Type scale from the mockups:
+      - Display year `44 / w700 / -1.5 tracking / height 1.0` (Home "2026").
+      - Page title `32 / w700 / -0.8` (Tổng quan, Nhật ký, Cài đặt, Chòm sao của bạn).
+      - Onboarding headline `36 / w700 / -1 / height 1.1`.
+      - Metric `22 / w600` Space Grotesk (stat cards), ring value `24 / w700`.
+      - Card title `16 / w600` Space Grotesk; button label `16 / w600` Space Grotesk.
+      - Body `15–14 / w400` Inter, `height 1.5`; caption `13`; small `12`.
+      - Section label (overline) `12 / w600 / +0.6 tracking / UPPERCASE` Inter, `textSecondary`. This replaces every JetBrains Mono label.
+    - Numeric styles keep `FontFeature.tabularFigures()`.
+    - All 27 `AppFonts.mono` usages and 10 `AppFonts.body` usages are migrated; then remove `JetBrainsMono-*` and `PlusJakartaSans-*` from `assets/fonts/` and `pubspec.yaml`.
+    - Vietnamese diacritics render correctly in both families (check "Thắp hôm nay", "Bọ Cạp", "Xử Nữ").
+
+- [ ] **STX-N003**: Radii, sizes and shared widgets restyled to Nocturne
+  - _Must-have · kind:polish · depends on: STX-N001, STX-N002_
+  - Files: `lib/core/constants/app_radius.dart`, `app_size.dart`, `app_layout.dart`, `lib/core/widgets/*`
+  - Acceptance criteria:
+    - Radius tokens: `hero 24` (big cards: grid, ring, editor meta), `card 22` (habit card), `group 20` (settings groups, CTA, journal entry), `stat 18`, `input 16`, `tile 14` (symbol tiles, mood buttons), `pill 999`.
+    - Sizes: `cta 56` height, `iconButton 44` (circle, `surfaceLevel1`), `symbolTile 48`, `swatch 44`, page horizontal padding `20`, top padding below safe area `12`.
+    - `AppPrimaryButton`: 56 px, radius 20, gold fill, `onPrimary` label, glyph icon slot, shadow `0 8 28 -8 primary`. Variants:
+      - **outline** (lit state): transparent fill, 1.5 px gold border, gold label;
+      - **dashed** ("+ Thói quen mới");
+      - **habit-colored** (form save uses the habit's color).
+    - `AppCard` → `surfaceLevel1`, radius per token, no border by default; `AppSectionLabel` → overline style from N002.
+    - `AppPageHeader` → 32 px title left, optional 44 px circle actions right.
+    - `AppFilterChip` → 36 px pill. Selected: `#EEF0FA` fill with `#070A17` text. Unselected: transparent with `borderStrong` 1 px.
+    - Segmented control (new, used by Overview): `surfaceLevel1` track with 4 px padding; selected segment gold fill with `onPrimary` text.
+    - `AppProfileButton` → 44 px circle, `surfaceLevel1` + 1 px `border`, initial in Space Grotesk 15/600.
+    - Switch theme: 52×32 track, white 26 px knob, on = accent (or habit color in the form), off = `dotMissed`.
+    - `AppSheet`, confirm dialogs, snackbars and `InputDecorationTheme` (filled `surfaceLevel1`, radius 16, 1 px `border`, height 52) use the new tokens.
+    - Widget smoke test renders each shared widget at 320 px width and 2.0 text scale without overflow.
+
+## Epic N-B - Zodiac Symbols
+
+- [ ] **STX-N004**: Zodiac symbol catalog (HabitSymbols)
+  - _Must-have · kind:architecture · depends on: —_
+  - Design: `06_habit_form.png` (6×2 picker), `01_home.png` (glyph grid)
+  - Files: `lib/core/constants/habit_symbols.dart`, `lib/core/utils/json_validation_utils.dart` (no change expected), tests
+  - Acceptance criteria:
+    - Add 12 keys in zodiac order: `aries`, `taurus`, `gemini`, `cancer`, `leo`, `virgo`, `libra`, `scorpio`, `sagittarius`, `capricorn`, `aquarius`, `pisces`, each mapped to its `strokeRoundedZodiac*` icon. Each key has a localized name: `starnyx_form.zodiac.<key>` = Bạch Dương, Kim Ngưu, Song Tử, Cự Giải, Sư Tử, Xử Nữ, Thiên Bình, Bọ Cạp, Nhân Mã, Ma Kết, Bảo Bình, Song Ngư (en: Aries…; ja: 牡羊座…).
+    - `HabitSymbols.zodiac` (ordered list) is what the picker shows. The 22 legacy keys (`star`, `clover`, … `droplet`) **stay in `icons`** so existing habits and old backups keep rendering. Keys are a persisted data contract: never rename or remove them.
+    - Default for a **new** habit = `aries` (or the user's choice; confirm in the PR). The fallback for **unknown** keys stays `star`.
+    - Editing a habit whose key is legacy: the picker shows an extra leading tile "Hiện tại" with the legacy icon, selected, until the user picks a sign. Saving without choosing keeps the legacy key, so no silent data change.
+    - `HabitSymbols.groups` and the `symbol_category_*` filter chips are removed; the zodiac set needs no categories.
+    - No DB migration and no backup version bump: `icon` is already `TEXT` and import already accepts any string.
+    - Every zodiac glyph is checked at 10 px and 12 px on `#0B1022` with glow; the screenshot sheet goes in the PR. If a glyph is illegible at 10 px, raise `strokeWidth` in `AppIcon` for small sizes (see STX-R001).
+    - Tests: lookup of each zodiac key; unknown key falls back to `star`; legacy key still resolves; backup round-trip with `icon: "scorpio"`.
+
+- [ ] **STX-N005**: Onboarding templates and defaults use zodiac signs and new presets
+  - _Should-have · kind:polish · depends on: STX-N001, STX-N004_
+  - Files: `lib/features/onboarding/domain/onboarding_template.dart`, `starnyx_form_bloc.dart`
+  - Acceptance criteria:
+    - Templates get a sign and a Nocturne preset each (suggested):
+
+      | Template | Sign | Color |
+      |----------|------|-------|
+      | `water` | `aquarius` | ice `#6FD3E8` |
+      | `sleep` | `cancer` | rose `#FF8FA3` |
+      | `reading` | `gemini` | lavender `#B49CFF` |
+      | `move` | `sagittarius` | gold `#F4C46A` |
+      | `gratitude` | `pisces` | gold `#F4C46A` |
+
+    - Every template `colorHex` is one of the new `starnyxPresetColorHexes`.
+    - The form's initial color is the first preset (gold); the initial symbol follows N004.
+
+## Epic N-C - Navigation Shell
+
+- [ ] **STX-N006**: Floating pill bottom navigation
+  - _Must-have · kind:feature · depends on: STX-N001, STX-N002, STX-N003_
+  - Design: bottom of `01_home.png`, `02_habit_list.png`, `03_overview.png`, `04_journal.png`, `07_settings.png`; `nav` block in `Main.dc.html`
+  - Files: `lib/app/shell/app_shell.dart` (`AppShellBottomNavBar`, `_AppShellNavDestination`)
+  - Acceptance criteria:
+    - The bar floats: 16 px from the left and right edges, 24 px above the bottom safe-area inset, 68 px tall, radius 34.
+      - Fill `navBar`, keeping the existing `BackdropFilter` blur 20.
+      - 1 px `border`.
+      - Shadow `0 20 40 -14 rgba(0,0,0,0.9)` plus a 1 px inner top highlight `rgba(255,255,255,0.06)`.
+    - Four destinations in order: Bầu trời (Habits/home), Tổng quan, Nhật ký, Cài đặt. Icons are Hugeicons 22 px: sparkles/star for Bầu trời, a chart for Tổng quan, a note for Nhật ký, settings for Cài đặt.
+    - **Active** destination: a 52 px pill (radius 26), fill `primarySoft` (gold @ 14 %), gold icon, and the label inline at Space Grotesk 14/600. On top sits a 20×2 gold indicator bar with a gold glow (`blurRadius 10`).
+    - **Inactive** destinations: a 52×52 circle with the icon only, colored `textTertiary`, and a `Semantics` label with the tab name (the label is not shown visually).
+    - The active pill animates width/position between tabs (≈ 250 ms, `Curves.easeOutCubic`) and respects reduced motion (jump without animation).
+    - Content scrolls under the bar. Each tab page adds bottom padding = `24 + 68 + 12 + safe area`.
+    - A 132 px fade from transparent to `#070A17` (62 %) sits behind the bar, ignores pointers, and keeps the last row readable.
+    - The bar fits at 320 px width and 2.0 text scale: the active label shrinks or ellipsizes, and never overflows.
+    - The existing tab behavior is kept (IndexedStack state, back behavior, tests in the shell). Widget test: the tapped tab becomes active and the other three expose semantics labels.
+
+## Epic N-D - Home (Bầu trời)
+
+- [ ] **STX-N007**: Home header: habit pill, profile button, year header
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `01_home.png` (top half), `Main.dc.html`
+  - Files: `home_app_bar.dart`, `home_shell_view.dart`, `active_starnyx_home_view.dart`, `home_year_summary_row.dart`
+  - Acceptance criteria:
+    - Soft radial glow behind the header: a 520×360 ellipse centered at the top, about 160 px above it, fading from the habit color @ 14 % to transparent. Static; no starfield.
+    - **Left — habit pill:** radius 999, `surfaceLevel1` with 1 px `border`, padding `6 12 6 6`. Inside:
+      - a 32 px circle badge (habit color @ 16 %) holding the sign glyph 18 px in the habit color;
+      - the habit title in Space Grotesk 15/600;
+      - a chevron-down at 14 px.
+      Tapping it opens the habit list (existing switch entry point).
+    - **Right — profile button:** 44 px `AppProfileButton`, opens Settings (same as today).
+    - **Year row:** "2026" at 44/700 on the left; prev/next 44 px icon buttons on the right. Next is disabled in `textDisabled` when it would pass the current year; same rule as today.
+    - **Subtitle (14, `textSecondary`):** `{Sign name} · {N} ngôi sao đã thắp · {N} ngày còn lại`, with the sign name in the habit color w600. Uses the existing plural keys and a new `home.sign_and_lit` key. A legacy symbol shows the habit title instead of a sign name.
+    - The "Hôm nay" reset pill from today's year row is kept and shown only when the selected date ≠ today, styled as a 32 px `AppFilterChip`.
+
+- [ ] **STX-N008**: Year grid: 21 columns, zodiac glyph per lit day, no month labels
+  - _Must-have · kind:feature · depends on: STX-N004, STX-N007_
+  - Design: `01_home.png` (grid card), `Main.dc.html` (`days` in `renderVals`)
+  - Files: `home_star_grid.dart`, `home_grid_utils.dart`
+  - Acceptance criteria:
+    - Card: `surfaceSunken #0B1022`, radius 24, padding 16, 1 px `borderSubtle`, margin 20 at the sides.
+    - `homeGridColumnCount` 18 → **21** (21 × 18 rows = 378 cells ≥ 365/366); gap 4; square cells. Leap years render 366.
+    - **No month labels** (THG 1 / 4 / 7 / 10 / 12) under the grid or anywhere else.
+    - Cell states (cell ≈ 11 px at 390 width):
+      - **lit:** the sign glyph, 10 px, stroke in the habit color, with a glow (`BoxShadow`/`MaskFilter.blur` ≈ 2.5 px in the habit color);
+      - **today, lit:** glyph 12 px plus a ring: 2 px gap in the card color, then a 1.5 px ring in the habit color, glow 4 px;
+      - **today, not lit:** a 9 px circle outline, 1.5 px stroke in the habit color, no fill;
+      - **missed** (past, on/after the start date, not lit): a 4 px dot `#2A3152`;
+      - **future, and before the start date:** a 3 px dot `#1A2040`;
+      - **selected** (when a past day is tapped): today's ring style on that cell, so the user sees which day the CTA acts on.
+    - This replaces STX-R007's "missed = symbol @ 0.15 opacity" rule: missed days are dots now.
+    - Lighting a day animates the glyph in (scale 0.6 → 1 plus a glow fade, ≈ 300 ms) and respects reduced motion. Reuse the existing bloom from STX-R008 if present.
+    - Performance: 365 glyphs at 60 fps on a mid-range Android. Paint with one `CustomPainter`, or cache the glyph as a `Picture`/`ui.Image` per (sign, color), not 365 `HugeIcon` widgets. Profile-mode result goes in the PR.
+    - Semantics: the grid announces "{lit} trên {days} ngày đã thắp trong năm {year}"; each cell keeps its existing tap/semantics behavior for date selection.
+
+- [ ] **STX-N009**: Stats cards, check-in CTA and journal shortcut
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N008_
+  - Design: `01_home.png` (below the grid)
+  - Files: `active_starnyx_home_view.dart`, `selected_date_bar.dart`, `home_year_summary_row.dart`
+  - Acceptance criteria:
+    - Three equal stat cards (grid with 10 gap, radius 18, `surfaceLevel1`, padding `12 14`): the value in Space Grotesk 22/600 above a 12 px `textSecondary` label: `ngày liền` (current streak), `tốt nhất` (best streak), `tỉ lệ` (completion %). Total lit moved to the subtitle in N007.
+    - CTA row (16 px below): the primary 56 px button (flex) with the sign glyph 20 px and the label, plus a 56×56 square button (radius 20, `surfaceLevel1`, 1 px `border`, pencil icon) that opens the journal editor for the selected date.
+    - CTA states reuse the existing keys:
+      - today not lit: filled gold, "Thắp hôm nay";
+      - today lit: outline, "Đã thắp hôm nay";
+      - past day selected: "Thắp ngày này" / "Đã thắp ngày này";
+      - blocked (future / before start / older than 7 days): disabled, with the existing reason text as a 13 px caption under the row.
+    - The CTA fill uses the **habit color** (gold in the mockup); text on it stays `onPrimary #1A1405` and must pass 4.5:1 for all 4 presets. Custom colors that fail fall back to `textPrimary` on an outline button.
+    - The separate `SelectedDateBar` pill is folded into this row: the date it shows moves into the CTA label ("Thắp ngày 08/12") when a non-today day is selected.
+    - Haptic + snackbar behavior unchanged.
+
+## Epic N-E - Habit List
+
+- [ ] **STX-N010**: Habit list ("Chòm sao của bạn")
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `02_habit_list.png`, `Habits.dc.html`
+  - Files: `lib/features/habits/presentation/pages/habit_list_page.dart`
+  - Acceptance criteria:
+    - Top row: a back 44 px circle on the left; the existing edit/reorder toggle ("Sửa thứ tự" / "Xong") as a text button on the right.
+    - Title "Chòm sao của bạn" (32/700); subtitle `Chạm để chuyển · Hôm nay đã thắp {done} / {total}`, which reuses the `habits.footer` data.
+    - Habit cards (gap 10, radius 22, padding `14 16`):
+      - a 44 px badge (radius 14, habit color @ 13 %) with the sign glyph 22 px in the habit color;
+      - the title in Space Grotesk 16/600;
+      - meta at 13 px: `{Sign name} · {N} ngày liền`, or "chưa có chuỗi" when there is none;
+      - on the right, a 7-day strip of 6 px dots, lit = habit color with glow, missed = `#2A3152`, oldest left.
+    - The active habit card uses `surfaceActive #121833` plus a 1 px border in the habit color @ 40 %. Others use `surfaceLevel1` plus `borderSubtle`.
+    - Last item: a dashed 56 px "+ Thói quen mới" button (1.5 px dashed gold @ 45 %, gold label) that opens the create form.
+    - Reorder mode keeps the existing drag handles/semantics, restyled; tapping a card in normal mode selects it and returns to Home (existing behavior).
+    - Empty and error states use the restyled `AppEmptyState` / `AppErrorState`.
+
+## Epic N-F - Overview
+
+- [ ] **STX-N011**: Overview: segmented range, ring card, discipline matrix, per-habit bars
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `03_overview.png`, `Overview.dc.html`
+  - Files: `lib/features/overview/presentation/pages/overview_page.dart`
+  - Acceptance criteria:
+    - Header row: "Tổng quan" 32/700 on the left; segmented control Tuần / Tháng / Năm on the right (N003), wired to the existing weekly/monthly/yearly data.
+    - Ring card (radius 24, padding 18):
+      - a 112 px ring, stroke 10, track `#1C2342`, progress gold with a round cap starting at 12 o'clock;
+      - the % in the center at 24/700;
+      - on the right: the overline "TỶ LỆ HOÀN THÀNH", then `Đã thắp {lit} / {total} ngày` at 14 px, then two metrics: longest streak and total lit (Space Grotesk 20/600 with 12 px labels).
+      The ring animates to its value on first show and respects reduced motion.
+    - "Ma trận kỷ luật" card: title 16/600 with the year on the right at 12 px.
+      - Heatmap of 26 columns × 14 rows (364 + leftover days; gap 3, radius 2).
+      - Four levels: `#1C2342`, gold @ 30 %, gold @ 60 %, gold; future days `#121833`.
+      - Legend "Ít ■■■■ Nhiều" aligned right.
+      - Each cell keeps the existing `overview.heatmap_cell` semantics.
+    - "THEO TỪNG THÓI QUEN" (overline) rows, one per habit:
+      - the sign glyph 16 px in the habit color;
+      - the title at 13 px, ellipsized, width 104;
+      - an 8 px bar (track `#1C2342`, fill habit color);
+      - the % on the right at 13 px `textSecondary`.
+      Tapping a row selects that habit and opens Home (optional, document the choice).
+    - Empty/error states restyled; nothing hidden behind the floating nav (bottom padding from N006).
+
+## Epic N-G - Journal
+
+- [ ] **STX-N012**: Journal list
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `04_journal.png`, `Journal.dc.html`
+  - Files: `journal_page.dart`, `journal_metadata.dart`
+  - Acceptance criteria:
+    - Header: "Nhật ký" 32/700 plus a 44 px search circle on the right that opens the existing in-page search (search field and close button restyled with the input theme).
+    - Habit filter chips (36 px, N003): "Tất cả" plus one chip per habit, wired to the existing habit filter / `switch_habit` behavior.
+    - Quick-compose card:
+      - radius 22, `surfaceLevel1`, 1 px border gold @ 25 %;
+      - a 36 px gold-soft badge with a pencil icon, and the placeholder "Viết vài dòng về hôm nay..." in `textSecondary`;
+      - tapping it opens the full editor (N013) for today. It replaces the inline text field plus send button; if the inline field is kept, it must look identical when idle.
+    - Entries form a timeline:
+      - a 44 px date column on the left: day at Space Grotesk 22/600, month as an overline at 11 px, e.g. "THG 12";
+      - an entry card (radius 20, padding `14 16`);
+      - card header at 12 px: the habit's sign glyph 14 px with glow, the habit name, and the mood pill (radius 999, `#1C2342`) on the right when a mood is set;
+      - text at 14 px, height 1.5, `maxLines` 4 with the existing "Xem thêm".
+    - Swipe/long-press delete plus undo snackbar unchanged; tapping opens the detail page.
+    - Empty state: the existing `journal.empty_*` copy with a sign glyph illustration instead of a generic icon.
+
+- [ ] **STX-N013**: Journal editor and detail restyle
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N012_
+  - Design: `05_journal_editor.png`, `JournalEditor.dc.html`
+  - Files: `journal_editor_page.dart`, `journal_detail_page.dart`
+  - Acceptance criteria:
+    - Top bar: close (×) 44 px circle on the left; centered title "Ghi chép mới" / "Chỉnh sửa ghi chép" at Space Grotesk 16/600; the "Lưu" gold pill (44 px, padding 0 20) on the right.
+    - Context line at 13 px `textSecondary`: the sign glyph 14 px with glow, then `{habit} · {weekday, dd/MM} · Sao #{n}` (n = completion count, as `journal.detail_lumen`).
+    - Body: a borderless multi-line field, Space Grotesk 22, height 1.4, placeholder "Hôm nay thế nào?", min height 150, which grows with content.
+    - Meta card (radius 24, padding 16, gap 18):
+      - **CẢM XÚC:** a 2×2 grid of 44 px mood buttons (radius 14). Selected: gold-soft fill, 1 px gold border, gold text. Unselected: `surfaceLevel2`. Tapping the selected mood clears it.
+      - **NĂNG LƯỢNG:** five 44 px segments (radius 12) in a row. Segments ≤ value are gold with opacity stepping up (0.48 → 1.0); the rest are `#1C2342`. Each has the `journal.energy_level_semantics` label.
+      - **Last row:** two 48 px buttons. "Giấc ngủ" opens the existing sleep picker and shows `7h 30m` on the right. "+ Từ khóa" (dashed) opens the existing tag input; existing tags show as removable chips above this row.
+    - Discard-changes confirm (`confirm_discard.dart`) unchanged.
+    - **Detail page:** same tokens; header like the editor with edit/delete actions. Mood, energy, sleep and tags are shown read-only in the same meta card style. Stats ("Duy trì liên tục") as stat cards like Home N009.
+
+## Epic N-H - Habit Form
+
+- [ ] **STX-N014**: Create / edit habit form with zodiac picker
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `06_habit_form.png`, `HabitForm.dc.html`
+  - Files: `starnyx_form_page.dart`, `starnyx_form_header.dart`, `starnyx_form_symbol_picker.dart`, `starnyx_form_color_card.dart`, `starnyx_form_start_on_card.dart`, `starnyx_form_reminder_card.dart`, `starnyx_form_pill_text_field.dart`
+  - Acceptance criteria:
+    - Header: close 44 px circle on the left; centered "Thói quen mới" / "Sửa thói quen".
+    - Preview card (112 px tall, radius 24, `surfaceSunken`, 1 px `borderSubtle`): seven slots centered, gap 10. Pattern lit, lit, missed (6 px dot), lit, lit, lit, today (larger). Lit glyphs are 15 px, today is 22 px, all in the selected color with glow. It updates live with sign and color.
+    - TIÊU ĐỀ: a 52 px input (radius 16). The description field from today is kept below it in the same style (it is not in the mockup; do not drop it).
+    - MÀU SẮC: four 44 px swatches. The selected one gets a ring: 3 px gap in the page color, then a 2 px ring in the swatch color. A fifth dashed "+" circle opens the existing custom color picker sheet.
+    - **BIỂU TƯỢNG · {Sign name}:**
+      - the label shows the selected sign name in the selected color;
+      - a 6-column × 2-row grid of the 12 zodiac tiles (48 px tall, radius 14, gap 8);
+      - selected tile: fill = color @ 15 %, 1 px border and glyph in the color;
+      - unselected tile: `surfaceLevel1` with the glyph in `textSecondary`;
+      - the group behaves as a radio group, with `Semantics(selected:)` and the sign name as the label;
+      - a legacy-symbol habit gets the extra "Hiện tại" tile (N004).
+    - Settings group (radius 20, `surfaceLevel1`, 52 px rows, 1 px divider): "Ngày bắt đầu" with the value on the right, which opens the existing Cupertino picker; "Nhắc lúc {time}" with a switch (on = habit color). Tapping the time opens the existing time picker. Existing validation messages show under the row at 12 px, colored `destructive`.
+    - Save CTA pinned to the bottom (padding `0 20 34`): 56 px, filled with the **selected habit color**, label "Lưu thói quen" / "Cập nhật thói quen". The label color is chosen for ≥ 4.5:1 against the fill.
+    - Edit mode: "Xóa thói quen" as a `destructive` text button above the CTA, with the existing confirm dialog restyled.
+    - Bloc/widget tests updated: picking a sign updates the preview and saves the key; the legacy key is kept when no sign is picked.
+
+## Epic N-I - Settings
+
+- [ ] **STX-N015**: Settings, backup and about restyle
+  - _Must-have · kind:feature · depends on: STX-N003_
+  - Design: `07_settings.png`, `Settings.dc.html`
+  - Files: `settings_page.dart`, `backup_page.dart`, `about_page.dart`
+  - Acceptance criteria:
+    - Title "Cài đặt" 32/700.
+    - Privacy card (radius 24, padding 16):
+      - a 44 px badge with an ice @ 14 % fill and a shield-check icon in ice;
+      - text at 13 px, height 1.45: **"Mọi dữ liệu nằm trên máy."** (`textPrimary` w600), then "Không tài khoản, không theo dõi, không gửi đi đâu." Both strings are new localized keys.
+    - "TÙY CHỌN CHUNG" group:
+      - "Nhắc nhở" row with a switch (accent), wired to `SetAllRemindersEnabledUseCase`. The existing "next reminder at …" / "off" subtitle is kept as a 12 px second line;
+      - "Ngôn ngữ" row with the current language and a chevron, which opens the existing language picker.
+    - "DỮ LIỆU & LƯU TRỮ" group:
+      - "Xuất bản sao lưu" and "Nhập bản sao lưu": 64 px rows with title + 12 px hint + chevron. They open the existing export/import flows (passphrase dialogs, privacy warning) unchanged;
+      - a storage row: `Dung lượng` and `{habits} thói quen · {checkins} sao · {journal} ghi chép` from `StorageStats`, plus a 6 px bar in ice.
+    - Last group:
+      - "Giới thiệu StarNyx" with `v{version}` and a chevron (`package_info_plus`);
+      - "Xóa toàn bộ dữ liệu" in `destructive` text, which opens the existing double-confirm flow.
+    - `backup_page.dart` and `about_page.dart` restyled with the same group/row components; no new features.
+
+## Epic N-J - Onboarding
+
+- [ ] **STX-N016**: Onboarding welcome with zodiac wheel
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `08_onboarding_welcome.png`, `Onboarding.dc.html`
+  - Files: `onboarding_welcome_page.dart`, `onboarding_widgets.dart`
+  - Acceptance criteria:
+    - Top row: "BƯỚC 1 / 3" overline on the left; "Bỏ qua" text button (44 px) on the right, wired to the existing skip.
+    - Lavender radial glow behind the hero: 600×480, `#B49CFF` @ 16 % to transparent, about 120 px above the top.
+    - Zodiac wheel (300 px tall, `CustomPainter`):
+      - outer circle r 138 with a 1 px `borderSubtle` stroke;
+      - a dashed inner circle r 86 (dash 2, gap 6);
+      - a center disc r 46 in gold @ 10 % with a filled 4-point sparkle in gold;
+      - the 12 zodiac glyphs (24 px, stroke `#5A6188`) on r 112, starting with Aries at 12 o'clock and going clockwise;
+      - one sign highlighted in gold with glow: Pisces in the mockup, or cycling slowly through the signs every ~2 s when motion is allowed.
+    - Headline 36/700: "Mỗi ngày bạn làm được, một ngôi sao sáng lên."
+    - Body 15 px `textSecondary`: "Mỗi thói quen mang một cung hoàng đạo do bạn chọn. Ngày nào làm được, cung ấy sáng lên trên bầu trời của riêng bạn."
+    - Three wrap-chips (32 px, `surfaceLevel1`, 1 px `border`): "Hoàn toàn offline", "Không tài khoản", "Không theo dõi".
+    - CTA pinned at the bottom: gold 56 px "Bắt đầu chòm sao đầu tiên", which goes to the template picker. The existing "restore from backup" entry is kept as a secondary text button under the CTA if it exists today.
+    - Fits 320×568 at 1.0 scale: the wheel scales down (min 200 px) before any text is clipped.
+
+- [ ] **STX-N017**: Restyle onboarding template picker, reminder and complete pages
+  - _Should-have · kind:polish · depends on: STX-N005, STX-N016_
+  - Design: no dedicated mockup. Derive from `06_habit_form.png` (tiles, rows), `02_habit_list.png` (cards) and `08_onboarding_welcome.png` (header, CTA).
+  - Files: `onboarding_template_picker_page.dart`, `onboarding_reminder_page.dart`, `onboarding_complete_page.dart`
+  - Acceptance criteria:
+    - **Template picker:**
+      - template cards look like the habit-list cards (N010): sign badge, title, description, and the tag/duration as a 12 px caption;
+      - selected = `surfaceActive` plus a habit-color border and a check at the right;
+      - category chips use `AppFilterChip`; the "ĐÃ CHỌN x / 3" counter uses the overline style;
+      - the CTA "Tiếp tục thiết lập (n)" is gold 56 px.
+    - **Reminder page:** one 52 px row per selected habit, as in the form's settings group: the sign glyph, the title, the time on the right, and a switch. The time picker is the existing one.
+    - **Complete page:**
+      - the hero is the mini zodiac wheel from N016, with the user's first habit sign lit;
+      - "Đã sẵn sàng" headline, no exclamation;
+      - one 52 px row per created habit with its glyph and the reminder time;
+      - gold CTA to Home.
+    - Copy: replace the Obsidian-era wording that no longer fits ("Khởi tạo nền tảng", "kiến tạo chu kỳ tích cực", "BƯỚC VÀO KỶ NGUYÊN MỚI") with the calmer tone of N016; strings in vi/en/ja.
+
+## Epic N-K - Platform & Quality
+
+- [ ] **STX-N018**: Launch screen, launcher icon and notification accent
+  - _Should-have · kind:polish · depends on: STX-N001_
+  - Files: `flutter_native_splash.yaml`, `flutter_launcher_icons.yaml`, `android/app/src/main/res/values*/`, `ios/Runner/Base.lproj/LaunchScreen.storyboard`, `lib/core/services/local_notification_service.dart`
+  - Acceptance criteria:
+    - Splash/launch background `#070A17` on Android (incl. Android 12 splash) and iOS.
+      - See commit 1c61c3a: the manual black `NormalTheme` and the iOS storyboard overrides must be updated by hand too.
+    - Notification small-icon accent color = `#F4C46A`.
+    - The launcher icon is optional: if updated, use a gold zodiac-wheel/sparkle mark on `#070A17`, and keep the adaptive icon foreground inside the safe zone. Document the choice in the PR.
+
+- [ ] **STX-N019**: Localize all new strings (vi / en / ja)
+  - _Must-have · kind:polish · depends on: STX-N004 … STX-N017_
+  - Acceptance criteria:
+    - New keys:
+      - `starnyx_form.zodiac.*` (12 names);
+      - `starnyx_form.color_gold|lavender|ice|rose`;
+      - `starnyx_form.symbol_current` ("Hiện tại");
+      - `home.sign_and_lit`;
+      - `nav.sky` ("Bầu trời");
+      - `habits.title` → "Chòm sao của bạn";
+      - `journal.compose_hint`;
+      - `settings.privacy_title` / `settings.privacy_body`;
+      - `settings.storage_summary`;
+      - `onboarding.welcome.*` (new copy);
+      - the template copy updates from N017.
+    - Removed: `starnyx_form.symbol_category_*` and unused Obsidian-era keys.
+    - vi, en and ja have identical key sets (existing key-parity test passes).
+    - ja zodiac names: 牡羊座 牡牛座 双子座 蟹座 獅子座 乙女座 天秤座 蠍座 射手座 山羊座 水瓶座 魚座.
+
+- [ ] **STX-N020**: Visual QA against `docs/designs`
+  - _Must-have · kind:test · depends on: STX-N006 … STX-N017_
+  - Acceptance criteria:
+    - Each of the 8 screenshots in `docs/designs/` is compared side-by-side with the app at 390×844. Each screen is also checked at 320×568 and at text scale 2.0.
+    - Differences are fixed or listed in the PR with a reason (e.g. a kept feature the mockup omits).
+    - PR screenshots: Home (today not lit / lit / past day selected), Habit list (normal / reorder), Overview (week / month / year), Journal list, Journal editor, Journal detail, Form (create / edit with legacy symbol), Settings, Backup, About, Onboarding ×4.
+    - No overflow, no clipped text, nothing hidden behind the floating nav, no dead buttons.
+
+- [ ] **STX-N021**: Tests and dead-code cleanup
+  - _Must-have · kind:test · depends on: STX-N001 … STX-N019_
+  - Acceptance criteria:
+    - `fvm flutter analyze` clean; `fvm flutter test` passes. Widget tests use `rootBundle.clear()` for EasyLocalization, per the existing test setup.
+    - Tests added or updated for:
+      - zodiac catalog (N004);
+      - legacy symbol in the form (N014);
+      - grid cell states incl. leap year and 21 columns (N008);
+      - nav semantics (N006);
+      - CTA states (N009).
+    - Removed:
+      - Obsidian Lumina tokens, JetBrains Mono / Plus Jakarta Sans assets;
+      - `HabitSymbols.groups` and the category chips;
+      - the standalone `SelectedDateBar` pill if fully folded into N009;
+      - month-label code in the grid, if any;
+      - widgets left unused.
+    - `dart format` applied; the R- and U-sections of this file are untouched.
