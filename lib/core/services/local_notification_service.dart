@@ -1,8 +1,10 @@
+import 'dart:ui';
+
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:starnyx/core/constants/app_colors.dart';
+
 import 'package:starnyx/core/services/app_log_service.dart';
 import 'package:starnyx/core/utils/reminder_time_utils.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -143,7 +145,7 @@ class LocalNotificationService implements NotificationService {
         importance: Importance.high,
         priority: Priority.high,
         icon: _smallIcon,
-        color: AppColors.primary,
+        color: Color(0xFFF4C46A),
       ),
       iOS: DarwinNotificationDetails(),
     );
