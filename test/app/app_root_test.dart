@@ -60,6 +60,46 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('the splash shows first, then routes after startup', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: const <Locale>[Locale('en')],
+        fallbackLocale: const Locale('en'),
+        startLocale: const Locale('en'),
+        path: 'assets/translations',
+        useOnlyLangCode: true,
+        child: Builder(
+          builder: (context) => MaterialApp(
+            theme: AppTheme.dark(),
+            locale: context.locale,
+            supportedLocales: context.supportedLocales,
+            localizationsDelegates: context.localizationDelegates,
+            // Reduced motion: no endless pulse, so pumpAndSettle is safe.
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: AppRoot(
+                tabs: <Widget>[
+                  for (final tab in AppShellTab.values) Text('tab-${tab.name}'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('starnyx-splash')), findsOneWidget);
+    expect(find.text('StarNyx'), findsOneWidget);
+    expect(find.byType(OnboardingFlow), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('starnyx-splash')), findsNothing);
+    expect(find.byType(OnboardingFlow), findsOneWidget);
+  });
+
   testWidgets('fresh install shows onboarding', (tester) async {
     await render(tester);
 

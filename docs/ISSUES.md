@@ -1028,7 +1028,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
     - The wheel is the same size and position in the native splash and in the first Flutter frame (N024), so the hand-off does not jump. Measure on a 390×844 pt iPhone and a 411 dp Android phone; tune `splash_wheel.png` padding if needed.
     - No white or black flash on cold start: check both platforms, light and dark system theme, with a release build.
 
-- [ ] **STX-N024**: In-app splash (wordmark, tagline, pulse) and hand-off
+- [x] **STX-N024**: In-app splash (wordmark, tagline, pulse) and hand-off
   - _Should-have · kind:feature · depends on: STX-N016, STX-N023_
   - Design: `09_splash.png`
   - Files: `lib/app/app_root.dart` (or a new `lib/app/splash/starnyx_splash.dart`), the zodiac wheel painter from STX-N016

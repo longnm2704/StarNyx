@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/app/shell/app_shell.dart';
+import 'package:starnyx/app/splash/starnyx_splash.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/services/core_services.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
@@ -37,6 +38,10 @@ class _AppRootState extends State<AppRoot> {
   /// null while the first check is running.
   bool? _showOnboarding;
 
+  /// The splash stays up at least this long so it does not flash.
+  static const _minSplash = Duration(milliseconds: 600);
+  final Future<void> _splashShown = Future<void>.delayed(_minSplash);
+
   /// The first database read failed; a retry is offered instead of a blank
   /// screen.
   bool _loadFailed = false;
@@ -67,6 +72,7 @@ class _AppRootState extends State<AppRoot> {
     // Users who had habits before onboarding existed count as onboarded, so
     // deleting their habits one by one never brings onboarding back.
     if (hasHabits && !completed) await _onboarding.setCompleted(true);
+    await _splashShown;
     if (mounted) {
       setState(() {
         _loadFailed = false;
@@ -98,15 +104,21 @@ class _AppRootState extends State<AppRoot> {
         ),
       );
     }
-    return switch (_showOnboarding) {
-      null => const ColoredBox(color: AppColors.background),
-      true => OnboardingFlow(onFinished: _finishOnboarding),
-      false => AppShell(
-        initialTab: widget.initialTab,
-        initialAccentColor: widget.initialAccentColor,
-        tabs: widget.tabs,
-        onDataReplaced: _route,
-      ),
-    };
+    // ponytail: the splash covers startup until the destination is known
+    // (min 600 ms). No 2 s cap: without the first read there is nowhere to
+    // route to, so the splash is the loading screen.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: switch (_showOnboarding) {
+        null => const StarnyxSplash(),
+        true => OnboardingFlow(onFinished: _finishOnboarding),
+        false => AppShell(
+          initialTab: widget.initialTab,
+          initialAccentColor: widget.initialAccentColor,
+          tabs: widget.tabs,
+          onDataReplaced: _route,
+        ),
+      },
+    );
   }
 }

@@ -411,5 +411,9 @@
       "cta": "Vào màn hình chính",
       "footer": "Mọi thiết lập luôn có thể điều chỉnh trong Cài đặt"
     }
+  },
+  "splash": {
+    "tagline": "Mỗi ngày, một ngôi sao sáng lên.",
+    "footer": "OFFLINE · RIÊNG TƯ · KHÔNG TÀI KHOẢN"
   }
 }

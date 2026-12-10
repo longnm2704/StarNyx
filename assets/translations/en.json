@@ -411,5 +411,9 @@
       "cta": "Go to home screen",
       "footer": "Every setting can be adjusted any time in Settings"
     }
+  },
+  "splash": {
+    "tagline": "One day, one star lit.",
+    "footer": "OFFLINE · PRIVATE · NO ACCOUNT"
   }
 }
