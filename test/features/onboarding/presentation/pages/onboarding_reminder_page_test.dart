@@ -139,7 +139,7 @@ void main() {
     ]);
     expect(drafts.map((d) => d.reminderTime), <String>['21:45', '21:45']);
     expect(drafts.map((d) => d.reminderEnabled), <bool>[true, true]);
-    expect(drafts.map((d) => d.icon), <String>['droplet', 'moon']);
+    expect(drafts.map((d) => d.icon), <String>['aquarius', 'cancer']);
   });
 
   testWidgets('back is blocked while the habits are being saved', (

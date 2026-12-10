@@ -699,7 +699,7 @@ Tick `[x]` when an issue is done.
     - Every zodiac glyph is checked at 10 px and 12 px on `#0B1022` with glow; the screenshot sheet goes in the PR. If a glyph is illegible at 10 px, raise `strokeWidth` in `AppIcon` for small sizes (see STX-R001).
     - Tests: lookup of each zodiac key; unknown key falls back to `star`; legacy key still resolves; backup round-trip with `icon: "scorpio"`.
 
-- [ ] **STX-N005**: Onboarding templates and defaults use zodiac signs and new presets
+- [x] **STX-N005**: Onboarding templates and defaults use zodiac signs and new presets
   - _Should-have · kind:polish · depends on: STX-N001, STX-N004_
   - Files: `lib/features/onboarding/domain/onboarding_template.dart`, `starnyx_form_bloc.dart`
   - Acceptance criteria:
