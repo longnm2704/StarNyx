@@ -10,7 +10,10 @@ abstract final class AppSpacing {
   static const xl = 32.0;
   static const xxl = 48.0;
 
-  static const pageHorizontal = 16.0;
+  static const pageHorizontal = 20.0;
+
+  // Top padding below the safe area.
+  static const pageTop = 12.0;
 
   static const cardPadding = EdgeInsets.all(md);
   static const inputContentPadding = EdgeInsets.symmetric(

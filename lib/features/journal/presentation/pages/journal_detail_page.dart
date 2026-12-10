@@ -126,6 +126,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                   ),
                   child: AppPageHeader(
                     title: 'journal.detail_title'.tr(),
+                    centerTitle: true,
                     backKey: const Key('journal-detail-back'),
                     backTooltip: 'journal.editor_close'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),
@@ -340,7 +341,7 @@ class _ReflectionCard extends StatelessWidget {
     final sleep = entry.sleepMinutes;
     return AppCard(
       key: const Key('journal-detail-reflection'),
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -483,7 +484,7 @@ class _ContentCard extends StatelessWidget {
               .trim();
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -590,7 +591,7 @@ class _StreakSection extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               AppCard(
                 key: const Key('journal-detail-streak'),
-                radius: AppRadius.lg,
+                radius: AppRadius.hero,
                 child: Row(
                   children: <Widget>[
                     Expanded(

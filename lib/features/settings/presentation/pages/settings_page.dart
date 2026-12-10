@@ -333,7 +333,7 @@ class _ProfileCard extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: AppColors.surfaceLevel2,
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: BorderRadius.circular(AppRadius.stat),
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: const Center(
@@ -453,7 +453,7 @@ class _SettingsRow extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceLevel2,
-                  borderRadius: BorderRadius.circular(AppRadius.sm - 4),
+                  borderRadius: BorderRadius.circular(AppRadius.tile - 4),
                 ),
                 child: Center(
                   child: AppIcon(icon: icon, size: 20, color: iconColor),

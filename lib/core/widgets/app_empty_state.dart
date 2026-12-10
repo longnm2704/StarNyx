@@ -31,8 +31,7 @@ class AppEmptyState extends StatelessWidget {
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel1,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.borderSubtle),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -57,10 +56,7 @@ class AppEmptyState extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(
             title,
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.35,
-            ),
+            style: textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.sm),

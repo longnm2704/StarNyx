@@ -544,7 +544,7 @@ class _IconBox extends StatelessWidget {
       height: 40,
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
       ),
       child: Center(
         child: AppIcon(icon: icon, size: 20, color: color),
@@ -744,7 +744,7 @@ class _StatTile extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.sm - 2),
         decoration: BoxDecoration(
           color: AppColors.black,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           border: Border.all(color: AppColors.borderSubtle),
         ),
         child: Column(

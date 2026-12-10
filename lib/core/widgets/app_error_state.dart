@@ -25,7 +25,7 @@ class AppErrorState extends StatelessWidget {
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel1,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
         border: Border.all(
           color: AppColors.destructive.withValues(alpha: 0.35),
         ),

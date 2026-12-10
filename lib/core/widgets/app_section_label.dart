@@ -3,8 +3,8 @@ import 'package:starnyx/core/constants/core_constants.dart';
 
 import 'app_icon.dart';
 
-/// Mono uppercase overline (`labelSmall`, w600, 1.1 tracking) above a card
-/// or section. [trailing] is an emerald note on the right.
+/// Uppercase overline (`labelSmall`: Inter 12/600, +0.6 tracking) above a
+/// card or section. [trailing] is a gold note on the right.
 class AppSectionLabel extends StatelessWidget {
   const AppSectionLabel(
     this.text, {
@@ -30,12 +30,7 @@ class AppSectionLabel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   static TextStyle? style(BuildContext context) =>
-      Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontFamily: AppFonts.body,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 1.1,
-        color: AppColors.textSecondary,
-      );
+      Theme.of(context).textTheme.labelSmall;
 
   @override
   Widget build(BuildContext context) {

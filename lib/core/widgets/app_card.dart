@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 
-/// `#0A0A0C` surface with a hairline border: the standard content card.
+/// `surfaceLevel1` surface, no border by default: the standard content card.
 ///
 /// Clips its child, so InkWell rows inside get rounded ripples. Pass
 /// `padding: null` when the children bring their own insets.
@@ -11,20 +11,28 @@ class AppCard extends StatelessWidget {
     super.key,
     this.padding = AppSpacing.cardPadding,
     this.radius = AppRadius.card,
+    this.color = AppColors.surfaceLevel1,
+    this.borderColor,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final double radius;
+  final Color color;
+
+  /// 1px border color; null draws no border.
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceLevel1,
+      color: color,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: const BorderSide(color: AppColors.borderSubtle),
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor!),
       ),
       child: padding == null ? child : Padding(padding: padding!, child: child),
     );

@@ -208,6 +208,8 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                 ? 'journal.editor_edit_title'
                                 : 'journal.editor_new_title')
                             .tr(),
+                    centerTitle: true,
+                    backIcon: HugeIconsStrokeRounded.strokeRoundedCancel01,
                     backKey: const Key('journal-editor-close'),
                     backTooltip: 'journal.editor_close'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),

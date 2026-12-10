@@ -5,7 +5,9 @@ import 'package:starnyx/core/constants/core_constants.dart';
 
 import 'app_icon.dart';
 
-/// Emerald 36px avatar in a 44px tap target; opens Settings from tab headers.
+/// 44px `surfaceLevel1` circle with a 1px border; opens Settings from tab
+/// headers. The mockup shows an initial, but the app stores no user name, so
+/// it keeps the user glyph.
 class AppProfileButton extends StatelessWidget {
   const AppProfileButton({required this.onPressed, super.key, this.inkKey});
 
@@ -24,23 +26,20 @@ class AppProfileButton extends StatelessWidget {
         onTap: onPressed,
         child: SizedBox.square(
           dimension: AppSize.iconButton,
-          child: Center(
-            child: Material(
-              color: AppColors.primary,
-              shape: const CircleBorder(),
-              child: InkWell(
-                key: inkKey,
-                onTap: onPressed,
-                customBorder: const CircleBorder(),
-                child: const SizedBox.square(
-                  dimension: 36,
-                  child: Center(
-                    child: AppIcon(
-                      icon: HugeIconsStrokeRounded.strokeRoundedUser,
-                      size: 20,
-                      color: AppColors.onPrimary,
-                    ),
-                  ),
+          child: Material(
+            color: AppColors.surfaceLevel1,
+            shape: const CircleBorder(
+              side: BorderSide(color: AppColors.border),
+            ),
+            child: InkWell(
+              key: inkKey,
+              onTap: onPressed,
+              customBorder: const CircleBorder(),
+              child: const Center(
+                child: AppIcon(
+                  icon: HugeIconsStrokeRounded.strokeRoundedUser,
+                  size: 20,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),

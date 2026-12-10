@@ -196,7 +196,7 @@ class _TemplateCard extends StatelessWidget {
         duration: AppDurations.fast,
         decoration: BoxDecoration(
           color: AppColors.surfaceLevel2,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.hero),
           border: Border.all(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.4)
@@ -211,7 +211,7 @@ class _TemplateCard extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.hero),
             onTap: onTap,
             child: Padding(
               padding: AppSpacing.cardPadding,

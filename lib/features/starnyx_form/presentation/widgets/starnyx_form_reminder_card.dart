@@ -25,7 +25,7 @@ class StarnyxFormReminderCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppCard(
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: Column(
         children: <Widget>[
           Row(
@@ -35,7 +35,7 @@ class StarnyxFormReminderCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
                 child: const Center(
                   child: AppIcon(
@@ -83,7 +83,7 @@ class StarnyxFormReminderCard extends StatelessWidget {
             InkWell(
               key: const Key('starnyx-form-reminder-time'),
               onTap: onTapTime,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(AppRadius.tile),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Row(

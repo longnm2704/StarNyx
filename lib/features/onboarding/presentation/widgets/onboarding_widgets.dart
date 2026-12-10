@@ -114,7 +114,7 @@ class OnboardingSymbolTile extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
       ),
       alignment: Alignment.center,
       child: AppIcon(icon: HabitSymbols.iconFor(symbol), color: color),

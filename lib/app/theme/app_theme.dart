@@ -210,6 +210,13 @@ abstract final class AppTheme {
       height: 1.25,
     );
     const pill = StadiumBorder();
+    OutlineInputBorder inputBorder(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.input),
+      borderSide: BorderSide(color: color),
+    );
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.group),
+    );
     const hairline = BorderSide(color: AppColors.borderSubtle);
     final sheetShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.sheet),
@@ -248,7 +255,6 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.borderSubtle),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -273,9 +279,9 @@ abstract final class AppTheme {
           foregroundColor: AppColors.onPrimary,
           disabledBackgroundColor: AppColors.track,
           disabledForegroundColor: AppColors.textTertiary,
-          textStyle: buttonLabel.copyWith(fontWeight: FontWeight.w700),
-          shape: pill,
-          minimumSize: const Size(AppSize.iconButton, AppSize.iconButton),
+          textStyle: buttonLabel,
+          shape: buttonShape,
+          minimumSize: const Size(AppSize.iconButton, AppSize.cta),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -285,9 +291,9 @@ abstract final class AppTheme {
           foregroundColor: AppColors.textPrimary,
           disabledForegroundColor: AppColors.textTertiary,
           textStyle: buttonLabel,
-          shape: pill,
-          side: hairline,
-          minimumSize: const Size(AppSize.iconButton, AppSize.iconButton),
+          shape: buttonShape,
+          side: const BorderSide(color: AppColors.border),
+          minimumSize: const Size(AppSize.iconButton, AppSize.cta),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
       ),
@@ -325,16 +331,21 @@ abstract final class AppTheme {
           vertical: 6,
         ),
       ),
+      // 52x32 track, white knob (a thumb icon keeps it full size when
+      // off), accent when on, `dotMissed` when off.
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.onPrimary
-              : AppColors.textSecondary,
+          (states) => states.contains(WidgetState.disabled)
+              ? AppColors.textDisabled
+              : AppColors.white,
+        ),
+        thumbIcon: const WidgetStatePropertyAll<Icon>(
+          Icon(Icons.circle, color: Colors.transparent),
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? AppColors.primary
-              : AppColors.track,
+              : AppColors.dotMissed,
         ),
         trackOutlineColor: const WidgetStatePropertyAll<Color>(
           Colors.transparent,
@@ -363,46 +374,31 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.borderSubtle),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          side: const BorderSide(color: AppColors.border),
         ),
       ),
-      // Fields that keep the theme border are single-line (search, tags,
-      // passphrases), so they are pills like the rest of the controls.
+      // Inputs: filled `surfaceLevel1`, radius 16, 1px border, 52px tall.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceLevel2,
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.textTertiary,
-        ),
+        fillColor: AppColors.surfaceLevel1,
+        constraints: const BoxConstraints(minHeight: AppSize.inputMinHeight),
+        hintStyle: textTheme.bodyLarge?.copyWith(color: AppColors.textTertiary),
         labelStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.textSecondary,
         ),
-        errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.destructive),
+        errorStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.destructive,
+        ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 14,
+          horizontal: AppSpacing.md,
+          vertical: 15,
         ),
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: hairline,
-        ),
-        enabledBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: hairline,
-        ),
-        focusedBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.borderStrong, width: 1.4),
-        ),
-        errorBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.destructive),
-        ),
-        focusedErrorBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.destructive, width: 1.4),
-        ),
+        border: inputBorder(AppColors.border),
+        enabledBorder: inputBorder(AppColors.border),
+        focusedBorder: inputBorder(AppColors.borderStrong),
+        errorBorder: inputBorder(AppColors.destructive),
+        focusedErrorBorder: inputBorder(AppColors.destructive),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surfaceLevel1,
@@ -414,7 +410,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet),
           ),
-          side: BorderSide(color: AppColors.borderSubtle),
+          side: BorderSide(color: AppColors.border),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

@@ -664,7 +664,7 @@ Tick `[x]` when an issue is done.
     - All 27 `AppFonts.mono` usages and 10 `AppFonts.body` usages are migrated; then remove `JetBrainsMono-*` and `PlusJakartaSans-*` from `assets/fonts/` and `pubspec.yaml`.
     - Vietnamese diacritics render correctly in both families (check "Thắp hôm nay", "Bọ Cạp", "Xử Nữ").
 
-- [ ] **STX-N003**: Radii, sizes and shared widgets restyled to Nocturne
+- [x] **STX-N003**: Radii, sizes and shared widgets restyled to Nocturne
   - _Must-have · kind:polish · depends on: STX-N001, STX-N002_
   - Files: `lib/core/constants/app_radius.dart`, `app_size.dart`, `app_layout.dart`, `lib/core/widgets/*`
   - Acceptance criteria:

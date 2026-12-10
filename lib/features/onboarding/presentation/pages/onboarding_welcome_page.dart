@@ -393,7 +393,7 @@ class _IconTile extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
       ),
       alignment: Alignment.center,
       child: AppIcon(icon: icon, color: color, size: 22),
@@ -442,7 +442,7 @@ class _Badge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.lavender.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
         ),
         child: Text(
           label,

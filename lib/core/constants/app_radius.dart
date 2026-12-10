@@ -1,9 +1,11 @@
-// Shared corner radius scale for StarNyx surfaces and controls.
+// Nocturne corner radius scale (STX-N003).
 abstract final class AppRadius {
-  static const sm = 14.0;
-  static const md = 18.0;
-  static const card = 16.0;
-  static const lg = 24.0;
-  static const sheet = 32.0;
-  static const pill = 9999.0;
+  static const hero = 24.0; // big cards: grid, ring, editor meta
+  static const card = 22.0; // habit card
+  static const group = 20.0; // settings groups, CTA, journal entry
+  static const stat = 18.0; // stat cards
+  static const input = 16.0; // text inputs
+  static const tile = 14.0; // symbol tiles, mood buttons
+  static const sheet = 32.0; // bottom sheets
+  static const pill = 999.0;
 }

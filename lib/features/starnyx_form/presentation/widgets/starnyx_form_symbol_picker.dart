@@ -44,7 +44,7 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
     ];
 
     return AppCard(
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -70,14 +70,12 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
               children: <Widget>[
                 AppFilterChip(
                   label: 'starnyx_form.symbol_category_all'.tr(),
-                  color: widget.color,
                   selected: _category == null,
                   onTap: () => setState(() => _category = null),
                 ),
                 for (final group in HabitSymbols.groups)
                   AppFilterChip(
                     label: 'starnyx_form.symbol_category_${group.id}'.tr(),
-                    color: widget.color,
                     selected: _category == group.id,
                     onTap: () => setState(() => _category = group.id),
                   ),
@@ -206,7 +204,7 @@ class _SevenDayPreview extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: AppColors.black,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.stat),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

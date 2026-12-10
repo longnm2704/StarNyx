@@ -54,7 +54,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.lg),
+    borderRadius: BorderRadius.circular(AppRadius.hero),
     borderSide: BorderSide(color: color),
   );
 

@@ -21,7 +21,7 @@ class StarnyxFormStartOnCard extends StatelessWidget {
 
     return AppCard(
       padding: null,
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: InkWell(
         key: const Key('starnyx-form-start-on'),
         onTap: onTap,
@@ -34,7 +34,7 @@ class StarnyxFormStartOnCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceLevel2,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
                 child: const Center(
                   child: AppIcon(

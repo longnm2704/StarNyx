@@ -276,7 +276,7 @@ class _HabitRow extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
       ),
       child: Row(
         children: <Widget>[

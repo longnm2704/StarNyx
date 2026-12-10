@@ -215,7 +215,9 @@ class _HabitListPageState extends State<HabitListPage> {
                             return Material(
                               color: Colors.transparent,
                               elevation: 8,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.stat,
+                              ),
                               child: child,
                             );
                           },
@@ -510,14 +512,14 @@ class _HabitRow extends StatelessWidget {
       child: Material(
         color: accent.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.stat),
           side: BorderSide(
             color: accent.withValues(alpha: isActive ? 0.55 : 0.22),
           ),
         ),
         child: InkWell(
           onTap: isReorderMode ? null : onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.stat),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Row(
@@ -527,7 +529,7 @@ class _HabitRow extends StatelessWidget {
                   height: 42,
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
                   ),
                   child: Center(
                     child: AppIcon(

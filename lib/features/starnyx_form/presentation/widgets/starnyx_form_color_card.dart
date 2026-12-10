@@ -52,7 +52,7 @@ class StarnyxFormColorCard extends StatelessWidget {
             .tr();
 
     return AppCard(
-      radius: AppRadius.lg,
+      radius: AppRadius.hero,
       child: Column(
         children: <Widget>[
           Row(

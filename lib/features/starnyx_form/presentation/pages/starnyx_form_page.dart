@@ -376,7 +376,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                             const SizedBox(height: AppSpacing.xl),
                             if (isBusy)
                               const SizedBox(
-                                height: AppSize.ctaHeight,
+                                height: AppSize.cta,
                                 child: AppLoadingIndicator(),
                               )
                             else ...<Widget>[

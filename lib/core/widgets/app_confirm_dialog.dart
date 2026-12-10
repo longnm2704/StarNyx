@@ -197,8 +197,8 @@ class _DialogCard extends StatelessWidget {
             child: Material(
               color: AppColors.surfaceLevel1,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.sheet),
-                side: const BorderSide(color: AppColors.borderSubtle),
+                borderRadius: BorderRadius.circular(AppRadius.hero),
+                side: const BorderSide(color: AppColors.border),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -283,7 +283,7 @@ class _DialogActions extends StatelessWidget {
           child: _DialogButton(
             key: const Key('app-confirm-cancel'),
             label: cancelLabel,
-            fill: AppColors.track,
+            fill: AppColors.surfaceLevel2,
             labelColor: AppColors.textPrimary,
             outlined: true,
             onPressed: onCancel,
@@ -294,12 +294,15 @@ class _DialogActions extends StatelessWidget {
           child: _DialogButton(
             key: const Key('app-confirm-confirm'),
             label: confirmLabel,
-            // Emerald for a normal confirm, coral when it destroys data.
+            // Gold for a normal confirm, rose when it destroys data.
             fill: switch (actionStyle) {
               AppConfirmActionStyle.neutral => AppColors.primary,
               AppConfirmActionStyle.destructive => AppColors.destructive,
             },
-            labelColor: AppColors.black,
+            labelColor: switch (actionStyle) {
+              AppConfirmActionStyle.neutral => AppColors.onPrimary,
+              AppConfirmActionStyle.destructive => AppColors.background,
+            },
             glow: true,
             onPressed: onConfirm,
           ),
@@ -329,7 +332,7 @@ class _DialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(AppRadius.pill);
+    final shape = BorderRadius.circular(AppRadius.group);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -345,14 +348,14 @@ class _DialogButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: shape,
           side: outlined
-              ? const BorderSide(color: AppColors.borderSubtle)
+              ? const BorderSide(color: AppColors.border)
               : BorderSide.none,
         ),
         child: InkWell(
           borderRadius: shape,
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSize.ctaHeight),
+            constraints: const BoxConstraints(minHeight: AppSize.cta),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
@@ -362,10 +365,9 @@ class _DialogButton extends StatelessWidget {
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: labelColor,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(color: labelColor),
                 ),
               ),
             ),

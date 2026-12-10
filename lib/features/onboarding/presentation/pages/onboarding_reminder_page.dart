@@ -285,7 +285,7 @@ class _ReminderRow extends StatelessWidget {
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.hero),
         border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
