@@ -967,7 +967,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
 
 **Simplified mark** (where glyphs cannot be read: notification icon, Android themed icon): a ring r 330 (56 px stroke), a dot r 64 at 12 o'clock and the sparkle, white on transparent.
 
-- [ ] **STX-N018**: Export brand assets (master SVG + PNG set)
+- [x] **STX-N018**: Export brand assets (master SVG + PNG set)
   - _Must-have · kind:setup · depends on: —_
   - Files: new `assets/brand/` (sources), the replacements for `assets/logo.png`, `assets/splash.png` and `assets/splash_background.png`
   - Acceptance criteria:
@@ -988,7 +988,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
     - The old assets are removed once nothing references them: `assets/logo.png`, `assets/splash.png`, `assets/splash_background.png`. The `assets/` list in `pubspec.yaml` is updated only if a PNG is used at runtime (N024 draws the wheel in Flutter, so normally none is).
     - Visual check at 1024, 180, 60 and 40 px is attached to the PR. The glyphs may read as texture at ≤ 60 px (accepted); the sparkle and ring must stay crisp.
 
-- [ ] **STX-N022**: Regenerate the launcher icon (iOS + Android adaptive + themed)
+- [x] **STX-N022**: Regenerate the launcher icon (iOS + Android adaptive + themed)
   - _Must-have · kind:polish · depends on: STX-N018_
   - Files: `flutter_launcher_icons.yaml`, `android/app/src/main/res/mipmap-*`, `mipmap-anydpi-v26/launcher_icon.xml`, `values/colors.xml`, `ios/Runner/Assets.xcassets/AppIcon.appiconset/`
   - Acceptance criteria:
@@ -1013,7 +1013,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
       Screenshots go in the PR and should match `10_app_icon.png`.
     - The wheel never touches the mask edge, and the Pisces glyph at 11 o'clock is not clipped on the circle mask.
 
-- [ ] **STX-N023**: Native launch screen (Android, Android 12+, iOS)
+- [x] **STX-N023**: Native launch screen (Android, Android 12+, iOS)
   - _Must-have · kind:polish · depends on: STX-N018_
   - Files: `flutter_native_splash.yaml`, `android/app/src/main/res/values*/styles.xml`, `values-v31/styles.xml`, `values-night*/`, `drawable*/launch_background.xml`, `ios/Runner/Base.lproj/LaunchScreen.storyboard`
   - Acceptance criteria:
@@ -1045,7 +1045,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
     - Strings localized (vi/en/ja); the footer uses existing privacy wording if it exists.
     - Widget test: the splash renders; after startup completes it routes to the right destination (fresh install → onboarding, existing data → Habits); it uses no infinite animation in tests (`pumpAndSettle` safe with reduced motion).
 
-- [ ] **STX-N025**: Notification small icon and accent
+- [x] **STX-N025**: Notification small icon and accent
   - _Should-have · kind:polish · depends on: STX-N018_
   - Files: `android/app/src/main/res/drawable/ic_stat_starnyx.xml`, `lib/core/services/local_notification_service.dart`
   - Acceptance criteria:
