@@ -23,7 +23,7 @@ class AppRouter {
 
   Route<dynamic> onGenerateRoute(RouteSettings settings) {
     if (settings.name == AppRoutes.habitList) {
-      return MaterialPageRoute<HabitListExitAction>(
+      return MaterialPageRoute<void>(
         builder: (_) => const HabitListPage(),
         settings: settings,
       );

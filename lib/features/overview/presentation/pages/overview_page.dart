@@ -21,16 +21,10 @@ import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_
 /// per-tab lifecycle. Reloads automatically when the shell's create-sheet
 /// completes (via [reloadToken]).
 class OverviewPage extends StatefulWidget {
-  const OverviewPage({
-    this.bloc,
-    this.reloadToken = 0,
-    this.onProfilePressed,
-    super.key,
-  });
+  const OverviewPage({this.bloc, this.reloadToken = 0, super.key});
 
   final OverviewBloc? bloc;
   final int reloadToken;
-  final VoidCallback? onProfilePressed;
 
   @override
   State<OverviewPage> createState() => _OverviewPageState();
@@ -73,19 +67,14 @@ class _OverviewPageState extends State<OverviewPage> {
       value: _bloc,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: _OverviewScreen(onProfilePressed: widget.onProfilePressed),
-        ),
+        body: SafeArea(bottom: false, child: const _OverviewScreen()),
       ),
     );
   }
 }
 
 class _OverviewScreen extends StatelessWidget {
-  const _OverviewScreen({this.onProfilePressed});
-
-  final VoidCallback? onProfilePressed;
+  const _OverviewScreen();
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +102,10 @@ class _OverviewScreen extends StatelessWidget {
         }
 
         if (state.stats == null || state.isEmpty) {
-          return _OverviewEmptyView(onProfilePressed: onProfilePressed);
+          return const _OverviewEmptyView();
         }
 
-        // ponytail: no profile button here; the floating nav has Settings.
+        // No profile button here; the floating nav has Settings.
         return _OverviewContent(state: state);
       },
     );
@@ -610,9 +599,7 @@ class _SkeletonBlock extends StatelessWidget {
 }
 
 class _OverviewEmptyView extends StatelessWidget {
-  const _OverviewEmptyView({this.onProfilePressed});
-
-  final VoidCallback? onProfilePressed;
+  const _OverviewEmptyView();
 
   @override
   Widget build(BuildContext context) {

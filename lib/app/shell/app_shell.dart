@@ -7,7 +7,6 @@ import 'package:starnyx/app/router/app_routes.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
 import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/habits/presentation/pages/habit_list_page.dart';
 import 'package:starnyx/features/home/presentation/pages/home_page.dart';
 import 'package:starnyx/features/journal/presentation/pages/journal_page.dart';
 import 'package:starnyx/features/overview/presentation/pages/overview_page.dart';
@@ -118,13 +117,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     });
   }
 
-  /// Habit list for every tab (Home search icon, Journal header). Its exit
-  /// actions switch tabs here so they work wherever the list was opened.
+  /// Habit list (the Home habit pill).
   Future<void> _openHabitList() async {
     if (!context.isTopRoute) return;
-    final action = await Navigator.of(
-      context,
-    ).pushNamed<HabitListExitAction>(AppRoutes.habitList);
+    await Navigator.of(context).pushNamed<void>(AppRoutes.habitList);
     if (!mounted) return;
     // Select, edit, create, delete or reorder may have happened in the list.
     setState(() {
@@ -132,14 +128,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _overviewReloadToken++;
       _journalReloadToken++;
     });
-    switch (action) {
-      case HabitListExitAction.settingsRequested:
-        _selectIndex(AppShellTab.settings.index);
-      case HabitListExitAction.journalRequested:
-        _selectIndex(AppShellTab.journal.index);
-      case null:
-        break;
-    }
   }
 
   Future<void> _openCreateHabit() async {
@@ -171,12 +159,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       OverviewPage(
         key: const ValueKey<String>('overview-tab'),
         reloadToken: _overviewReloadToken,
-        onProfilePressed: () => _selectIndex(AppShellTab.settings.index),
       ),
       JournalPage(
         key: const ValueKey<String>('journal-tab'),
         reloadToken: _journalReloadToken,
-        onHabitListPressed: _openHabitList,
       ),
       SettingsPage(
         key: const ValueKey<String>('settings-tab'),

@@ -29,7 +29,6 @@ class JournalPage extends StatefulWidget {
     this.loadActiveStarNyxUseCase,
     this.loadStarnyxsUseCase,
     this.reloadToken = 0,
-    this.onHabitListPressed,
     super.key,
   });
 
@@ -39,10 +38,6 @@ class JournalPage extends StatefulWidget {
   /// Feeds the habit chips; without it (or with one habit) no chips show.
   final LoadStarnyxsUseCase? loadStarnyxsUseCase;
   final int reloadToken;
-
-  /// Opens the habit switcher (owned by the shell, which also routes its exit
-  /// actions and bumps [reloadToken] afterwards).
-  final VoidCallback? onHabitListPressed;
 
   @override
   State<JournalPage> createState() => _JournalPageState();

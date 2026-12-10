@@ -12,12 +12,6 @@ import 'package:starnyx/features/habits/presentation/bloc/habit_list_state.dart'
 import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
 import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
 
-/// Result returned to the Habits tab when the habit list closes a tab-level
-/// destination. Selecting or editing a habit returns `null`; the caller reloads
-/// the home screen after every pop so ordering, titles, and the active accent
-/// stay in sync.
-enum HabitListExitAction { settingsRequested, journalRequested }
-
 /// Full-screen habit list / switcher.
 class HabitListPage extends StatefulWidget {
   const HabitListPage({this.bloc, super.key});
@@ -79,9 +73,9 @@ class _HabitListPageState extends State<HabitListPage> {
 
   /// Pops once: a double tap must not pop the screen underneath (the app
   /// root, leaving a black screen).
-  void _pop([HabitListExitAction? action]) {
+  void _pop() {
     if (!context.isTopRoute) return;
-    Navigator.of(context).pop(action);
+    Navigator.of(context).pop();
   }
 
   /// ponytail: leaving reorder mode by back/swipe saves the new order, the
