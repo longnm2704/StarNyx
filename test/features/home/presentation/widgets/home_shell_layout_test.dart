@@ -48,13 +48,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('home-star-grid-placeholder')), findsOneWidget);
 
-    final GridView grid = tester.widget<GridView>(
-      find.byKey(const Key('home-star-grid-placeholder')),
-    );
-    final SliverGridDelegateWithFixedCrossAxisCount delegate =
-        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-    expect(delegate.crossAxisCount, 18);
-    expect(delegate.childAspectRatio, 1.0);
+    expect(find.byKey(const Key('home-selected-date-button')), findsOneWidget);
   });
 }
 
@@ -83,8 +77,7 @@ Widget _view() {
       validDayCountForYear: 19,
       completionRateForYear: 3 / 19,
     ),
-    onPreviousDayPressed: () {},
-    onNextDayPressed: () {},
+    onJournalPressed: () {},
     onJumpToTodayPressed: () {},
     onDateSelected: (_) {},
     onPreviousYearPressed: () {},

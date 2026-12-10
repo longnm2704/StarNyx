@@ -25,21 +25,25 @@ import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.d
 /// Below the text sit the optional metadata inputs: mood, energy (1–5), sleep
 /// duration and tags. Tapping a selected mood or energy dot clears it.
 class JournalEditorPage extends StatefulWidget {
-  const JournalEditorPage({this.entry, super.key});
+  const JournalEditorPage({this.entry, this.date, super.key});
 
   final JournalEntry? entry;
+
+  /// Day a new entry is saved for (create mode); null means today.
+  final DateTime? date;
 
   /// Pushes the editor on top of the current route, sharing [bloc].
   static Future<bool?> open(
     BuildContext context, {
     required JournalBloc bloc,
     JournalEntry? entry,
+    DateTime? date,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => BlocProvider<JournalBloc>.value(
           value: bloc,
-          child: JournalEditorPage(entry: entry),
+          child: JournalEditorPage(entry: entry, date: date),
         ),
       ),
     );
@@ -146,6 +150,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
     if (entry == null) {
       bloc.add(
         JournalSaveRequested(
+          date: widget.date,
           mood: _mood,
           energy: _energy,
           sleepMinutes: _sleepMinutes,
@@ -181,7 +186,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final date = widget.entry?.createdAt ?? DateTime.now();
+    final date = widget.entry?.createdAt ?? widget.date ?? DateTime.now();
 
     return BlocListener<JournalBloc, JournalState>(
       listenWhen: (previous, current) =>

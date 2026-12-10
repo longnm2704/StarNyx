@@ -1,4 +1,5 @@
-const int homeGridColumnCount = 18;
+// 21 x 18 rows = 378 cells, enough for 365 and 366 days.
+const int homeGridColumnCount = 21;
 
 int homeGridDayCountForYear(int year) {
   return DateTime.utc(

@@ -1,15 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/app_icon.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
 import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
 
-import 'home_app_bar.dart';
 import 'home_star_grid.dart';
-import 'selected_date_bar.dart';
 import 'home_year_summary_row.dart';
 
 export 'home_grid_utils.dart'
@@ -33,6 +31,16 @@ int homeShellDaysLeftInViewedYear({
   return diff < 0 ? 0 : diff;
 }
 
+/// WCAG contrast ratio between two opaque colors.
+double homeContrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final (hi, lo) = la > lb ? (la, lb) : (lb, la);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/// Home (Bầu trời): habit pill + profile, year header, year grid, stat
+/// cards and the check-in CTA with a journal shortcut (STX-N007..N009).
 class HomeShellView extends StatelessWidget {
   const HomeShellView({
     required this.activeStarnyx,
@@ -41,14 +49,13 @@ class HomeShellView extends StatelessWidget {
     required this.viewedYear,
     required this.completedDatesForViewedYear,
     required this.progressStats,
-    required this.onPreviousDayPressed,
-    required this.onNextDayPressed,
     required this.onJumpToTodayPressed,
     required this.onDateSelected,
     required this.onPreviousYearPressed,
     required this.onNextYearPressed,
     required this.onProfilePressed,
     this.onSearchPressed,
+    this.onJournalPressed,
     this.onToggleCompletionPressed,
     this.isCheckingIn = false,
     this.completionSuccessAnimationToken,
@@ -62,14 +69,17 @@ class HomeShellView extends StatelessWidget {
   final int viewedYear;
   final List<DateTime> completedDatesForViewedYear;
   final StarNyxProgressStats? progressStats;
-  final VoidCallback? onPreviousDayPressed;
-  final VoidCallback? onNextDayPressed;
   final VoidCallback? onJumpToTodayPressed;
   final ValueChanged<DateTime>? onDateSelected;
   final VoidCallback? onPreviousYearPressed;
   final VoidCallback? onNextYearPressed;
   final VoidCallback? onProfilePressed;
+
+  /// Opens the habit list (the habit pill).
   final VoidCallback? onSearchPressed;
+
+  /// Opens the journal editor for the selected date.
+  final VoidCallback? onJournalPressed;
   final VoidCallback? onToggleCompletionPressed;
   final bool isCheckingIn;
   final int? completionSuccessAnimationToken;
@@ -77,22 +87,13 @@ class HomeShellView extends StatelessWidget {
   /// Why check-in is disabled for the selected day (translation key).
   final String? checkInBlockedReasonKey;
 
+  bool get _isTodaySelected =>
+      selectedDate.year == todayDate.year &&
+      selectedDate.month == todayDate.month &&
+      selectedDate.day == todayDate.day;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final localeTag = context.locale.toLanguageTag();
-    final selectedDateLabel = DateFormat(
-      'EEEE, d MMM',
-      localeTag,
-    ).format(selectedDate);
-    final daysLeft = homeShellDaysLeftInViewedYear(
-      viewedYear: viewedYear,
-      todayDate: todayDate,
-    );
-    final totalCompleted = progressStats?.totalCompletedCount ?? 0;
-    final currentStreak = progressStats?.currentStreak ?? 0;
-    final longestStreak = progressStats?.longestStreak ?? 0;
-    final completionRateForYear = progressStats?.completionRateForYear ?? 0.0;
     final accentColor = homeShellAccentColor(activeStarnyx.color);
     final normalizedSelected = DateTime.utc(
       selectedDate.year,
@@ -104,269 +105,404 @@ class HomeShellView extends StatelessWidget {
           DateTime.utc(completed.year, completed.month, completed.day) ==
           normalizedSelected,
     );
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0, -0.82),
-          radius: 1.08,
-          colors: <Color>[
-            accentColor.withValues(alpha: 0.16),
-            AppColors.background,
-          ],
-          stops: const <double>[0.0, 0.68],
-        ),
-      ),
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  HomeAppBar(
-                    onProfilePressed: onProfilePressed,
-                    onSearchPressed: onSearchPressed,
-                  ),
-                  _Header(
-                    activeStarnyx: activeStarnyx,
-                    accentColor: accentColor,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageHorizontal,
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLevel1,
-                        borderRadius: BorderRadius.circular(AppRadius.card),
-                        border: Border.all(color: AppColors.borderSubtle),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: AppColors.black.withValues(alpha: 0.6),
-                            blurRadius: 32,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: HomeStarGrid(
-                        viewedYear: viewedYear,
-                        selectedDate: selectedDate,
-                        todayDate: todayDate,
-                        startDate: activeStarnyx.startDate,
-                        completedDatesForViewedYear:
-                            completedDatesForViewedYear,
-                        accentColor: accentColor,
-                        symbolKey: activeStarnyx.icon,
-                        onDateSelected: onDateSelected,
-                        completionSuccessAnimationToken:
-                            completionSuccessAnimationToken,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  HomeYearSummaryRow(
-                    viewedYear: viewedYear,
-                    daysLeft: daysLeft,
-                    accentColor: accentColor,
-                    onPreviousYearPressed: onPreviousYearPressed,
-                    onNextYearPressed: onNextYearPressed,
-                    onJumpToTodayPressed: onJumpToTodayPressed,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageHorizontal,
-                    ),
-                    child: SelectedDateBar(
-                      selectedDateLabel: selectedDateLabel,
-                      onPreviousDayPressed: onPreviousDayPressed,
-                      onNextDayPressed: onNextDayPressed,
-                      accentColor: accentColor,
-                      symbolKey: activeStarnyx.icon,
-                      isLit: isLit,
-                      onSelectedDatePressed: onToggleCompletionPressed,
-                      isCheckingIn: isCheckingIn,
-                      isToday:
-                          selectedDate.year == todayDate.year &&
-                          selectedDate.month == todayDate.month &&
-                          selectedDate.day == todayDate.day,
-                      blockedReason: checkInBlockedReasonKey?.tr(),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageHorizontal,
-                    ),
-                    child: _StatsPill(
-                      totalCompleted: totalCompleted,
-                      currentStreak: currentStreak,
-                      longestStreak: longestStreak,
-                      completionRate: completionRateForYear,
-                      accentColor: accentColor,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    final symbol = activeStarnyx.icon;
+    final signName = HabitSymbols.isZodiac(symbol)
+        ? 'starnyx_form.zodiac.$symbol'.tr()
+        : activeStarnyx.title;
+    const sidePadding = EdgeInsets.symmetric(
+      horizontal: AppSpacing.pageHorizontal,
     );
-  }
-}
 
-class _Header extends StatelessWidget {
-  const _Header({required this.activeStarnyx, required this.accentColor});
-
-  final StarNyx activeStarnyx;
-  final Color accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        AppSpacing.md,
-        AppSpacing.pageHorizontal,
-        AppSpacing.lg,
-      ),
-      child: Column(
+    return ColoredBox(
+      color: AppColors.background,
+      child: Stack(
         children: <Widget>[
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.surfaceLevel1,
-              border: Border.all(color: accentColor.withValues(alpha: 0.22)),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: accentColor.withValues(alpha: 0.35),
-                  blurRadius: 30,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
+          _HeaderGlow(color: accentColor),
+          SafeArea(
             child: Center(
-              child: AppIcon(
-                icon: HabitSymbols.iconFor(activeStarnyx.icon),
-                color: accentColor,
-                size: 30,
-                strokeWidth: 2,
-                semanticsLabel: 'home.header_semantics'.tr(
-                  args: <String>[activeStarnyx.title],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.pageHorizontal,
+                          AppSpacing.pageTop,
+                          AppSpacing.pageHorizontal,
+                          0,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: _HabitPill(
+                                habit: activeStarnyx,
+                                color: accentColor,
+                                onPressed: onSearchPressed,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            const Spacer(),
+                            AppProfileButton(
+                              onPressed: onProfilePressed,
+                              inkKey: const Key('home-profile-button'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Padding(
+                        padding: sidePadding,
+                        child: HomeYearSummaryRow(
+                          viewedYear: viewedYear,
+                          signName: signName,
+                          litCount: progressStats?.totalCompletedCount ?? 0,
+                          daysLeft: homeShellDaysLeftInViewedYear(
+                            viewedYear: viewedYear,
+                            todayDate: todayDate,
+                          ),
+                          accentColor: accentColor,
+                          onPreviousYearPressed: onPreviousYearPressed,
+                          onNextYearPressed: onNextYearPressed,
+                          onJumpToTodayPressed: _isTodaySelected
+                              ? null
+                              : onJumpToTodayPressed,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: sidePadding,
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceSunken,
+                            borderRadius: BorderRadius.circular(AppRadius.hero),
+                            border: Border.all(color: AppColors.borderSubtle),
+                          ),
+                          child: HomeStarGrid(
+                            viewedYear: viewedYear,
+                            selectedDate: selectedDate,
+                            todayDate: todayDate,
+                            startDate: activeStarnyx.startDate,
+                            completedDatesForViewedYear:
+                                completedDatesForViewedYear,
+                            accentColor: accentColor,
+                            symbolKey: symbol,
+                            onDateSelected: onDateSelected,
+                            completionSuccessAnimationToken:
+                                completionSuccessAnimationToken,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: sidePadding,
+                        child: _StatCards(stats: progressStats),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Padding(
+                        padding: sidePadding,
+                        child: _CheckInRow(
+                          color: accentColor,
+                          symbolKey: symbol,
+                          isLit: isLit,
+                          isToday: _isTodaySelected,
+                          dateLabel: DateFormat(
+                            'dd/MM',
+                            context.locale.toLanguageTag(),
+                          ).format(selectedDate),
+                          isCheckingIn: isCheckingIn,
+                          onPressed: onToggleCompletionPressed,
+                          onJournalPressed: onJournalPressed,
+                          blockedReason: onToggleCompletionPressed == null
+                              ? checkInBlockedReasonKey?.tr()
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            activeStarnyx.title,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (activeStarnyx.hasDescription) ...<Widget>[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              activeStarnyx.description!,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: accentColor.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _StatsPill extends StatelessWidget {
-  const _StatsPill({
-    required this.totalCompleted,
-    required this.currentStreak,
-    required this.longestStreak,
-    required this.completionRate,
-    required this.accentColor,
-    required this.style,
-  });
+/// Static 520×360 ellipse of the habit color @ 14 % above the header.
+class _HeaderGlow extends StatelessWidget {
+  const _HeaderGlow({required this.color});
 
-  final int totalCompleted;
-  final int currentStreak;
-  final int longestStreak;
-  final double completionRate;
-  final Color accentColor;
-  final TextStyle? style;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = style?.copyWith(
-      height: 16 / 12,
-      color: AppColors.textSecondary,
-      fontWeight: FontWeight.w500,
-    );
-    final rateStyle = baseStyle?.copyWith(
-      color: accentColor,
-      fontWeight: FontWeight.w700,
-    );
-    final separator = Text('·', style: baseStyle);
-
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs + 2,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLevel1.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.borderSubtle),
-        ),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.xs,
-          runSpacing: 2,
-          children: <Widget>[
-            Text(
-              'home.stats_days_lit'.plural(totalCompleted),
-              style: baseStyle,
-            ),
-            separator,
-            Text(
-              'home.stats_streak'.tr(args: <String>[currentStreak.toString()]),
-              style: baseStyle,
-            ),
-            separator,
-            Text(
-              'home.stats_best'.tr(args: <String>[longestStreak.toString()]),
-              style: baseStyle,
-            ),
-            separator,
-            Text(
-              'home.stats_rate'.tr(
-                args: <String>[(completionRate * 100).round().toString()],
+    return Positioned(
+      top: -160,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: Center(
+          child: Transform.scale(
+            scaleX: 520 / 360,
+            child: Container(
+              width: 360,
+              height: 360,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: <Color>[
+                    color.withValues(alpha: 0.14),
+                    color.withValues(alpha: 0),
+                  ],
+                ),
               ),
-              style: rateStyle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Habit switcher: sign badge, title and chevron; opens the habit list.
+class _HabitPill extends StatelessWidget {
+  const _HabitPill({
+    required this.habit,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final StarNyx habit;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'home.search_semantics'.tr(),
+      child: Material(
+        color: AppColors.surfaceLevel1,
+        shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+        child: InkWell(
+          key: const Key('home-search-button'),
+          customBorder: const StadiumBorder(),
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.16),
+                  ),
+                  child: Center(
+                    child: AppIcon(
+                      icon: HabitSymbols.iconFor(habit.icon),
+                      size: 18,
+                      color: color,
+                      strokeWidth: 2,
+                      semanticsLabel: 'home.header_semantics'.tr(
+                        args: <String>[habit.title],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    habit.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(fontSize: 15),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const AppIcon(
+                  icon: HugeIconsStrokeRounded.strokeRoundedArrowDown01,
+                  size: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Current streak, best streak and completion rate.
+class _StatCards extends StatelessWidget {
+  const _StatCards({required this.stats});
+
+  final StarNyxProgressStats? stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final rate = ((stats?.completionRateForYear ?? 0) * 100).round();
+    final cards = <(String, String, String)>[
+      ('home-stat-streak', '${stats?.currentStreak ?? 0}', 'home.stat_streak'),
+      ('home-stat-best', '${stats?.longestStreak ?? 0}', 'home.stat_best'),
+      ('home-stat-rate', '$rate%', 'home.stat_rate'),
+    ];
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final (index, (key, value, label)) in cards.indexed) ...<Widget>[
+          if (index > 0) const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              key: Key(key),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLevel1,
+                borderRadius: BorderRadius.circular(AppRadius.stat),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(label.tr(), style: textTheme.labelMedium),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Primary check-in button (habit color) plus a square journal button.
+class _CheckInRow extends StatelessWidget {
+  const _CheckInRow({
+    required this.color,
+    required this.symbolKey,
+    required this.isLit,
+    required this.isToday,
+    required this.dateLabel,
+    required this.isCheckingIn,
+    required this.onPressed,
+    required this.onJournalPressed,
+    required this.blockedReason,
+  });
+
+  final Color color;
+  final String symbolKey;
+  final bool isLit;
+  final bool isToday;
+  final String dateLabel;
+  final bool isCheckingIn;
+  final VoidCallback? onPressed;
+  final VoidCallback? onJournalPressed;
+  final String? blockedReason;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch ((isLit, isToday)) {
+      (false, true) => 'home.checkin_light_today'.tr(),
+      (true, true) => 'home.checkin_lit'.tr(),
+      (false, false) => 'home.checkin_light_date'.tr(args: <String>[dateLabel]),
+      (true, false) => 'home.checkin_lit_date'.tr(args: <String>[dateLabel]),
+    };
+    final semantics = switch ((isLit, isToday)) {
+      (false, true) => 'home.checkin_light_today_semantics'.tr(),
+      (true, true) => 'home.checkin_lit_semantics'.tr(),
+      (false, false) => 'home.checkin_light_day_semantics'.tr(),
+      (true, false) => 'home.checkin_lit_day_semantics'.tr(),
+    };
+    // onPrimary text must reach 4.5:1 on the habit color; colors that fail
+    // fall back to an outline button with primary text.
+    final readable = homeContrastRatio(AppColors.onPrimary, color) >= 4.5;
+    final variant = isLit || !readable
+        ? AppPrimaryButtonVariant.outline
+        : AppPrimaryButtonVariant.primary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Semantics(
+                label: blockedReason ?? semantics,
+                excludeSemantics: true,
+                button: true,
+                enabled: onPressed != null,
+                child: AppPrimaryButton(
+                  key: const Key('home-selected-date-button'),
+                  label: label,
+                  icon: HabitSymbols.iconFor(symbolKey),
+                  variant: variant,
+                  color: color,
+                  foregroundColor: !isLit && !readable
+                      ? AppColors.textPrimary
+                      : null,
+                  isLoading: isCheckingIn,
+                  onPressed: onPressed,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Tooltip(
+              message: 'home.journal_semantics'.tr(),
+              child: Material(
+                color: AppColors.surfaceLevel1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.group),
+                  side: const BorderSide(color: AppColors.border),
+                ),
+                child: InkWell(
+                  key: const Key('home-journal-button'),
+                  borderRadius: BorderRadius.circular(AppRadius.group),
+                  onTap: onJournalPressed,
+                  child: SizedBox.square(
+                    dimension: AppSize.cta,
+                    child: Center(
+                      child: AppIcon(
+                        icon: HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
+                        size: 20,
+                        color: onJournalPressed == null
+                            ? AppColors.textDisabled
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
-      ),
+        if (blockedReason != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            blockedReason!,
+            key: const Key('home-checkin-blocked-reason'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ],
     );
   }
 }

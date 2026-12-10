@@ -29,19 +29,22 @@ class JournalDraftChanged extends JournalEvent {
 /// Saves the draft as a new entry, with optional metadata from the editor.
 class JournalSaveRequested extends JournalEvent {
   const JournalSaveRequested({
+    this.date,
     this.mood,
     this.energy,
     this.sleepMinutes,
     this.tags = const <String>[],
   });
 
+  /// Day the entry belongs to; null means today.
+  final DateTime? date;
   final JournalMood? mood;
   final int? energy;
   final int? sleepMinutes;
   final List<String> tags;
 
   @override
-  List<Object?> get props => <Object?>[mood, energy, sleepMinutes, tags];
+  List<Object?> get props => <Object?>[date, mood, energy, sleepMinutes, tags];
 }
 
 /// Saves an edit of [entry]; `id` and `createdAt` are preserved. Metadata is

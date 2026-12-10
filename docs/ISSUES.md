@@ -738,7 +738,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-D - Home (Bầu trời)
 
-- [ ] **STX-N007**: Home header: habit pill, profile button, year header
+- [x] **STX-N007**: Home header: habit pill, profile button, year header
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `01_home.png` (top half), `Main.dc.html`
   - Files: `home_app_bar.dart`, `home_shell_view.dart`, `active_starnyx_home_view.dart`, `home_year_summary_row.dart`
@@ -754,7 +754,7 @@ Tick `[x]` when an issue is done.
     - **Subtitle (14, `textSecondary`):** `{Sign name} · {N} ngôi sao đã thắp · {N} ngày còn lại`, with the sign name in the habit color w600. Uses the existing plural keys and a new `home.sign_and_lit` key. A legacy symbol shows the habit title instead of a sign name.
     - The "Hôm nay" reset pill from today's year row is kept and shown only when the selected date ≠ today, styled as a 32 px `AppFilterChip`.
 
-- [ ] **STX-N008**: Year grid: 21 columns, zodiac glyph per lit day, no month labels
+- [x] **STX-N008**: Year grid: 21 columns, zodiac glyph per lit day, no month labels
   - _Must-have · kind:feature · depends on: STX-N004, STX-N007_
   - Design: `01_home.png` (grid card), `Main.dc.html` (`days` in `renderVals`)
   - Files: `home_star_grid.dart`, `home_grid_utils.dart`
@@ -774,7 +774,7 @@ Tick `[x]` when an issue is done.
     - Performance: 365 glyphs at 60 fps on a mid-range Android. Paint with one `CustomPainter`, or cache the glyph as a `Picture`/`ui.Image` per (sign, color), not 365 `HugeIcon` widgets. Profile-mode result goes in the PR.
     - Semantics: the grid announces "{lit} trên {days} ngày đã thắp trong năm {year}"; each cell keeps its existing tap/semantics behavior for date selection.
 
-- [ ] **STX-N009**: Stats cards, check-in CTA and journal shortcut
+- [x] **STX-N009**: Stats cards, check-in CTA and journal shortcut
   - _Must-have · kind:feature · depends on: STX-N003, STX-N008_
   - Design: `01_home.png` (below the grid)
   - Files: `active_starnyx_home_view.dart`, `selected_date_bar.dart`, `home_year_summary_row.dart`

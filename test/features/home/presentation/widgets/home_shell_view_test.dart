@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
@@ -12,6 +13,8 @@ import 'package:starnyx/features/home/presentation/widgets/home_shell_view.dart'
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(rootBundle.clear);
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -41,8 +44,7 @@ void main() {
               validDayCountForYear: 19,
               completionRateForYear: 3 / 19,
             ),
-            onPreviousDayPressed: () {},
-            onNextDayPressed: () {},
+            onJournalPressed: () {},
             onJumpToTodayPressed: () {},
             onDateSelected: (_) {},
             onPreviousYearPressed: () {},
@@ -55,16 +57,22 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Hydrate'), findsOneWidget);
-      expect(find.text('Drink water'), findsOneWidget);
+      expect(find.text('Drink water'), findsNothing);
       expect(find.text('2026'), findsOneWidget);
-      expect(find.text('257 days left'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
-      expect(find.text('Sunday, 19 Apr'), findsOneWidget);
-      expect(find.text('2 days lit'), findsOneWidget);
-      expect(find.text('0 in a row'), findsOneWidget);
-      expect(find.text('2 best'), findsOneWidget);
-      expect(find.text('16% rate'), findsOneWidget);
-      expect(find.text('StarNyx'), findsOneWidget);
+      expect(
+        find.text('Hydrate · 2 stars lit · 257 days left', findRichText: true),
+        findsOneWidget,
+      );
+      // Today is selected: no "Today" chip.
+      expect(find.byKey(const Key('home-jump-today-button')), findsNothing);
+      expect(find.text('Light today'), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
+      expect(find.text('day streak'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('best'), findsOneWidget);
+      expect(find.text('16%'), findsOneWidget);
+      expect(find.text('rate'), findsOneWidget);
+      expect(find.byKey(const Key('home-journal-button')), findsOneWidget);
       expect(find.byKey(const Key('home-profile-button')), findsOneWidget);
       expect(
         find.byWidgetPredicate(
@@ -113,8 +121,9 @@ void main() {
     expect(homeShellAccentColor('#DE7B30'), const Color(0xFFDE7B30));
   });
 
-  test('home grid keeps the yearly layout fixed at 18 columns', () {
-    expect(homeGridColumnCount, 18);
+  test('home grid uses 21 columns, enough rows for leap years', () {
+    expect(homeGridColumnCount, 21);
+    expect(21 * 18, greaterThanOrEqualTo(homeGridDayCountForYear(2024)));
   });
 
   test('home grid date mapping follows the viewed year day indexes', () {
@@ -153,6 +162,62 @@ void main() {
       );
     },
   );
+
+  test('onPrimary text passes 4.5:1 on every Nocturne preset', () {
+    for (final hex in AppColors.starnyxPresetColorHexes) {
+      expect(
+        homeContrastRatio(AppColors.onPrimary, homeShellAccentColor(hex)),
+        greaterThanOrEqualTo(4.5),
+        reason: hex,
+      );
+    }
+  });
+
+  testWidgets('CTA shows the date for a past day and the blocked reason', (
+    tester,
+  ) async {
+    Widget shell({required DateTime selected, VoidCallback? onToggle}) =>
+        _buildLocalizedApp(
+          HomeShellView(
+            activeStarnyx: _starnyx(),
+            selectedDate: selected,
+            todayDate: DateTime(2026, 4, 19),
+            viewedYear: 2026,
+            completedDatesForViewedYear: <DateTime>[DateTime(2026, 4, 18)],
+            progressStats: null,
+            onJournalPressed: () {},
+            onJumpToTodayPressed: () {},
+            onDateSelected: (_) {},
+            onPreviousYearPressed: () {},
+            onNextYearPressed: null,
+            onProfilePressed: () {},
+            onToggleCompletionPressed: onToggle,
+            checkInBlockedReasonKey: onToggle == null
+                ? 'home.checkin_blocked_too_old'
+                : null,
+          ),
+        );
+
+    await tester.pumpWidget(
+      shell(selected: DateTime(2026, 4, 18), onToggle: () {}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Lit on 18/04'), findsOneWidget);
+    expect(find.byKey(const Key('home-jump-today-button')), findsOneWidget);
+
+    await tester.pumpWidget(
+      shell(selected: DateTime(2026, 4, 17), onToggle: () {}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Light 17/04'), findsOneWidget);
+
+    await tester.pumpWidget(shell(selected: DateTime(2026, 4, 1)));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('home-checkin-blocked-reason')),
+      findsOneWidget,
+    );
+  });
 }
 
 Finder _findIcon(List<List<dynamic>> icon) {

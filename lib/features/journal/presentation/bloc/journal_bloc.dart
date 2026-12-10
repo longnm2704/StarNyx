@@ -132,7 +132,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
     try {
       await _saveJournalEntryUseCase(
         starnyxId: starnyxId,
-        date: DateUtils.nowDate(_nowBuilder()),
+        date: event.date ?? DateUtils.nowDate(_nowBuilder()),
         content: trimmed,
         mood: event.mood,
         energy: event.energy,

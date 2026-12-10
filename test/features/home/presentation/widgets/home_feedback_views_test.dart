@@ -28,8 +28,7 @@ void main() {
       updatedAt: DateTime(2026, 4, 10, 8),
     );
     var checkInPressed = false;
-    var previousPressed = false;
-    var nextPressed = false;
+    var journalPressed = false;
     var jumpTodayPressed = false;
     var previousYearPressed = false;
     var nextYearPressed = false;
@@ -43,11 +42,8 @@ void main() {
           viewedYear: 2026,
           completedDatesForViewedYear: <DateTime>[DateTime(2026, 4, 18)],
           onDateSelected: (_) {},
-          onPreviousDayPressed: () {
-            previousPressed = true;
-          },
-          onNextDayPressed: () {
-            nextPressed = true;
+          onJournalPressed: () {
+            journalPressed = true;
           },
           onJumpToTodayPressed: () {
             jumpTodayPressed = true;
@@ -71,7 +67,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Hydrate'), findsOneWidget);
-    expect(find.text('Drink water'), findsOneWidget);
+    expect(find.textContaining('stars lit'), findsOneWidget);
     expect(find.text('2026'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     expect(find.byKey(const Key('home-star-grid-placeholder')), findsOneWidget);
@@ -85,18 +81,9 @@ void main() {
     await tester.tap(find.byKey(const Key('home-selected-date-button')));
     await tester.pump();
     expect(checkInPressed, isTrue);
-    await tester.ensureVisible(
-      find.byKey(const Key('home-previous-day-button')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('home-previous-day-button')));
+    await tester.tap(find.byKey(const Key('home-journal-button')));
     await tester.pump();
-    expect(previousPressed, isTrue);
-    await tester.ensureVisible(find.byKey(const Key('home-next-day-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('home-next-day-button')));
-    await tester.pump();
-    expect(nextPressed, isTrue);
+    expect(journalPressed, isTrue);
     await tester.ensureVisible(find.byKey(const Key('home-jump-today-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('home-jump-today-button')));

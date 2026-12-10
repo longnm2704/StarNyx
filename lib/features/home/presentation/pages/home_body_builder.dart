@@ -29,8 +29,7 @@ class HomeBodyBuilder extends StatelessWidget {
     required this.onCreatePressed,
     required this.onSettingsPressed,
     required this.onDateSelected,
-    required this.onPreviousDayPressed,
-    required this.onNextDayPressed,
+    required this.onJournalPressed,
     required this.onJumpToTodayPressed,
     required this.onPreviousYearPressed,
     required this.onNextYearPressed,
@@ -52,8 +51,7 @@ class HomeBodyBuilder extends StatelessWidget {
   final FutureOr<void> Function()? onCreatePressed;
   final VoidCallback? onSettingsPressed;
   final ValueChanged<DateTime> onDateSelected;
-  final VoidCallback onPreviousDayPressed;
-  final VoidCallback onNextDayPressed;
+  final VoidCallback onJournalPressed;
   final VoidCallback onJumpToTodayPressed;
   final VoidCallback onPreviousYearPressed;
   final VoidCallback onNextYearPressed;
@@ -111,8 +109,7 @@ class HomeBodyBuilder extends StatelessWidget {
       viewedYear: state.viewedYear,
       completedDatesForViewedYear: state.completedDatesForViewedYear,
       onDateSelected: onDateSelected,
-      onPreviousDayPressed: onPreviousDayPressed,
-      onNextDayPressed: onNextDayPressed,
+      onJournalPressed: onJournalPressed,
       onJumpToTodayPressed: onJumpToTodayPressed,
       onPreviousYearPressed: onPreviousYearPressed,
       onNextYearPressed: onNextYearPressed,

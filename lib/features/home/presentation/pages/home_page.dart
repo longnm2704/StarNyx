@@ -11,6 +11,9 @@ import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
 import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
 import 'package:starnyx/features/home/presentation/bloc/home_bloc.dart';
+import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
+import 'package:starnyx/features/journal/presentation/pages/journal_editor_page.dart';
 import 'package:starnyx/domain/usecases/toggle_completion_use_case.dart';
 import 'package:starnyx/features/home/presentation/bloc/home_event.dart';
 import 'package:starnyx/features/home/presentation/bloc/home_state.dart';
@@ -161,6 +164,21 @@ class _HomePageState extends State<HomePage> {
     widget._onSettingsPressed?.call();
   }
 
+  /// Opens the journal editor for the selected day of the active habit.
+  Future<void> _onJournalPressed(HomeState state) async {
+    final habitId = state.activeStarnyxId ?? state.starnyxs.first.id;
+    final bloc = serviceLocator<JournalBloc>()..add(JournalStarted(habitId));
+    try {
+      await JournalEditorPage.open(
+        context,
+        bloc: bloc,
+        date: state.selectedDate,
+      );
+    } finally {
+      await bloc.close();
+    }
+  }
+
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
@@ -192,10 +210,7 @@ class _HomePageState extends State<HomePage> {
               onSettingsPressed: _onSettingsPressed,
               onDateSelected: (DateTime date) =>
                   _homeBloc.add(HomeDaySelected(date)),
-              onPreviousDayPressed: () =>
-                  _homeBloc.add(const HomePreviousDayRequested()),
-              onNextDayPressed: () =>
-                  _homeBloc.add(const HomeNextDayRequested()),
+              onJournalPressed: () => _onJournalPressed(state),
               onJumpToTodayPressed: () =>
                   _homeBloc.add(const HomeJumpToTodayRequested()),
               onPreviousYearPressed: () =>

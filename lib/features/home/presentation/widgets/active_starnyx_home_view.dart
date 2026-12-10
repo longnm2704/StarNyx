@@ -52,8 +52,7 @@ class ActiveStarnyxHomeView extends StatelessWidget {
     required this.viewedYear,
     required this.completedDatesForViewedYear,
     required this.onDateSelected,
-    required this.onPreviousDayPressed,
-    required this.onNextDayPressed,
+    required this.onJournalPressed,
     required this.onJumpToTodayPressed,
     required this.onPreviousYearPressed,
     required this.onNextYearPressed,
@@ -72,8 +71,7 @@ class ActiveStarnyxHomeView extends StatelessWidget {
   final int viewedYear;
   final List<DateTime> completedDatesForViewedYear;
   final ValueChanged<DateTime> onDateSelected;
-  final VoidCallback onPreviousDayPressed;
-  final VoidCallback onNextDayPressed;
+  final VoidCallback onJournalPressed;
   final VoidCallback onJumpToTodayPressed;
   final VoidCallback onPreviousYearPressed;
   final VoidCallback onNextYearPressed;
@@ -101,8 +99,11 @@ class ActiveStarnyxHomeView extends StatelessWidget {
       viewedYear: viewedYear,
       completedDatesForViewedYear: completedDatesForViewedYear,
       progressStats: progressStats,
-      onPreviousDayPressed: onPreviousDayPressed,
-      onNextDayPressed: onNextDayPressed,
+      // No journal entries for days that have not happened yet.
+      onJournalPressed:
+          core_date_utils.DateUtils.isFutureDate(selectedDate, today: todayDate)
+          ? null
+          : onJournalPressed,
       onJumpToTodayPressed: onJumpToTodayPressed,
       onDateSelected: onDateSelected,
       onPreviousYearPressed: onPreviousYearPressed,
