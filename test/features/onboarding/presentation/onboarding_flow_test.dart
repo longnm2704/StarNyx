@@ -57,25 +57,15 @@ void main() {
   testWidgets('renders the welcome screen', (tester) async {
     await render(tester);
 
+    expect(find.text('STEP 1 / 3'), findsOneWidget);
     expect(
-      find.text('Begin your journey.', findRichText: true),
+      find.text('Each day you show up, a star lights up.'),
       findsOneWidget,
     );
-    expect(find.text('• DAILY DISCIPLINE'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('100% private'), 200);
-    expect(find.text('Offline privacy'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Restore data'), 200);
-  });
-
-  testWidgets('demo card lights up on tap', (tester) async {
-    await render(tester);
-
-    await tapVisible(tester, find.byKey(const Key('onboarding-demo')));
-    expect(find.text('Lit for today'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('onboarding-demo')));
-    await tester.pumpAndSettle();
-    expect(find.text('Tap to feel what done is like'), findsOneWidget);
+    expect(find.byType(ZodiacWheel), findsOneWidget);
+    expect(find.text('No account'), findsOneWidget);
+    expect(find.text('Start your first constellation'), findsOneWidget);
+    expect(find.text('Restore data'), findsOneWidget);
   });
 
   testWidgets('CTA opens the template picker and back returns', (tester) async {

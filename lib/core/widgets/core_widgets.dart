@@ -15,3 +15,4 @@ export 'app_filter_chip.dart';
 export 'app_page_header.dart';
 export 'app_profile_button.dart';
 export 'app_section_label.dart';
+export 'zodiac_wheel.dart';

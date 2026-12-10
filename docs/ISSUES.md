@@ -918,7 +918,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-J - Onboarding
 
-- [ ] **STX-N016**: Onboarding welcome with zodiac wheel
+- [x] **STX-N016**: Onboarding welcome with zodiac wheel
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `08_onboarding_welcome.png`, `Onboarding.dc.html`
   - Files: `onboarding_welcome_page.dart`, `onboarding_widgets.dart`

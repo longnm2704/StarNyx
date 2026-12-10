@@ -358,24 +358,15 @@
       }
     },
     "welcome": {
-      "overline": "DAILY DISCIPLINE",
-      "title_lead": "Begin your ",
-      "title_emphasis": "journey.",
-      "subtitle": "Small steps every day — build steady resilience and take charge of your own life.",
-      "days_pill": "365 days",
-      "values_pill": "Minimal · Private · Offline",
-      "feature_grid_title": "365-day dot matrix",
-      "feature_grid_subtitle": "Light up each square as you stay consistent",
-      "feature_privacy_title": "Offline privacy",
-      "feature_privacy_subtitle": "Your habit data stays entirely on this device",
-      "feature_privacy_badge": "100% private",
-      "feature_reminder_title": "Gentle reminders",
-      "feature_reminder_subtitle": "Calm notifications that fit your daily rhythm",
-      "demo_hint": "Tap to feel what done is like",
-      "demo_done": "Lit for today",
-      "cta": "Create your first habit",
-      "restore": "Restore data",
-      "footer": "No sign-up required · Private by default"
+      "step": "STEP 1 / 3",
+      "title": "Each day you show up, a star lights up.",
+      "body": "Every habit carries a zodiac sign you choose. On the days you do it, that sign lights up in your own sky.",
+      "chip_offline": "Fully offline",
+      "chip_no_account": "No account",
+      "chip_no_tracking": "No tracking",
+      "cta": "Start your first constellation",
+      "wheel_semantics": "The 12 zodiac signs",
+      "restore": "Restore data"
     },
     "reminder": {
       "step": "STEP 3/3",
