@@ -33,14 +33,6 @@ class HomeDaySelected extends HomeEvent {
   List<Object?> get props => <Object?>[date];
 }
 
-class HomePreviousDayRequested extends HomeEvent {
-  const HomePreviousDayRequested();
-}
-
-class HomeNextDayRequested extends HomeEvent {
-  const HomeNextDayRequested();
-}
-
 class HomeJumpToTodayRequested extends HomeEvent {
   const HomeJumpToTodayRequested();
 }

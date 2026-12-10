@@ -40,8 +40,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeReloadRequested>(_onLoadRequested);
     on<HomeActiveStarnyxSelected>(_onActiveStarnyxSelected);
     on<HomeDaySelected>(_onDaySelected);
-    on<HomePreviousDayRequested>(_onPreviousDayRequested);
-    on<HomeNextDayRequested>(_onNextDayRequested);
     on<HomeJumpToTodayRequested>(_onJumpToTodayRequested);
     on<HomeYearChanged>(_onYearChanged);
     on<HomeCompletionToggled>(_onCompletionToggled);
@@ -233,20 +231,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
 
     emit(state.copyWith(selectedDate: selectedDate, viewedYear: nextYear));
-  }
-
-  void _onPreviousDayRequested(
-    HomePreviousDayRequested event,
-    Emitter<HomeState> emit,
-  ) {
-    add(HomeDaySelected(DateUtils.addDays(state.selectedDate, -1)));
-  }
-
-  void _onNextDayRequested(
-    HomeNextDayRequested event,
-    Emitter<HomeState> emit,
-  ) {
-    add(HomeDaySelected(DateUtils.addDays(state.selectedDate, 1)));
   }
 
   void _onJumpToTodayRequested(

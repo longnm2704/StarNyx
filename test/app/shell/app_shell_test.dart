@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/app/router/app_router.dart';
@@ -8,9 +9,36 @@ import 'package:starnyx/app/shell/app_shell.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(rootBundle.clear);
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
+  });
+
+  testWidgets('the tapped tab becomes active; the others expose labels', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.byKey(const Key('bottom-nav-journal'))),
+      isSemantics(isSelected: true, label: 'Journal'),
+    );
+    for (final (key, label) in const <(String, String)>[
+      ('bottom-nav-sky', 'Sky'),
+      ('bottom-nav-overview', 'Overview'),
+      ('bottom-nav-settings', 'Settings'),
+    ]) {
+      expect(
+        tester.getSemantics(find.byKey(Key(key))),
+        isSemantics(isSelected: false, label: label, isButton: true),
+      );
+    }
   });
 
   testWidgets(

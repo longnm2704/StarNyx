@@ -1056,7 +1056,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
 
 ## Epic N-L - Quality
 
-- [ ] **STX-N019**: Localize all new strings (vi / en / ja)
+- [x] **STX-N019**: Localize all new strings (vi / en / ja)
   - _Must-have · kind:polish · depends on: STX-N004 … STX-N017_
   - Acceptance criteria:
     - New keys:
@@ -1083,7 +1083,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
     - PR screenshots: Home (today not lit / lit / past day selected), Habit list (normal / reorder), Overview (week / month / year), Journal list, Journal editor, Journal detail, Form (create / edit with legacy symbol), Settings, Backup, About, Onboarding ×4, splash (native → Flutter hand-off), launcher icon on Android masks + iOS.
     - No overflow, no clipped text, nothing hidden behind the floating nav, no dead buttons.
 
-- [ ] **STX-N021**: Tests and dead-code cleanup
+- [x] **STX-N021**: Tests and dead-code cleanup
   - _Must-have · kind:test · depends on: STX-N001 … STX-N019_
   - Acceptance criteria:
     - `fvm flutter analyze` clean; `fvm flutter test` passes. Widget tests use `rootBundle.clear()` for EasyLocalization, per the existing test setup.

@@ -142,14 +142,6 @@ void main() {
       await pumpEventQueue(times: 10);
       expect(bloc.state.selectedDate, DateTime(2026, 4, 12));
 
-      bloc.add(const HomePreviousDayRequested());
-      await pumpEventQueue(times: 10);
-      expect(bloc.state.selectedDate, DateTime(2026, 4, 11));
-
-      bloc.add(const HomeNextDayRequested());
-      await pumpEventQueue(times: 10);
-      expect(bloc.state.selectedDate, DateTime(2026, 4, 12));
-
       bloc.add(const HomeJumpToTodayRequested());
       await pumpEventQueue(times: 10);
       expect(bloc.state.selectedDate, DateTime(2026, 4, 14));
