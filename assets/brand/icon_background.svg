@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StarNyx adaptive icon background">
+  <defs>
+    <!-- Background radial gradient: #1D2350 (center, 40% from top) → #070A17 -->
+    <radialGradient id="snxBg" cx="50%" cy="40%" r="72%">
+      <stop offset="0" stop-color="#1D2350"/>
+      <stop offset="1" stop-color="#070A17"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background gradient -->
+  <rect width="1024" height="1024" fill="url(#snxBg)"/>
+
+  <!-- 5 faint stars #EEF0FA @ 55% -->
+  <g fill="#EEF0FA" fill-opacity="0.55">
+    <circle cx="200" cy="180" r="2"/>
+    <circle cx="850" cy="220" r="1.5"/>
+    <circle cx="150" cy="750" r="1.5"/>
+    <circle cx="900" cy="800" r="2"/>
+    <circle cx="512" cy="950" r="1"/>
+  </g>
+</svg>

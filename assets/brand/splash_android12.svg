@@ -11,9 +11,10 @@
     </radialGradient>
   </defs>
 
-  <!-- Wheel scaled to fit inside 768px circle (768/1024 = 0.75 scale) -->
-  <!-- 768px diameter = 384px radius. Outer ring at r=420, scale = 384/420 = 0.914 -->
-  <g transform="translate(512 512) scale(0.914) translate(-512 -512)">
+  <!-- Wheel scaled to fit inside 768px circle (radius 384) in 1152px output. -->
+  <!-- Output 1152 maps viewBox 1024 → render scale 1.125. Outer ring at r=420. -->
+  <!-- Need: 420 * 1.125 * internal_scale ≤ 384 → internal_scale ≤ 384/472.5 = 0.813. Use 0.805 for margin. -->
+  <g transform="translate(512 512) scale(0.805) translate(-512 -512)">
     <!-- Outer ring at r=420 -->
     <circle cx="512" cy="512" r="420" fill="none" stroke="#B4BEFF" stroke-opacity="0.16" stroke-width="5"/>
 
