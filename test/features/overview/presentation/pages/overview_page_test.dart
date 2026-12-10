@@ -63,13 +63,15 @@ void main() {
     await _renderOverview(tester, bloc);
 
     expect(find.text('Tổng quan'), findsWidgets);
-    expect(find.text('ĐÃ THẮP SÁNG'), findsOneWidget);
-    expect(find.text('CHUỖI DÀI NHẤT'), findsOneWidget);
-    expect(find.text('Ma Trận Kỷ Luật'), findsOneWidget);
-    expect(find.text('Theo Từng Thói Quen'), findsOneWidget);
+    expect(find.text('TỶ LỆ HOÀN THÀNH'), findsOneWidget);
+    expect(find.text('chuỗi dài nhất'), findsOneWidget);
+    expect(find.text('sao đã thắp'), findsOneWidget);
+    expect(find.text('Ma trận kỷ luật'), findsOneWidget);
+    expect(find.text('THEO TỪNG THÓI QUEN'), findsOneWidget);
     expect(find.text('Uống nước'), findsOneWidget);
     // Placeholders are filled, not rendered literally.
-    expect(find.text('Năm 2026'), findsOneWidget);
+    expect(find.text('2026'), findsOneWidget);
+    expect(find.byKey(const Key('overview-range')), findsOneWidget);
     expect(find.bySemanticsLabel('Ngày 15/6: 1/1 đã thắp'), findsOneWidget);
     expect(find.textContaining(RegExp(r'\{\w*\}')), findsNothing);
   });
@@ -155,7 +157,7 @@ void main() {
 
     expect(bloc.state.range, OverviewRange.week);
 
-    await tester.tap(find.text('Tháng này').first);
+    await tester.tap(find.text('Tháng').first);
     var attempts = 0;
     while (bloc.state.range != OverviewRange.month && attempts++ < 100) {
       await tester.pumpAndSettle();
@@ -243,7 +245,7 @@ void main() {
 
     await _renderOverview(tester, bloc);
 
-    expect(find.text('Theo Từng Thói Quen'), findsOneWidget);
+    expect(find.text('THEO TỪNG THÓI QUEN'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

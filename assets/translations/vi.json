@@ -291,11 +291,11 @@
       "other": "{days} ngày"
     },
     "longest_streak_note": "Kỷ lục cá nhân",
-    "discipline_matrix": "Ma Trận Kỷ Luật",
+    "discipline_matrix": "Ma trận kỷ luật",
     "discipline_sub": "Mật độ duy trì trong năm {year}",
     "legend_low": "Ít",
     "legend_high": "Nhiều",
-    "per_habit": "Theo Từng Thói Quen",
+    "per_habit": "Theo từng thói quen",
     "current_streak": "Chuỗi {days} ngày liền",
     "empty_title": "Chưa có thói quen",
     "empty_message": "Thêm thói quen đầu tiên để xem tổng quan tiến độ.",
@@ -303,7 +303,12 @@
     "error_title": "Không thể tải tổng quan",
     "error_message": "Đã xảy ra lỗi khi đọc dữ liệu.",
     "retry": "Thử lại",
-    "heatmap_cell": "Ngày {day}/{month}: {lit}/{total} đã thắp"
+    "heatmap_cell": "Ngày {day}/{month}: {lit}/{total} đã thắp",
+    "range_week": "Tuần",
+    "range_month": "Tháng",
+    "range_year": "Năm",
+    "metric_longest": "chuỗi dài nhất",
+    "metric_stars": "sao đã thắp"
   },
   "onboarding": {
     "skip": "Bỏ qua",

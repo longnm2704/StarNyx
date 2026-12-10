@@ -303,7 +303,12 @@
     "error_title": "概要を読み込めませんでした",
     "error_message": "データの読み取り中にエラーが発生しました。",
     "retry": "再試行",
-    "heatmap_cell": "{month}月{day}日: {lit}/{total} 点灯"
+    "heatmap_cell": "{month}月{day}日: {lit}/{total} 点灯",
+    "range_week": "週",
+    "range_month": "月",
+    "range_year": "年",
+    "metric_longest": "最長連続",
+    "metric_stars": "灯った星"
   },
   "onboarding": {
     "skip": "スキップ",

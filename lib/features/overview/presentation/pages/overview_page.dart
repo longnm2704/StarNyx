@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -114,351 +116,309 @@ class _OverviewScreen extends StatelessWidget {
           return _OverviewEmptyView(onProfilePressed: onProfilePressed);
         }
 
-        return _OverviewContent(
-          state: state,
-          onProfilePressed: onProfilePressed,
-        );
+        // ponytail: no profile button here; the floating nav has Settings.
+        return _OverviewContent(state: state);
       },
     );
   }
 }
 
-class _OverviewAppBar extends StatelessWidget {
-  const _OverviewAppBar({this.onProfilePressed});
+/// "Tổng quan" 32/700 with the range segmented control on the right.
+class _OverviewHeader extends StatelessWidget {
+  const _OverviewHeader({this.range, this.onRangeChanged});
 
-  final VoidCallback? onProfilePressed;
+  final OverviewRange? range;
+  final ValueChanged<OverviewRange>? onRangeChanged;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
+    final range = this.range;
+    final onRangeChanged = this.onRangeChanged;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        AppSpacing.xs,
+        AppSpacing.pageTop,
         AppSpacing.pageHorizontal,
-        AppSpacing.xs,
+        0,
       ),
       child: Row(
         children: <Widget>[
           Expanded(
+            child: Text(
+              'overview.title'.tr(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.displaySmall,
+            ),
+          ),
+          if (range != null && onRangeChanged != null)
+            Flexible(
+              child: AppSegmentedControl<OverviewRange>(
+                key: const Key('overview-range'),
+                segments: <OverviewRange, String>{
+                  OverviewRange.week: 'overview.range_week'.tr(),
+                  OverviewRange.month: 'overview.range_month'.tr(),
+                  OverviewRange.year: 'overview.range_year'.tr(),
+                },
+                selected: range,
+                onChanged: onRangeChanged,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 112px completion ring plus lit days, longest streak and total stars.
+class _RingCard extends StatelessWidget {
+  const _RingCard({required this.stats});
+
+  final OverviewStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    Widget metric(String value, String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(value, style: textTheme.titleLarge),
+        Text(label, style: textTheme.labelMedium),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLevel1,
+        borderRadius: BorderRadius.circular(AppRadius.hero),
+      ),
+      child: Row(
+        children: <Widget>[
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: stats.overallCompletionRate),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 800),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => SizedBox.square(
+              dimension: 112,
+              child: CustomPaint(
+                painter: _RingPainter(progress: value),
+                child: Center(
+                  child: Text(
+                    '${(value * 100).round()}%',
+                    key: const Key('overview-ring-value'),
+                    style: textTheme.headlineMedium,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                AppSectionLabel('app.title'.tr()),
                 Text(
-                  'overview.title'.tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontFamily: AppFonts.headline,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
+                  'overview.completion_rate'.tr().toUpperCase(),
+                  style: textTheme.labelSmall,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'overview.completion_sub'.plural(
+                    stats.totalValidDays,
+                    namedArgs: <String, String>{
+                      'lit': '${stats.totalLitDays}',
+                      'total': '${stats.totalValidDays}',
+                    },
                   ),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.xs,
+                  children: <Widget>[
+                    metric(
+                      '${stats.bestLongestStreak}',
+                      'overview.metric_longest'.tr(),
+                    ),
+                    metric(
+                      '${stats.totalLitDays}',
+                      'overview.metric_stars'.tr(),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          AppProfileButton(
-            onPressed: onProfilePressed,
-            inkKey: const Key('overview-profile-button'),
-          ),
         ],
       ),
     );
   }
 }
 
-class _RangeSelector extends StatelessWidget {
-  const _RangeSelector({
-    required this.currentRange,
-    required this.year,
-    required this.onChanged,
-  });
-
-  final OverviewRange currentRange;
-  final int year;
-  final ValueChanged<OverviewRange> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _RangePill(
-            label: 'overview.weekly'.tr(),
-            isActive: currentRange == OverviewRange.week,
-            onTap: () => onChanged(OverviewRange.week),
-          ),
-        ),
-        Expanded(
-          child: _RangePill(
-            label: 'overview.monthly'.tr(),
-            isActive: currentRange == OverviewRange.month,
-            onTap: () => onChanged(OverviewRange.month),
-          ),
-        ),
-        Expanded(
-          child: _RangePill(
-            label: 'overview.yearly'.tr(namedArgs: {'year': '$year'}),
-            isActive: currentRange == OverviewRange.year,
-            onTap: () => onChanged(OverviewRange.year),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RangePill extends StatelessWidget {
-  const _RangePill({
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Semantics(
-      button: true,
-      selected: isActive,
-      child: Material(
-        color: isActive
-            ? AppColors.primary.withValues(alpha: 0.12)
-            : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          side: BorderSide(
-            color: isActive ? AppColors.primary : Colors.transparent,
-            width: 1.2,
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.xs,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: isActive ? AppColors.primary : AppColors.textSecondary,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({
-    required this.completionRate,
-    required this.litDays,
-    required this.totalValidDays,
-  });
-
-  final double completionRate;
-  final int litDays;
-  final int totalValidDays;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final pct = (completionRate * 100).round();
-
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          AppSectionLabel('overview.completion_rate'.tr()),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$pct%',
-                        maxLines: 1,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontFamily: AppFonts.headline,
-                          fontWeight: FontWeight.w700,
-                          fontSize: AppFonts.heroMetricSize,
-                          height: 1.0,
-                          color: AppColors.primary,
-                          fontFeatures: AppFonts.tabularFigures,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'overview.completion_sub'.plural(
-                        totalValidDays,
-                        namedArgs: <String, String>{
-                          'lit': '$litDays',
-                          'total': '$totalValidDays',
-                        },
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: AppFonts.body,
-                        color: AppColors.textSecondary,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              CustomPaint(
-                size: const Size(88, 88),
-                painter: _CircularProgressPainter(
-                  progress: completionRate,
-                  strokeWidth: 8,
-                  color: AppColors.primary,
-                  glowColor: AppColors.primary.withValues(alpha: 0.3),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CircularProgressPainter extends CustomPainter {
-  const _CircularProgressPainter({
-    required this.progress,
-    required this.strokeWidth,
-    required this.color,
-    required this.glowColor,
-  });
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress});
 
   final double progress;
-  final double strokeWidth;
-  final Color color;
-  final Color glowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - strokeWidth) / 2;
-
-    final backgroundPaint = Paint()
-      ..color = AppColors.borderSubtle.withValues(alpha: 0.2)
+    const stroke = 10.0;
+    final rect = Rect.fromCircle(
+      center: size.center(Offset.zero),
+      radius: (size.shortestSide - stroke) / 2,
+    );
+    final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-
-    final glowPaint = Paint()
-      ..color = glowColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth + 4
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-
-    final foregroundPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawCircle(center, radius, backgroundPaint);
-
+    canvas.drawArc(rect, 0, 2 * math.pi, false, paint..color = AppColors.track);
     if (progress > 0) {
-      final sweepAngle = 2 * 3.1415926535 * progress;
       canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -3.1415926535 / 2,
-        sweepAngle,
+        rect,
+        -math.pi / 2,
+        2 * math.pi * progress.clamp(0, 1),
         false,
-        glowPaint,
-      );
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -3.1415926535 / 2,
-        sweepAngle,
-        false,
-        foregroundPaint,
+        paint..color = AppColors.primary,
       );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _CircularProgressPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.color != color ||
-        oldDelegate.glowColor != glowColor;
-  }
+  bool shouldRepaint(_RingPainter old) => old.progress != progress;
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-    this.accentColor = AppColors.primary,
-  });
+/// "Ma trận kỷ luật": the selected range as a 26-column heatmap, four levels
+/// of gold and dimmed future days, with an "Ít ■■■■ Nhiều" legend.
+class _HeatmapCard extends StatelessWidget {
+  const _HeatmapCard({required this.stats, required this.year});
 
-  final List<List<dynamic>> icon;
-  final String title;
-  final String value;
-  final String subtitle;
-  final Color accentColor;
+  final OverviewStats stats;
+  final int year;
+
+  static final List<Color> _levels = <Color>[
+    AppColors.track,
+    AppColors.primary.withValues(alpha: 0.3),
+    AppColors.primary.withValues(alpha: 0.6),
+    AppColors.primary,
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final start = stats.rangeStart;
+    final end = stats.rangeEnd;
+    if (start == null || end == null) return const SizedBox.shrink();
 
-    return AppCard(
+    final today = core_date_utils.DateUtils.nowDate();
+    final days = <DateTime>[
+      for (
+        var day = start;
+        !day.isAfter(end);
+        day = core_date_utils.DateUtils.addDays(day, 1)
+      )
+        day,
+    ];
+    final maxLit = stats.dailyLitCounts.values.fold<int>(1, math.max);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLevel1,
+        borderRadius: BorderRadius.circular(AppRadius.hero),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Expanded(child: AppSectionLabel(title)),
-              const SizedBox(width: AppSpacing.xxs),
-              AppIcon(icon: icon, size: 18, color: accentColor),
+              Expanded(
+                child: Text(
+                  'overview.discipline_matrix'.tr(),
+                  style: textTheme.titleMedium,
+                ),
+              ),
+              Text('$year', style: textTheme.labelMedium),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: AppFonts.headline,
-              fontWeight: FontWeight.w700,
-              color: accentColor,
+          GridView.builder(
+            key: const Key('overview-heatmap'),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 26,
+              crossAxisSpacing: 3,
+              mainAxisSpacing: 3,
             ),
+            itemCount: days.length,
+            itemBuilder: (context, index) {
+              final day = days[index];
+              final lit = stats.dailyLitCounts[day] ?? 0;
+              final valid = stats.dailyValidCounts[day] ?? 0;
+              final ratio = lit / maxLit;
+              final level = lit == 0
+                  ? 0
+                  : ratio >= 0.75
+                  ? 3
+                  : ratio >= 0.4
+                  ? 2
+                  : 1;
+              return Semantics(
+                label: 'overview.heatmap_cell'.tr(
+                  namedArgs: <String, String>{
+                    'day': '${day.day}',
+                    'month': '${day.month}',
+                    'lit': '$lit',
+                    'total': '$valid',
+                  },
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: day.isAfter(today)
+                        ? AppColors.surfaceActive
+                        : _levels[level],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                'overview.legend_low'.tr(),
+                style: textTheme.labelMedium?.copyWith(fontSize: 11),
+              ),
+              for (final color in _levels) ...<Widget>[
+                const SizedBox(width: 4),
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 4),
+              Text(
+                'overview.legend_high'.tr(),
+                style: textTheme.labelMedium?.copyWith(fontSize: 11),
+              ),
+            ],
           ),
         ],
       ),
@@ -466,331 +426,84 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-class _HeatmapCard extends StatelessWidget {
-  const _HeatmapCard({
-    required this.dailyLitCounts,
-    required this.dailyValidCounts,
-    required this.rangeStart,
-    required this.rangeEnd,
-    required this.year,
-  });
-
-  final Map<DateTime, int> dailyLitCounts;
-  final Map<DateTime, int> dailyValidCounts;
-  final DateTime? rangeStart;
-  final DateTime? rangeEnd;
-  final int year;
-
-  @override
-  Widget build(BuildContext context) {
-    if (rangeStart == null || rangeEnd == null) {
-      return const SizedBox.shrink();
-    }
-
-    final days = <DateTime>[];
-    for (
-      var day = rangeStart!;
-      !day.isAfter(rangeEnd!);
-      day = core_date_utils.DateUtils.addDays(day, 1)
-    ) {
-      days.add(day);
-    }
-
-    final maxLit = dailyLitCounts.values.isEmpty
-        ? 1
-        : dailyLitCounts.values.reduce((a, b) => a > b ? a : b);
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'overview.discipline_matrix'.tr(),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontFamily: AppFonts.headline,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'overview.discipline_sub'.tr(namedArgs: {'year': '$year'}),
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const _HeatmapLegend(),
-          const SizedBox(height: AppSpacing.sm),
-          _HeatmapGrid(
-            days: days,
-            dailyLitCounts: dailyLitCounts,
-            dailyValidCounts: dailyValidCounts,
-            maxLit: maxLit,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeatmapLegend extends StatelessWidget {
-  const _HeatmapLegend();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        Text(
-          'overview.legend_low'.tr(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.body,
-            color: AppColors.textSecondary,
-            letterSpacing: 1.1,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        ..._legendColors.map(
-          (color) => Padding(
-            padding: const EdgeInsets.only(right: 2),
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(3),
-                boxShadow: color == AppColors.primary ? _glow : null,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          'overview.legend_high'.tr(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.body,
-            color: AppColors.textSecondary,
-            letterSpacing: 1.1,
-          ),
-        ),
-      ],
-    );
-  }
-
-  static final List<BoxShadow> _glow = <BoxShadow>[
-    BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 4),
-  ];
-
-  // Mockup ramp: empty tier → amber 40% → amber → emerald 50% → emerald.
-  static final List<Color> _legendColors = <Color>[
-    AppColors.track,
-    AppColors.primary.withValues(alpha: 0.4),
-    AppColors.primary,
-    AppColors.primary.withValues(alpha: 0.5),
-    AppColors.primary,
-  ];
-}
-
-class _HeatmapGrid extends StatelessWidget {
-  const _HeatmapGrid({
-    required this.days,
-    required this.dailyLitCounts,
-    required this.dailyValidCounts,
-    required this.maxLit,
-  });
-
-  final List<DateTime> days;
-  final Map<DateTime, int> dailyLitCounts;
-  final Map<DateTime, int> dailyValidCounts;
-  final int maxLit;
-
-  @override
-  Widget build(BuildContext context) {
-    final crossAxisCount = 7;
-    final cellWidth = _HeatmapLegend._legendColors.length * 12.0;
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: days.length * cellWidth / crossAxisCount,
-      ),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          crossAxisSpacing: 3,
-          mainAxisSpacing: 3,
-          childAspectRatio: 1.0,
-        ),
-        itemCount: days.length,
-        itemBuilder: (BuildContext context, int index) {
-          final day = days[index];
-          final lit = dailyLitCounts[day] ?? 0;
-          final valid = dailyValidCounts[day] ?? 0;
-
-          // Days with no active habit stay one tier below "nothing lit".
-          final ratio = lit / maxLit;
-          final level = valid == 0 || lit == 0
-              ? 0
-              : ratio >= 0.8
-              ? 4
-              : ratio >= 0.55
-              ? 3
-              : ratio >= 0.3
-              ? 2
-              : 1;
-          final cellColor = valid == 0
-              ? AppColors.surfaceLevel2
-              : _HeatmapLegend._legendColors[level];
-
-          return Semantics(
-            label: 'overview.heatmap_cell'.tr(
-              namedArgs: <String, String>{
-                'day': '${day.day}',
-                'month': '${day.month}',
-                'lit': '$lit',
-                'total': '$valid',
-              },
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: cellColor,
-                borderRadius: BorderRadius.circular(3),
-                boxShadow: level == 4 ? _HeatmapLegend._glow : null,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _HabitListSection extends StatelessWidget {
-  const _HabitListSection({required this.habits});
+/// "THEO TỪNG THÓI QUEN": sign glyph, title, 8px bar and percentage.
+class _PerHabitSection extends StatelessWidget {
+  const _PerHabitSection({required this.habits});
 
   final List<OverviewHabitStats> habits;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'overview.per_habit'.tr(),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontFamily: AppFonts.headline,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: habits.length,
-            separatorBuilder: (_, int index) =>
-                const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (BuildContext context, int index) {
-              return _HabitRow(habit: habits[index]);
-            },
-          ),
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'overview.per_habit'.tr().toUpperCase(),
+          style: textTheme.labelSmall,
+        ),
+        for (final habit in habits) ...<Widget>[
+          const SizedBox(height: 10),
+          _PerHabitRow(habit: habit),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _HabitRow extends StatelessWidget {
-  const _HabitRow({required this.habit});
+class _PerHabitRow extends StatelessWidget {
+  const _PerHabitRow({required this.habit});
 
   final OverviewHabitStats habit;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final accent = starnyxColorFromHex(habit.color);
-    final pct = (habit.completionRateInRange * 100).round();
+    final rate = habit.completionRateInRange.clamp(0.0, 1.0);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.stat),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
-      ),
+    return Semantics(
+      label: '${habit.title}: ${(rate * 100).round()}%',
+      excludeSemantics: true,
       child: Row(
         children: <Widget>[
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.tile),
-            ),
-            child: Center(
-              child: AppIcon(
-                icon: HabitSymbols.iconFor(habit.icon),
-                size: 20,
-                color: accent,
-                strokeWidth: 2,
+          AppIcon(
+            icon: HabitSymbols.iconFor(habit.icon),
+            size: 16,
+            color: accent,
+            strokeWidth: 2.2,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          SizedBox(
+            width: 104,
+            child: Text(
+              habit.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textPrimary,
               ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  habit.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'overview.current_streak'.tr(
-                    namedArgs: {'days': '${habit.currentStreak}'},
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: rate,
+                minHeight: 8,
+                backgroundColor: AppColors.track,
+                valueColor: AlwaysStoppedAnimation<Color>(accent),
+              ),
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Text(
-                '$pct%',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontFamily: AppFonts.body,
-                  fontWeight: FontWeight.w600,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(height: 4),
-              SizedBox(
-                width: 60,
-                child: LinearProgressIndicator(
-                  value: habit.completionRateInRange,
-                  minHeight: 3,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  backgroundColor: AppColors.borderSubtle,
-                  valueColor: AlwaysStoppedAnimation<Color>(accent),
-                ),
-              ),
-            ],
+          SizedBox(
+            width: 44,
+            child: Text(
+              '${(rate * 100).round()}%',
+              textAlign: TextAlign.right,
+              style: textTheme.bodySmall,
+            ),
           ),
         ],
       ),
@@ -799,116 +512,37 @@ class _HabitRow extends StatelessWidget {
 }
 
 class _OverviewContent extends StatelessWidget {
-  const _OverviewContent({required this.state, this.onProfilePressed});
+  const _OverviewContent({required this.state});
 
   final OverviewState state;
-  final VoidCallback? onProfilePressed;
 
   @override
   Widget build(BuildContext context) {
     final stats = state.stats!;
     final bloc = context.read<OverviewBloc>();
-    final daysInYear = core_date_utils.DateUtils.daysInYear(state.year);
-    final litPct = daysInYear > 0
-        ? ((stats.totalLitDays / daysInYear) * 100).round()
-        : 0;
+    const side = EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal);
 
-    return CustomScrollView(
-      slivers: <Widget>[
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _OverviewAppBar(onProfilePressed: onProfilePressed),
-              const SizedBox(height: AppSpacing.md),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(1),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLevel1,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: _RangeSelector(
-                    currentRange: state.range,
-                    year: state.year,
-                    onChanged: (range) => bloc.add(OverviewRangeChanged(range)),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: _HeroCard(
-                  completionRate: stats.overallCompletionRate,
-                  litDays: stats.totalLitDays,
-                  totalValidDays: stats.totalValidDays,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Expanded(
-                        child: _StatTile(
-                          icon: HugeIconsStrokeRounded.strokeRoundedFire,
-                          title: 'overview.lit_days'.tr(),
-                          value: '${stats.totalLitDays} / $daysInYear',
-                          subtitle: 'overview.lit_sub'.tr(
-                            namedArgs: <String, String>{'pct': '$litPct'},
-                          ),
-                          accentColor: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: _StatTile(
-                          icon: HugeIconsStrokeRounded.strokeRoundedAward02,
-                          title: 'overview.longest_streak'.tr(),
-                          value: 'overview.longest_streak_sub'.plural(
-                            stats.bestLongestStreak,
-                            namedArgs: {'days': '${stats.bestLongestStreak}'},
-                          ),
-                          subtitle: 'overview.longest_streak_note'.tr(),
-                          accentColor: AppColors.info,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: _HeatmapCard(
-                  dailyLitCounts: stats.dailyLitCounts,
-                  dailyValidCounts: stats.dailyValidCounts,
-                  rangeStart: stats.rangeStart,
-                  rangeEnd: stats.rangeEnd,
-                  year: state.year,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal,
-                ),
-                child: _HabitListSection(habits: stats.habits),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-            ],
-          ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      children: <Widget>[
+        _OverviewHeader(
+          range: state.range,
+          onRangeChanged: (range) => bloc.add(OverviewRangeChanged(range)),
+        ),
+        const SizedBox(height: 18),
+        Padding(
+          padding: side,
+          child: _RingCard(stats: stats),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: side,
+          child: _HeatmapCard(stats: stats, year: state.year),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Padding(
+          padding: side,
+          child: _PerHabitSection(habits: stats.habits),
         ),
       ],
     );
@@ -989,7 +623,7 @@ class _OverviewEmptyView extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          _OverviewAppBar(onProfilePressed: onProfilePressed),
+          const _OverviewHeader(),
           const SizedBox(height: AppSpacing.lg),
           AppEmptyState(
             icon: HugeIconsStrokeRounded.strokeRoundedChartBarLine,

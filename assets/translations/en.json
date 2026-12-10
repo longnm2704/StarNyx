@@ -303,7 +303,12 @@
     "error_title": "Couldn't load the overview",
     "error_message": "Something went wrong while reading your data.",
     "retry": "Try again",
-    "heatmap_cell": "{day}/{month}: {lit} of {total} lit"
+    "heatmap_cell": "{day}/{month}: {lit} of {total} lit",
+    "range_week": "Week",
+    "range_month": "Month",
+    "range_year": "Year",
+    "metric_longest": "longest streak",
+    "metric_stars": "stars lit"
   },
   "onboarding": {
     "skip": "Skip",

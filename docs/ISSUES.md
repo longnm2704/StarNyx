@@ -811,7 +811,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-F - Overview
 
-- [ ] **STX-N011**: Overview: segmented range, ring card, discipline matrix, per-habit bars
+- [x] **STX-N011**: Overview: segmented range, ring card, discipline matrix, per-habit bars
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `03_overview.png`, `Overview.dc.html`
   - Files: `lib/features/overview/presentation/pages/overview_page.dart`
