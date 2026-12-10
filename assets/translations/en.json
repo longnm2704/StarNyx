@@ -156,7 +156,8 @@
     "detail_streak_label": "Current streak",
     "detail_streak_unit": "d",
     "detail_delete": "Delete this entry",
-    "compose_hint": "Write a few lines about today..."
+    "compose_hint": "Write a few lines about today...",
+    "editor_hint": "How was today?"
   },
   "settings": {
     "title": "Settings",

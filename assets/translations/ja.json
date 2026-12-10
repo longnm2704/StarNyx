@@ -156,7 +156,8 @@
     "detail_streak_label": "継続中",
     "detail_streak_unit": "日",
     "detail_delete": "この日記を削除",
-    "compose_hint": "今日のことを少し書いてみる..."
+    "compose_hint": "今日のことを少し書いてみる...",
+    "editor_hint": "今日はどうでしたか?"
   },
   "settings": {
     "title": "設定",

@@ -173,6 +173,10 @@ class _HomePageState extends State<HomePage> {
         context,
         bloc: bloc,
         date: state.selectedDate,
+        habit: state.starnyxs.firstWhere(
+          (h) => h.id == habitId,
+          orElse: () => state.starnyxs.first,
+        ),
       );
     } finally {
       await bloc.close();

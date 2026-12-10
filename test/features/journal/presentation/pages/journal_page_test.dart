@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chỉnh sửa ghi chép'), findsOneWidget);
-    expect(find.text('19/11/2026 07:00'), findsOneWidget);
+    expect(find.textContaining('19/11'), findsOneWidget);
     final save = find.byKey(const Key('journal-editor-save'));
     await tester.enterText(find.byKey(const Key('journal-editor-input')), ' ');
     await tester.pump();

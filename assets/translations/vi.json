@@ -156,7 +156,8 @@
     "detail_streak_label": "Duy trì liên tục",
     "detail_streak_unit": "ngày",
     "detail_delete": "Xóa nhật ký này",
-    "compose_hint": "Viết vài dòng về hôm nay..."
+    "compose_hint": "Viết vài dòng về hôm nay...",
+    "editor_hint": "Hôm nay thế nào?"
   },
   "settings": {
     "title": "Cài đặt",

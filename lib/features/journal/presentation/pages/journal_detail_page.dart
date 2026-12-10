@@ -130,6 +130,31 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                     backKey: const Key('journal-detail-back'),
                     backTooltip: 'journal.editor_close'.tr(),
                     onBack: () => Navigator.of(context).maybePop(),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppCircleIconButton(
+                          key: const Key('journal-detail-edit'),
+                          icon:
+                              HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
+                          tooltip: 'journal.editor_edit_title'.tr(),
+                          onPressed: () => JournalEditorPage.open(
+                            context,
+                            bloc: context.read<JournalBloc>(),
+                            entry: entry,
+                            habit: widget.habit,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        AppCircleIconButton(
+                          key: const Key('journal-detail-delete'),
+                          icon: HugeIconsStrokeRounded.strokeRoundedDelete02,
+                          tooltip: 'journal.detail_delete'.tr(),
+                          color: AppColors.destructive,
+                          onPressed: () => _onDeletePressed(entry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -171,32 +196,6 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           ],
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.xl),
-                      AppPrimaryButton(
-                        key: const Key('journal-detail-edit'),
-                        label: 'journal.editor_edit_title'.tr(),
-                        onPressed: () => JournalEditorPage.open(
-                          context,
-                          bloc: context.read<JournalBloc>(),
-                          entry: entry,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Center(
-                        child: TextButton.icon(
-                          key: const Key('journal-detail-delete'),
-                          onPressed: () => _onDeletePressed(entry),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.destructive,
-                          ),
-                          icon: const AppIcon(
-                            icon: HugeIconsStrokeRounded.strokeRoundedDelete02,
-                            size: 16,
-                            color: AppColors.destructive,
-                          ),
-                          label: Text('journal.detail_delete'.tr()),
-                        ),
-                      ),
                     ],
                   ),
                 ),

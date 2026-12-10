@@ -144,7 +144,8 @@ class _JournalPageState extends State<JournalPage> {
     _bloc.add(JournalStarted(habit.id));
   }
 
-  Future<void> _openEditor() => JournalEditorPage.open(context, bloc: _bloc);
+  Future<void> _openEditor() =>
+      JournalEditorPage.open(context, bloc: _bloc, habit: _habit);
 
   Future<void> _onDeletePressed(JournalEntry entry) async {
     final confirmed = await showAppConfirmDialog(

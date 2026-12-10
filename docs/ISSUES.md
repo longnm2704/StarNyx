@@ -856,7 +856,7 @@ Tick `[x]` when an issue is done.
     - Swipe/long-press delete plus undo snackbar unchanged; tapping opens the detail page.
     - Empty state: the existing `journal.empty_*` copy with a sign glyph illustration instead of a generic icon.
 
-- [ ] **STX-N013**: Journal editor and detail restyle
+- [x] **STX-N013**: Journal editor and detail restyle
   - _Must-have · kind:feature · depends on: STX-N003, STX-N012_
   - Design: `05_journal_editor.png`, `JournalEditor.dc.html`
   - Files: `journal_editor_page.dart`, `journal_detail_page.dart`

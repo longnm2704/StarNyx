@@ -7,7 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starnyx/app/confirm_discard.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
+import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/domain/entities/journal_entry.dart';
 import 'package:starnyx/domain/usecases/save_journal_entry_use_case.dart';
@@ -25,9 +26,12 @@ import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.d
 /// Below the text sit the optional metadata inputs: mood, energy (1–5), sleep
 /// duration and tags. Tapping a selected mood or energy dot clears it.
 class JournalEditorPage extends StatefulWidget {
-  const JournalEditorPage({this.entry, this.date, super.key});
+  const JournalEditorPage({this.entry, this.date, this.habit, super.key});
 
   final JournalEntry? entry;
+
+  /// Shown in the context line (sign glyph and title) when known.
+  final StarNyx? habit;
 
   /// Day a new entry is saved for (create mode); null means today.
   final DateTime? date;
@@ -38,12 +42,13 @@ class JournalEditorPage extends StatefulWidget {
     required JournalBloc bloc,
     JournalEntry? entry,
     DateTime? date,
+    StarNyx? habit,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => BlocProvider<JournalBloc>.value(
           value: bloc,
-          child: JournalEditorPage(entry: entry, date: date),
+          child: JournalEditorPage(entry: entry, date: date, habit: habit),
         ),
       ),
     );
@@ -228,6 +233,15 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                         return TextButton(
                           key: const Key('journal-editor-save'),
                           onPressed: enabled ? _onSavePressed : null,
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.onPrimary,
+                            disabledBackgroundColor: AppColors.track,
+                            disabledForegroundColor: AppColors.textDisabled,
+                            minimumSize: const Size(0, AppSize.iconButton),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            shape: const StadiumBorder(),
+                          ),
                           child: Text('journal.editor_save'.tr()),
                         );
                       },
@@ -243,218 +257,201 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                       AppSpacing.xl,
                     ),
                     children: <Widget>[
-                      Text(
-                        core_date_utils.DateUtils.formatShortDateTime(
-                          date,
-                          context.locale.toLanguageTag(),
-                        ),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontFamily: AppFonts.body,
-                          fontFeatures: AppFonts.tabularFigures,
-                          letterSpacing: 0.6,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                      _ContextLine(habit: widget.habit, date: date),
+                      const SizedBox(height: AppSpacing.md),
                       // ponytail: text first, metadata after; the list scrolls instead
                       // of an expanding field so the inputs fit small screens.
-                      TextField(
-                        key: const Key('journal-editor-input'),
-                        controller: _controller,
-                        onChanged: _onChanged,
-                        autofocus: true,
-                        minLines: 8,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
-                        inputFormatters: <TextInputFormatter>[
-                          LengthLimitingTextInputFormatter(4000),
-                        ],
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontFamily: AppFonts.body,
-                          height: 1.6,
-                          color: AppColors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'journal.today_hint'.tr(),
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 150),
+                        child: TextField(
+                          key: const Key('journal-editor-input'),
+                          controller: _controller,
+                          onChanged: _onChanged,
+                          autofocus: true,
+                          minLines: 3,
+                          maxLines: null,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          inputFormatters: <TextInputFormatter>[
+                            LengthLimitingTextInputFormatter(4000),
+                          ],
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            height: 1.4,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'journal.editor_hint'.tr(),
+                            hintStyle: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              height: 1.4,
+                              color: AppColors.textTertiary,
+                            ),
+                            filled: false,
+                            constraints: null,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _MetaSection(
-                        title: 'journal.mood_title'.tr(),
-                        child: Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: <Widget>[
-                            for (final mood in JournalMood.values)
-                              ChoiceChip(
-                                key: Key('journal-mood-${mood.name}'),
-                                selected: _mood == mood,
-                                avatar: AppIcon(
-                                  icon: mood.icon,
-                                  size: 16,
-                                  color: mood.color,
-                                ),
-                                label: Text(mood.label),
-                                labelStyle: theme.textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: _mood == mood
-                                          ? AppColors.textPrimary
-                                          : AppColors.textSecondary,
-                                    ),
-                                side: BorderSide(
-                                  color: _mood == mood
-                                      ? mood.color
-                                      : AppColors.borderSubtle,
-                                ),
-                                onSelected: (selected) => setState(
-                                  () => _mood = selected ? mood : null,
-                                ),
-                              ),
-                          ],
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLevel1,
+                          borderRadius: BorderRadius.circular(AppRadius.hero),
                         ),
-                      ),
-                      _MetaSection(
-                        title: 'journal.energy_title'.tr(),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            for (
-                              var level = JournalEntry.minEnergy;
-                              level <= JournalEntry.maxEnergy;
-                              level++
-                            )
-                              Semantics(
-                                button: true,
-                                selected: _energy == level,
-                                label: 'journal.energy_level_semantics'.tr(
-                                  args: <String>['$level'],
-                                ),
-                                child: InkResponse(
-                                  key: Key('journal-energy-$level'),
-                                  radius: 22,
-                                  onTap: () => setState(
-                                    () => _energy = _energy == level
-                                        ? null
-                                        : level,
+                            _MetaSection(
+                              title: 'journal.mood_title'.tr(),
+                              child: _MoodGrid(
+                                selected: _mood,
+                                onChanged: (mood) =>
+                                    setState(() => _mood = mood),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            _MetaSection(
+                              title: 'journal.energy_title'.tr(),
+                              child: _EnergyBar(
+                                value: _energy,
+                                onChanged: (level) =>
+                                    setState(() => _energy = level),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            if (_tags.isNotEmpty) ...<Widget>[
+                              Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xs,
+                                children: <Widget>[
+                                  for (final tag in _tags)
+                                    InputChip(
+                                      label: Text('#$tag'),
+                                      labelStyle: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: AppColors.textPrimary,
+                                          ),
+                                      deleteButtonTooltipMessage:
+                                          'journal.tag_remove_semantics'.tr(
+                                            args: <String>[tag],
+                                          ),
+                                      onDeleted: () => setState(
+                                        () => _tags = <String>[
+                                          for (final t in _tags)
+                                            if (t != tag) t,
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: _MetaButton(
+                                    key: const Key('journal-sleep-button'),
+                                    onTap: _pickSleep,
+                                    child: Row(
+                                      children: <Widget>[
+                                        const AppIcon(
+                                          icon: HugeIconsStrokeRounded
+                                              .strokeRoundedMoon02,
+                                          size: 16,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: AppSpacing.xs),
+                                        Expanded(
+                                          child: Text(
+                                            'journal.sleep_title'.tr(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                          ),
+                                        ),
+                                        Text(
+                                          _sleepMinutes == null
+                                              ? 'journal.sleep_empty'.tr()
+                                              : formatSleepMinutes(
+                                                  _sleepMinutes!,
+                                                ),
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontFeatures:
+                                                    AppFonts.tabularFigures,
+                                              ),
+                                        ),
+                                        if (_sleepMinutes != null)
+                                          GestureDetector(
+                                            key: const Key(
+                                              'journal-sleep-clear',
+                                            ),
+                                            onTap: () => setState(
+                                              () => _sleepMinutes = null,
+                                            ),
+                                            child: Semantics(
+                                              button: true,
+                                              label: 'journal.sleep_clear'.tr(),
+                                              child: const Padding(
+                                                padding: EdgeInsets.only(
+                                                  left: AppSpacing.xs,
+                                                ),
+                                                child: AppIcon(
+                                                  icon: HugeIconsStrokeRounded
+                                                      .strokeRoundedCancel01,
+                                                  size: 16,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                  child: SizedBox.square(
-                                    dimension: 44,
-                                    child: Center(
-                                      child: Container(
-                                        width: 14,
-                                        height: 14,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: (_energy ?? 0) >= level
-                                              ? AppColors.primary
-                                              : AppColors.track,
+                                ),
+                                const SizedBox(width: 10),
+                                if (_tags.length < JournalEntry.maxTags)
+                                  Expanded(
+                                    child: _MetaButton(
+                                      dashed: true,
+                                      child: TextField(
+                                        key: const Key('journal-tag-input'),
+                                        controller: _tagController,
+                                        onSubmitted: _addTag,
+                                        textInputAction: TextInputAction.done,
+                                        inputFormatters: <TextInputFormatter>[
+                                          LengthLimitingTextInputFormatter(
+                                            JournalEntry.maxTagLength,
+                                          ),
+                                        ],
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: AppColors.textPrimary,
+                                            ),
+                                        decoration: InputDecoration(
+                                          hintText:
+                                              '+ ${'journal.tags_title'.tr()}',
+                                          filled: false,
+                                          isDense: true,
+                                          constraints: null,
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                          contentPadding: EdgeInsets.zero,
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      _MetaSection(
-                        title: 'journal.sleep_title'.tr(),
-                        child: Row(
-                          children: <Widget>[
-                            ActionChip(
-                              key: const Key('journal-sleep-button'),
-                              avatar: const AppIcon(
-                                icon:
-                                    HugeIconsStrokeRounded.strokeRoundedMoon02,
-                                size: 16,
-                                color: AppColors.primary,
-                              ),
-                              label: Text(
-                                _sleepMinutes == null
-                                    ? 'journal.sleep_empty'.tr()
-                                    : formatSleepMinutes(_sleepMinutes!),
-                              ),
-                              labelStyle: theme.textTheme.labelMedium?.copyWith(
-                                fontFamily: AppFonts.body,
-                                fontFeatures: AppFonts.tabularFigures,
-                                color: AppColors.textPrimary,
-                              ),
-                              onPressed: _pickSleep,
+                              ],
                             ),
-                            if (_sleepMinutes != null)
-                              IconButton(
-                                key: const Key('journal-sleep-clear'),
-                                tooltip: 'journal.sleep_clear'.tr(),
-                                onPressed: () =>
-                                    setState(() => _sleepMinutes = null),
-                                icon: const AppIcon(
-                                  icon: HugeIconsStrokeRounded
-                                      .strokeRoundedCancel01,
-                                  size: 18,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      _MetaSection(
-                        title: 'journal.tags_title'.tr(),
-                        child: Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            for (final tag in _tags)
-                              InputChip(
-                                label: Text('#$tag'),
-                                labelStyle: theme.textTheme.labelMedium
-                                    ?.copyWith(
-                                      fontFamily: AppFonts.body,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                deleteButtonTooltipMessage:
-                                    'journal.tag_remove_semantics'.tr(
-                                      args: <String>[tag],
-                                    ),
-                                onDeleted: () => setState(
-                                  () => _tags = <String>[
-                                    for (final t in _tags)
-                                      if (t != tag) t,
-                                  ],
-                                ),
-                              ),
-                            if (_tags.length < JournalEntry.maxTags)
-                              SizedBox(
-                                width: 160,
-                                child: TextField(
-                                  key: const Key('journal-tag-input'),
-                                  controller: _tagController,
-                                  onSubmitted: _addTag,
-                                  textInputAction: TextInputAction.done,
-                                  inputFormatters: <TextInputFormatter>[
-                                    LengthLimitingTextInputFormatter(
-                                      JournalEntry.maxTagLength,
-                                    ),
-                                  ],
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textPrimary,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'journal.tags_hint'.tr(),
-                                    isDense: true,
-                                    // Chip height, so the field reads as one more pill.
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.sm,
-                                      vertical: AppSpacing.xs,
-                                    ),
-                                  ),
-                                ),
-                              ),
                           ],
                         ),
                       ),
@@ -470,7 +467,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
   }
 }
 
-/// Overline title + content, spaced like the rest of the editor.
+/// Overline title + content.
 class _MetaSection extends StatelessWidget {
   const _MetaSection({required this.title, required this.child});
 
@@ -479,16 +476,252 @@ class _MetaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          AppSectionLabel(title),
-          const SizedBox(height: AppSpacing.xs),
-          child,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSectionLabel(title),
+        const SizedBox(height: 10),
+        child,
+      ],
     );
   }
+}
+
+/// `{sign glyph} {habit} · {weekday, dd/MM}` above the editor field.
+class _ContextLine extends StatelessWidget {
+  const _ContextLine({required this.habit, required this.date});
+
+  final StarNyx? habit;
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    final habit = this.habit;
+    final style = Theme.of(context).textTheme.bodySmall;
+    final day = DateFormat(
+      'EEEE, dd/MM',
+      context.locale.toLanguageTag(),
+    ).format(date);
+    return Row(
+      children: <Widget>[
+        if (habit != null) ...<Widget>[
+          AppGlyph(
+            icon: HabitSymbols.iconFor(habit.icon),
+            color: starnyxColorFromHex(habit.color),
+            size: 14,
+            strokeWidth: 2.2,
+            glow: 3,
+          ),
+          const SizedBox(width: 6),
+        ],
+        Expanded(
+          child: Text(
+            habit == null ? day : '${habit.title} · $day',
+            key: const Key('journal-editor-context'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 2×2 mood buttons; tapping the selected mood clears it.
+class _MoodGrid extends StatelessWidget {
+  const _MoodGrid({required this.selected, required this.onChanged});
+
+  final JournalMood? selected;
+  final ValueChanged<JournalMood?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    Widget button(JournalMood mood) {
+      final isSelected = mood == selected;
+      return Semantics(
+        button: true,
+        selected: isSelected,
+        child: Material(
+          color: isSelected ? AppColors.primarySoft : AppColors.surfaceLevel2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.tile),
+            side: isSelected
+                ? const BorderSide(color: AppColors.primary)
+                : BorderSide.none,
+          ),
+          child: InkWell(
+            key: Key('journal-mood-${mood.name}'),
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.tile),
+            ),
+            onTap: () => onChanged(isSelected ? null : mood),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSize.iconButton),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xxs,
+                  ),
+                  child: Text(
+                    mood.label,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    const moods = JournalMood.values;
+    return Column(
+      children: <Widget>[
+        for (var row = 0; row < moods.length; row += 2) ...<Widget>[
+          if (row > 0) const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: <Widget>[
+              Expanded(child: button(moods[row])),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: row + 1 < moods.length
+                    ? button(moods[row + 1])
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Five 44px segments; the ones up to [value] are gold with rising opacity.
+class _EnergyBar extends StatelessWidget {
+  const _EnergyBar({required this.value, required this.onChanged});
+
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const levels = JournalEntry.maxEnergy - JournalEntry.minEnergy + 1;
+    return Row(
+      children: <Widget>[
+        for (
+          var level = JournalEntry.minEnergy;
+          level <= JournalEntry.maxEnergy;
+          level++
+        ) ...<Widget>[
+          if (level > JournalEntry.minEnergy) const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: value == level,
+              label: 'journal.energy_level_semantics'.tr(
+                args: <String>['$level'],
+              ),
+              child: GestureDetector(
+                key: Key('journal-energy-$level'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(value == level ? null : level),
+                child: Container(
+                  height: AppSize.iconButton,
+                  decoration: BoxDecoration(
+                    color: (value ?? 0) >= level
+                        ? AppColors.primary.withValues(
+                            alpha:
+                                0.48 +
+                                0.52 *
+                                    (level - JournalEntry.minEnergy) /
+                                    (levels - 1),
+                          )
+                        : AppColors.track,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// 48px `surfaceLevel2` button (sleep) or dashed field (tags).
+class _MetaButton extends StatelessWidget {
+  const _MetaButton({
+    required this.child,
+    super.key,
+    this.onTap,
+    this.dashed = false,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.tile);
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Align(alignment: Alignment.centerLeft, child: child),
+      ),
+    );
+    if (dashed) {
+      return CustomPaint(
+        painter: _DashedRRectPainter(radius: AppRadius.tile),
+        child: body,
+      );
+    }
+    return Material(
+      color: AppColors.surfaceLevel2,
+      borderRadius: radius,
+      child: InkWell(borderRadius: radius, onTap: onTap, child: body),
+    );
+  }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({required this.radius});
+
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.borderStrong
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.5),
+          Radius.circular(radius),
+        ),
+      );
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 9) {
+        canvas.drawPath(metric.extractPath(d, d + 5), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRRectPainter old) => old.radius != radius;
 }
