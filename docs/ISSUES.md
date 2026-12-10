@@ -873,7 +873,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-H - Habit Form
 
-- [ ] **STX-N014**: Create / edit habit form with zodiac picker
+- [x] **STX-N014**: Create / edit habit form with zodiac picker
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `06_habit_form.png`, `HabitForm.dc.html`
   - Files: `starnyx_form_page.dart`, `starnyx_form_header.dart`, `starnyx_form_symbol_picker.dart`, `starnyx_form_color_card.dart`, `starnyx_form_start_on_card.dart`, `starnyx_form_reminder_card.dart`, `starnyx_form_pill_text_field.dart`

@@ -9,17 +9,14 @@ class StarnyxFormFieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-      fontFamily: AppFonts.body,
-      color: AppColors.textPrimary,
-      fontWeight: FontWeight.w600,
-    );
+    // Overline, as the section labels in the Nocturne form mockup.
+    final textStyle = Theme.of(context).textTheme.labelSmall;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+      padding: EdgeInsets.zero,
       child: Row(
         children: <Widget>[
-          Expanded(child: Text(label, style: textStyle)),
+          Expanded(child: Text(label.toUpperCase(), style: textStyle)),
           if (trailing != null) ...<Widget>[
             const SizedBox(width: AppSpacing.sm),
             trailing!,

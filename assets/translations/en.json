@@ -99,7 +99,8 @@
       "capricorn": "Capricorn",
       "aquarius": "Aquarius",
       "pisces": "Pisces"
-    }
+    },
+    "reminder_at": "Remind at"
   },
   "journal": {
     "title": "Journal",

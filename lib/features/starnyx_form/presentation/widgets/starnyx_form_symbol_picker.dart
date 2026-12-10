@@ -3,12 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 
-const int _kGridColumns = 6;
-const double _kPreviewSize = 30;
-
-/// Symbol section of the create/edit form: title + helper, a 6-column grid
-/// of the 12 zodiac signs ([HabitSymbols.zodiac]) and a live 7-day streak
-/// preview using the selected symbol and [color].
+/// Zodiac picker (STX-N014): a 6-column grid of the 12 signs
+/// ([HabitSymbols.zodiac]) as a radio group. Selected tile: [color] @ 15 %
+/// fill, 1px [color] border and glyph; others: `surfaceLevel1` with a
+/// `textSecondary` glyph.
 ///
 /// A habit saved with a legacy key gets an extra leading "current" tile with
 /// that icon, so saving without picking a sign keeps the key unchanged.
@@ -23,11 +21,15 @@ class StarnyxFormSymbolPicker extends StatefulWidget {
   /// Currently selected habit symbol key (e.g. 'aries', or a legacy key).
   final String selectedSymbol;
 
-  /// Accent color used for the selected symbol, chips and the preview.
+  /// Accent of the selected tile.
   final Color color;
 
-  /// Callback invoked when the user picks a different symbol.
   final ValueChanged<String> onSymbolSelected;
+
+  /// Name shown next to the section label for [key].
+  static String nameFor(String key) => HabitSymbols.isZodiac(key)
+      ? 'starnyx_form.zodiac.$key'.tr()
+      : 'starnyx_form.symbol_current'.tr();
 
   @override
   State<StarnyxFormSymbolPicker> createState() =>
@@ -44,73 +46,30 @@ class _StarnyxFormSymbolPickerState extends State<StarnyxFormSymbolPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return AppCard(
-      radius: AppRadius.hero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'starnyx_form.symbol_label'.tr(),
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: AppFonts.headline,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            'starnyx_form.symbol_helper'.tr(),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          GridView.count(
-            crossAxisCount: _kGridColumns,
-            mainAxisSpacing: AppSpacing.xs,
-            crossAxisSpacing: AppSpacing.xs,
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            children: <Widget>[
-              if (_legacySymbol case final legacy?)
-                _SymbolCell(
-                  symbolKey: legacy,
-                  label: 'starnyx_form.symbol_current'.tr(),
-                  color: widget.color,
-                  isSelected: legacy == widget.selectedSymbol,
-                  onTap: () => widget.onSymbolSelected(legacy),
-                ),
-              for (final key in HabitSymbols.zodiac)
-                _SymbolCell(
-                  symbolKey: key,
-                  label: 'starnyx_form.zodiac.$key'.tr(),
-                  color: widget.color,
-                  isSelected: key == widget.selectedSymbol,
-                  onTap: () => widget.onSymbolSelected(key),
-                ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Divider(height: 1, color: AppColors.borderSubtle),
-          ),
-          _SevenDayPreview(
-            symbolKey: widget.selectedSymbol,
+    final keys = <String>[?_legacySymbol, ...HabitSymbols.zodiac];
+    return GridView.count(
+      crossAxisCount: 6,
+      mainAxisSpacing: AppSpacing.xs,
+      crossAxisSpacing: AppSpacing.xs,
+      shrinkWrap: true,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      children: <Widget>[
+        for (final key in keys)
+          _SymbolTile(
+            symbolKey: key,
+            label: StarnyxFormSymbolPicker.nameFor(key),
             color: widget.color,
+            isSelected: key == widget.selectedSymbol,
+            onTap: () => widget.onSymbolSelected(key),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
 
-/// Selected: accent-filled circle with a dark glyph and soft glow.
-/// Unselected: `#121215` circle with a muted glyph.
-class _SymbolCell extends StatelessWidget {
-  const _SymbolCell({
+class _SymbolTile extends StatelessWidget {
+  const _SymbolTile({
     required this.symbolKey,
     required this.label,
     required this.color,
@@ -131,137 +90,30 @@ class _SymbolCell extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       button: true,
       selected: isSelected,
+      excludeSemantics: true,
       child: GestureDetector(
         key: Key('starnyx-form-symbol-$symbolKey'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
           duration: AppDurations.fast,
+          constraints: const BoxConstraints(minHeight: AppSize.symbolTile),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isSelected ? color : AppColors.surfaceLevel2,
-            boxShadow: isSelected
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.35),
-                      blurRadius: 14,
-                    ),
-                  ]
-                : null,
+            color: isSelected
+                ? color.withValues(alpha: 0.15)
+                : AppColors.surfaceLevel1,
+            borderRadius: BorderRadius.circular(AppRadius.tile),
+            border: Border.all(color: isSelected ? color : Colors.transparent),
           ),
           child: Center(
             child: AppIcon(
               icon: HabitSymbols.iconFor(symbolKey),
-              color: isSelected ? AppColors.black : AppColors.textSecondary,
+              color: isSelected ? color : AppColors.textSecondary,
               size: 20,
-              strokeWidth: 2,
+              strokeWidth: 1.8,
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-enum _DayState { future, missed, lit, today }
-
-/// Live 7-day preview showing how the selected symbol renders in each day
-/// state (future / missed / lit / today).
-class _SevenDayPreview extends StatelessWidget {
-  const _SevenDayPreview({required this.symbolKey, required this.color});
-
-  final String symbolKey;
-  final Color color;
-
-  // Representative mix of day states across the 7-day preview window.
-  static const List<_DayState> _states = <_DayState>[
-    _DayState.future,
-    _DayState.missed,
-    _DayState.lit,
-    _DayState.lit,
-    _DayState.today,
-    _DayState.missed,
-    _DayState.future,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final iconData = HabitSymbols.iconFor(symbolKey);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        AppSectionLabel('starnyx_form.preview_label'.tr()),
-        const SizedBox(height: AppSpacing.xs),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.black,
-            borderRadius: BorderRadius.circular(AppRadius.stat),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              for (final state in _states)
-                _PreviewDayCell(state: state, iconData: iconData, color: color),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PreviewDayCell extends StatelessWidget {
-  const _PreviewDayCell({
-    required this.state,
-    required this.iconData,
-    required this.color,
-  });
-
-  final _DayState state;
-  final List<List<dynamic>> iconData;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = switch (state) {
-      _DayState.future => null,
-      _DayState.missed => color.withValues(alpha: 0.2),
-      _DayState.lit => AppColors.black,
-      _DayState.today => color,
-    };
-
-    return Container(
-      width: _kPreviewSize,
-      height: _kPreviewSize,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: state == _DayState.lit ? color : null,
-        border: state == _DayState.today
-            ? Border.all(color: color, width: 1.5)
-            : null,
-        boxShadow: state == _DayState.lit
-            ? <BoxShadow>[
-                BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 10),
-              ]
-            : null,
-      ),
-      child: Center(
-        child: glyph == null
-            // Future / before-start day: a small dot.
-            ? Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.track,
-                ),
-              )
-            : AppIcon(icon: iconData, color: glyph, size: 16, strokeWidth: 2),
       ),
     );
   }

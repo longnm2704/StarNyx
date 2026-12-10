@@ -31,14 +31,6 @@ int homeShellDaysLeftInViewedYear({
   return diff < 0 ? 0 : diff;
 }
 
-/// WCAG contrast ratio between two opaque colors.
-double homeContrastRatio(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final (hi, lo) = la > lb ? (la, lb) : (lb, la);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 /// Home (Bầu trời): habit pill + profile, year header, year grid, stat
 /// cards and the check-in CTA with a journal shortcut (STX-N007..N009).
 class HomeShellView extends StatelessWidget {
@@ -436,7 +428,7 @@ class _CheckInRow extends StatelessWidget {
     };
     // onPrimary text must reach 4.5:1 on the habit color; colors that fail
     // fall back to an outline button with primary text.
-    final readable = homeContrastRatio(AppColors.onPrimary, color) >= 4.5;
+    final readable = starnyxContrastRatio(AppColors.onPrimary, color) >= 4.5;
     final variant = isLit || !readable
         ? AppPrimaryButtonVariant.outline
         : AppPrimaryButtonVariant.primary;

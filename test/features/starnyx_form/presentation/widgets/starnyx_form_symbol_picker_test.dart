@@ -55,7 +55,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Symbol'), findsOneWidget);
     for (final key in HabitSymbols.zodiac) {
       expect(find.byKey(Key('starnyx-form-symbol-$key')), findsOneWidget);
     }

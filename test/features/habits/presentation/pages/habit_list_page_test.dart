@@ -99,7 +99,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Edit habit'), findsOneWidget);
 
-      await tester.tap(find.byType(IconButton).first);
+      await tester.tap(find.byKey(const Key('starnyx-form-close')));
       await tester.pumpAndSettle();
       expect(find.text('Habit deck'), findsOneWidget);
 

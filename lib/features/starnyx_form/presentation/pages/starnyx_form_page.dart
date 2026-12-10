@@ -221,32 +221,38 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                     state.submissionStatus == AsyncStatus.inProgress ||
                     state.deletionStatus == AsyncStatus.inProgress;
 
+                final submitLabel =
+                    (state.isEditing
+                            ? 'starnyx_form.update_button'
+                            : 'starnyx_form.save_button')
+                        .tr();
+
                 return Column(
                   children: <Widget>[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.pageHorizontal,
-                        AppSpacing.sm,
+                        AppSpacing.pageTop,
                         AppSpacing.pageHorizontal,
-                        AppSpacing.sm,
+                        0,
                       ),
-                      child: StarnyxFormHeader(
+                      child: AppPageHeader(
                         title:
                             (state.isEditing
                                     ? 'starnyx_form.edit_sheet_title'
                                     : 'starnyx_form.create_sheet_title')
                                 .tr(),
-                        leadingIcon: state.isEditing
+                        centerTitle: true,
+                        backKey: const Key('starnyx-form-close'),
+                        backIcon: state.isEditing
                             ? HugeIconsStrokeRounded.strokeRoundedCancel01
                             : HugeIconsStrokeRounded.strokeRoundedArrowLeft01,
-                        leadingTooltip: state.isEditing
+                        backTooltip: state.isEditing
                             ? MaterialLocalizations.of(
                                 context,
                               ).closeButtonTooltip
-                            : MaterialLocalizations.of(
-                                context,
-                              ).backButtonTooltip,
-                        onClosePressed: () => Navigator.of(context).maybePop(),
+                            : null,
+                        onBack: () => Navigator.of(context).maybePop(),
                       ),
                     ),
                     Expanded(
@@ -256,13 +262,18 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                         child: ListView(
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: EdgeInsets.fromLTRB(
+                          padding: const EdgeInsets.fromLTRB(
                             AppSpacing.pageHorizontal,
-                            AppSpacing.xs,
+                            18,
                             AppSpacing.pageHorizontal,
-                            AppSpacing.lg + mediaQuery.padding.bottom,
+                            AppSpacing.lg,
                           ),
                           children: <Widget>[
+                            StarnyxFormPreview(
+                              symbolKey: state.icon,
+                              color: accent,
+                            ),
+                            const SizedBox(height: 18),
                             StarnyxFormFieldLabel(
                               label: 'starnyx_form.title_label'.tr(),
                               trailing: _CharacterCounter(
@@ -271,7 +282,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 hasError: titleError != null,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.xs),
+                            const SizedBox(height: 6),
                             StarnyxFormPillTextField(
                               key: const Key('starnyx-form-title'),
                               initialValue: state.title,
@@ -298,7 +309,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                     'starnyx_form.title_error_too_long',
                                 }.tr(),
                               ),
-                            const SizedBox(height: AppSpacing.lg),
+                            const SizedBox(height: AppSpacing.md),
                             StarnyxFormFieldLabel(
                               label: 'starnyx_form.description_label'.tr(),
                               trailing: _CharacterCounter(
@@ -308,12 +319,12 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 hasError: descriptionError != null,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.xs),
+                            const SizedBox(height: 6),
                             StarnyxFormPillTextField(
                               key: const Key('starnyx-form-description'),
                               initialValue: state.description,
                               hintText: 'starnyx_form.description_hint'.tr(),
-                              minLines: 3,
+                              minLines: 2,
                               maxLines: 5,
                               hasError: descriptionError != null,
                               inputFormatters: <TextInputFormatter>[
@@ -325,7 +336,37 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 bloc.add(StarnyxFormDescriptionChanged(value));
                               },
                             ),
-                            const SizedBox(height: AppSpacing.lg),
+                            const SizedBox(height: AppSpacing.md),
+                            StarnyxFormFieldLabel(
+                              label: 'starnyx_form.color_label'.tr(),
+                            ),
+                            const SizedBox(height: 10),
+                            StarnyxFormColorCard(
+                              selectedColorHex: state.color,
+                              onColorSelected: (String colorHex) {
+                                bloc.add(StarnyxFormColorChanged(colorHex));
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text.rich(
+                              key: const Key('starnyx-form-symbol-label'),
+                              TextSpan(
+                                style: Theme.of(context).textTheme.labelSmall,
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text:
+                                        '${'starnyx_form.symbol_label'.tr().toUpperCase()} · ',
+                                  ),
+                                  TextSpan(
+                                    text: StarnyxFormSymbolPicker.nameFor(
+                                      state.icon,
+                                    ),
+                                    style: TextStyle(color: accent),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                             StarnyxFormSymbolPicker(
                               selectedSymbol: state.icon,
                               color: accent,
@@ -334,56 +375,58 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                               },
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            StarnyxFormColorCard(
-                              selectedColorHex: state.color,
-                              onColorSelected: (String colorHex) {
-                                bloc.add(StarnyxFormColorChanged(colorHex));
+                            StarnyxFormSettingsGroup(
+                              color: accent,
+                              startDateLabel: _startDateLabel(state.startDate),
+                              onStartDateTap: () => _pickStartDate(state),
+                              startDateError: switch (state.startDateError) {
+                                StarnyxFormStartDateError.inFuture =>
+                                  'starnyx_form.start_date_error_future'.tr(),
+                                StarnyxFormStartDateError.tooFarInPast =>
+                                  'starnyx_form.start_date_error_too_old'.tr(),
+                                null => null,
                               },
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            StarnyxFormReminderCard(
                               reminderEnabled: state.reminderEnabled,
                               reminderTime: state.reminderTime,
-                              onToggle: (bool enabled) {
+                              onReminderToggle: (bool enabled) {
                                 bloc.add(StarnyxFormReminderToggled(enabled));
                                 if (enabled) requestReminderPermission(context);
                               },
-                              onTapTime: () => _pickReminderTime(state),
+                              onReminderTimeTap: () => _pickReminderTime(state),
+                              reminderError: switch (state.reminderTimeError) {
+                                StarnyxFormReminderTimeError.missing =>
+                                  'starnyx_form.reminder_time_error_missing'
+                                      .tr(),
+                                StarnyxFormReminderTimeError.invalid =>
+                                  'starnyx_form.reminder_time_error_invalid'
+                                      .tr(),
+                                null => null,
+                              },
                             ),
-                            if (state.reminderTimeError case final error?)
-                              _ErrorText(
-                                switch (error) {
-                                  StarnyxFormReminderTimeError.missing =>
-                                    'starnyx_form.reminder_time_error_missing',
-                                  StarnyxFormReminderTimeError.invalid =>
-                                    'starnyx_form.reminder_time_error_invalid',
-                                }.tr(),
-                              ),
-                            const SizedBox(height: AppSpacing.md),
-                            StarnyxFormStartOnCard(
-                              value: _startDateLabel(state.startDate),
-                              onTap: () => _pickStartDate(state),
-                            ),
-                            if (state.startDateError case final error?)
-                              _ErrorText(
-                                switch (error) {
-                                  StarnyxFormStartDateError.inFuture =>
-                                    'starnyx_form.start_date_error_future',
-                                  StarnyxFormStartDateError.tooFarInPast =>
-                                    'starnyx_form.start_date_error_too_old',
-                                }.tr(),
-                              ),
-                            const SizedBox(height: AppSpacing.xl),
-                            if (isBusy)
-                              const SizedBox(
-                                height: AppSize.cta,
-                                child: AppLoadingIndicator(),
-                              )
-                            else ...<Widget>[
-                              if (state.isEditing) ...<Widget>[
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: TextButton.icon(
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Save CTA pinned to the bottom, filled with the habit
+                    // color; the label color keeps 4.5:1 on it.
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.xs,
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.md + mediaQuery.padding.bottom,
+                      ),
+                      child: isBusy
+                          ? const SizedBox(
+                              height: AppSize.cta,
+                              child: AppLoadingIndicator(),
+                            )
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                if (state.isEditing)
+                                  TextButton(
                                     key: const Key('starnyx-form-delete'),
                                     onPressed: state.canDelete
                                         ? _confirmDelete
@@ -391,35 +434,23 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                     style: TextButton.styleFrom(
                                       foregroundColor: AppColors.destructive,
                                     ),
-                                    icon: const AppIcon(
-                                      icon: HugeIconsStrokeRounded
-                                          .strokeRoundedDelete02,
-                                      size: 18,
-                                      color: AppColors.destructive,
-                                    ),
-                                    label: Text(
+                                    child: Text(
                                       'starnyx_form.delete_button'.tr(),
                                     ),
                                   ),
+                                AppPrimaryButton(
+                                  key: const Key('starnyx-form-submit'),
+                                  label: submitLabel,
+                                  color: accent,
+                                  foregroundColor: starnyxLabelColorOn(accent),
+                                  onPressed: state.canSubmit
+                                      ? () => bloc.add(
+                                          const StarnyxFormSubmitted(),
+                                        )
+                                      : null,
                                 ),
-                                const SizedBox(height: AppSpacing.sm),
                               ],
-                              AppPrimaryButton(
-                                key: const Key('starnyx-form-submit'),
-                                label:
-                                    (state.isEditing
-                                            ? 'starnyx_form.update_button'
-                                            : 'starnyx_form.save_button')
-                                        .tr(),
-                                onPressed: state.canSubmit
-                                    ? () =>
-                                          bloc.add(const StarnyxFormSubmitted())
-                                    : null,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                            ),
                     ),
                   ],
                 );

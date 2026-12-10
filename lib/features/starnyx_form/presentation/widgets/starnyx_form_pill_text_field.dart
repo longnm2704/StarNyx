@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 
-/// Rounded `#121215` text field; grows with text scale instead of a fixed
-/// height. Border turns coral on error.
+/// 52px `surfaceLevel1` input, radius 16, 1px border; grows with text scale
+/// instead of a fixed height. Border turns rose on error.
 class StarnyxFormPillTextField extends StatefulWidget {
   const StarnyxFormPillTextField({
     required this.initialValue,
@@ -54,7 +54,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.hero),
+    borderRadius: BorderRadius.circular(AppRadius.input),
     borderSide: BorderSide(color: color),
   );
 
@@ -65,9 +65,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
       color: AppColors.textPrimary,
       height: 1.4,
     );
-    final idle = widget.hasError
-        ? AppColors.destructive
-        : AppColors.borderSubtle;
+    final idle = widget.hasError ? AppColors.destructive : AppColors.border;
 
     return TextField(
       controller: _controller,
@@ -82,10 +80,11 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
         hintText: widget.hintText,
         hintStyle: textStyle?.copyWith(color: AppColors.textTertiary),
         filled: true,
-        fillColor: AppColors.surfaceLevel2,
+        fillColor: AppColors.surfaceLevel1,
+        constraints: const BoxConstraints(minHeight: AppSize.inputMinHeight),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 15,
+          horizontal: AppSpacing.md,
+          vertical: 14,
         ),
         border: _border(idle),
         enabledBorder: _border(idle),

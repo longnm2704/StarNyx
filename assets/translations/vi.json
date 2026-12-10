@@ -99,7 +99,8 @@
       "capricorn": "Ma Kết",
       "aquarius": "Bảo Bình",
       "pisces": "Song Ngư"
-    }
+    },
+    "reminder_at": "Nhắc lúc"
   },
   "journal": {
     "title": "Nhật ký",

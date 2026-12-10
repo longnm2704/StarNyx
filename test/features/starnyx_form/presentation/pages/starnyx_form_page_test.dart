@@ -209,21 +209,37 @@ void main() {
     expect(host.result?.savedStarnyx?.icon, 'leo');
   });
 
-  testWidgets('selecting a color updates the name chip', (tester) async {
+  testWidgets('picking a color selects its swatch and saves it', (
+    tester,
+  ) async {
     final habit = _habit();
     await repository.saveStarnyx(habit);
     final host = _FormHost(starnyx: habit);
     await openForm(tester, host);
 
-    expect(find.text('GOLD'), findsOneWidget);
+    final gold = find.byKey(const Key('starnyx-form-color-#F4C46A'));
+    expect(tester.getSemantics(gold), isSemantics(isSelected: true));
     await tapVisible(
       tester,
       find.byKey(const Key('starnyx-form-color-#6FD3E8')),
     );
-    expect(find.text('ICE BLUE'), findsOneWidget);
-
+    expect(
+      tester.getSemantics(find.byKey(const Key('starnyx-form-color-#6FD3E8'))),
+      isSemantics(isSelected: true),
+    );
     await tapVisible(tester, submit);
     expect(host.result?.savedStarnyx?.color, '#6FD3E8');
+  });
+
+  testWidgets('the symbol label names the picked sign', (tester) async {
+    final habit = _habit();
+    await repository.saveStarnyx(habit);
+    final host = _FormHost(starnyx: habit);
+    await openForm(tester, host);
+
+    await tapVisible(tester, find.byKey(const Key('starnyx-form-symbol-leo')));
+    expect(find.text('SYMBOL · Leo', findRichText: true), findsOneWidget);
+    expect(find.byKey(const Key('starnyx-form-preview')), findsOneWidget);
   });
 
   testWidgets('CTA is disabled while the title is empty', (tester) async {

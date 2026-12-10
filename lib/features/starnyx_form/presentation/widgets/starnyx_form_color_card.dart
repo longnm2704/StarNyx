@@ -1,8 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_picker_sheet.dart';
 import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
 
@@ -14,16 +12,15 @@ const List<String> _kPresetNameKeys = <String>[
   'starnyx_form.color_rose',
 ];
 
-/// "Màu sắc" section: label + selected color name chip, preset color dots
-/// and a custom-color picker dot. The selected dot has a ring.
+/// Color row (STX-N014): four 44px preset swatches and a dashed "+" circle
+/// that opens the custom color picker. The selected swatch gets a 3px gap in
+/// the page color, then a 2px ring in its own color.
 class StarnyxFormColorCard extends StatelessWidget {
   const StarnyxFormColorCard({
     required this.selectedColorHex,
     required this.onColorSelected,
     super.key,
   });
-
-  static const double _dotSize = 44;
 
   final String selectedColorHex;
   final ValueChanged<String> onColorSelected;
@@ -41,176 +38,128 @@ class StarnyxFormColorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedHex = normalizeStarnyxHex(selectedColorHex);
-    final selectedColor = starnyxColorFromHex(selectedHex);
     final presets = AppColors.starnyxPresetColorHexes
         .map(normalizeStarnyxHex)
         .toList(growable: false);
-    final presetIndex = presets.indexOf(selectedHex);
-    final isCustom = presetIndex < 0;
-    final colorName =
-        (isCustom ? 'starnyx_form.color_custom' : _kPresetNameKeys[presetIndex])
-            .tr();
+    final isCustom = !presets.contains(selectedHex);
 
-    return AppCard(
-      radius: AppRadius.hero,
-      child: Column(
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'starnyx_form.color_label'.tr(),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontFamily: AppFonts.body,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _ColorNameChip(color: selectedColor, name: colorName),
-                ),
-              ),
-            ],
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: <Widget>[
+        for (var i = 0; i < presets.length; i++)
+          _Swatch(
+            key: Key('starnyx-form-color-${presets[i]}'),
+            color: starnyxColorFromHex(presets[i]),
+            isSelected: presets[i] == selectedHex,
+            semanticsLabel: _kPresetNameKeys[i].tr(),
+            onTap: () => onColorSelected(presets[i]),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              for (var i = 0; i < presets.length; i++)
-                _ColorDot(
-                  key: Key('starnyx-form-color-${presets[i]}'),
-                  size: _dotSize,
-                  color: starnyxColorFromHex(presets[i]),
-                  isSelected: i == presetIndex,
-                  semanticsLabel: _kPresetNameKeys[i].tr(),
-                  onTap: () => onColorSelected(presets[i]),
-                ),
-              // A custom color fills the picker dot so the selection stays
-              // visible.
-              _ColorDot(
-                key: const Key('starnyx-form-color-custom'),
-                size: _dotSize,
-                color: isCustom ? selectedColor : AppColors.surfaceLevel2,
-                isSelected: isCustom,
-                semanticsLabel: 'starnyx_form.color_custom'.tr(),
-                onTap: () => _pickCustomColor(context),
-                child: AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedColorPicker,
-                  size: 18,
-                  color: isCustom ? AppColors.black : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        _Swatch(
+          key: const Key('starnyx-form-color-custom'),
+          // A custom color fills the "+" circle so the selection stays
+          // visible.
+          color: isCustom ? starnyxColorFromHex(selectedHex) : null,
+          isSelected: isCustom,
+          semanticsLabel: 'starnyx_form.color_custom'.tr(),
+          onTap: () => _pickCustomColor(context),
+        ),
+      ],
     );
   }
 }
 
-class _ColorNameChip extends StatelessWidget {
-  const _ColorNameChip({required this.color, required this.name});
-
-  final Color color;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 6, AppSpacing.sm, 6),
-      decoration: BoxDecoration(
-        color: AppColors.black,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Flexible(
-            child: Text(
-              name.toUpperCase(),
-              key: const Key('starnyx-form-color-name'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: AppFonts.body,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ColorDot extends StatelessWidget {
-  const _ColorDot({
-    required this.size,
+class _Swatch extends StatelessWidget {
+  const _Swatch({
     required this.color,
     required this.isSelected,
     required this.semanticsLabel,
     required this.onTap,
     super.key,
-    this.child,
   });
 
-  final double size;
-  final Color color;
+  /// Null draws the dashed "+" circle.
+  final Color? color;
   final bool isSelected;
   final String semanticsLabel;
   final VoidCallback onTap;
-  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
+    final fill = color;
     return Semantics(
       label: semanticsLabel,
       button: true,
       selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          width: size,
-          height: size,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isSelected ? AppColors.textPrimary : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-              boxShadow: isSelected
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.4),
-                        blurRadius: 12,
+        child: SizedBox.square(
+          dimension: AppSize.swatch,
+          child: fill == null
+              ? const CustomPaint(
+                  painter: _DashedCirclePainter(),
+                  child: Center(
+                    child: Text(
+                      '+',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 20,
+                        height: 1,
                       ),
-                    ]
-                  : null,
-            ),
-            child: child == null ? null : Center(child: child),
-          ),
+                    ),
+                  ),
+                )
+              : AnimatedContainer(
+                  duration: AppDurations.fast,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: fill,
+                    // Ring: 2px in the swatch color outside a 3px gap in
+                    // the page color (shadows paint in list order).
+                    boxShadow: isSelected
+                        ? <BoxShadow>[
+                            BoxShadow(color: fill, spreadRadius: 5),
+                            const BoxShadow(
+                              color: AppColors.background,
+                              spreadRadius: 3,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
         ),
       ),
     );
   }
+}
+
+class _DashedCirclePainter extends CustomPainter {
+  const _DashedCirclePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color =
+          const Color(0x4DB4BEFF) // rgba(180,190,255,0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final radius = size.shortestSide / 2 - 0.5;
+    final center = size.center(Offset.zero);
+    const dashes = 24;
+    const sweep = 2 * 3.141592653589793 / dashes;
+    for (var i = 0; i < dashes; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * sweep,
+        sweep * 0.55,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedCirclePainter old) => false;
 }

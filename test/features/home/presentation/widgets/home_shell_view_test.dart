@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
 import 'package:starnyx/features/home/presentation/widgets/home_shell_view.dart';
+import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -166,7 +167,7 @@ void main() {
   test('onPrimary text passes 4.5:1 on every Nocturne preset', () {
     for (final hex in AppColors.starnyxPresetColorHexes) {
       expect(
-        homeContrastRatio(AppColors.onPrimary, homeShellAccentColor(hex)),
+        starnyxContrastRatio(AppColors.onPrimary, homeShellAccentColor(hex)),
         greaterThanOrEqualTo(4.5),
         reason: hex,
       );
