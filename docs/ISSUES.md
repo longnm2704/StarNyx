@@ -896,7 +896,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-I - Settings
 
-- [ ] **STX-N015**: Settings, backup and about restyle
+- [x] **STX-N015**: Settings, backup and about restyle
   - _Must-have · kind:feature · depends on: STX-N003_
   - Design: `07_settings.png`, `Settings.dc.html`
   - Files: `settings_page.dart`, `backup_page.dart`, `about_page.dart`

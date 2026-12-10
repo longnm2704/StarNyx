@@ -239,7 +239,7 @@ class _SettingsContent extends StatelessWidget {
               value: state.remindersOn,
               onChanged: state.canToggleReminders ? onRemindersChanged : null,
             ),
-            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            const Divider(height: 1, color: AppColors.borderSubtle),
             _SettingsRowNavigate(
               key: const Key('settings-language-row'),
               title: 'settings.language_label'.tr(),
@@ -262,14 +262,14 @@ class _SettingsContent extends StatelessWidget {
               subtitle: 'settings.backup_subtitle'.tr(),
               onTap: onBackupTap,
             ),
-            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            const Divider(height: 1, color: AppColors.borderSubtle),
             _SettingsRowNavigate(
               key: const Key('settings-import-row'),
               title: 'settings.import_label'.tr(),
               subtitle: 'settings.import_hint'.tr(),
               onTap: onImportTap,
             ),
-            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            const Divider(height: 1, color: AppColors.borderSubtle),
             _StorageRow(stats: state.storage),
           ],
         ),
@@ -286,7 +286,7 @@ class _SettingsContent extends StatelessWidget {
               trailing: version.isEmpty ? null : Text(version),
               onTap: onAboutTap,
             ),
-            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            const Divider(height: 1, color: AppColors.borderSubtle),
             _SettingsRowDestructive(
               key: const Key('settings-delete-all-row'),
               title: 'settings.delete_all_title'.tr(),
@@ -419,13 +419,7 @@ class _SettingsRowWithSwitch extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.textTertiary,
-                      fontSize: 12,
-                    ),
-                  ),
+                  Text(subtitle, style: textTheme.labelMedium),
                 ],
               ),
             ),
@@ -433,10 +427,6 @@ class _SettingsRowWithSwitch extends StatelessWidget {
               key: const Key('settings-reminders-switch'),
               value: value,
               onChanged: onChanged,
-              activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
-              activeThumbColor: AppColors.onPrimary,
-              inactiveTrackColor: AppColors.dotMissed,
-              inactiveThumbColor: AppColors.white,
             ),
           ],
         ),
@@ -476,6 +466,7 @@ class _SettingsRowNavigate extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Expanded(
+                flex: 3,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,22 +480,18 @@ class _SettingsRowNavigate extends StatelessWidget {
                     ),
                     if (subtitle != null) ...<Widget>[
                       const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: AppColors.textTertiary,
-                          fontSize: 12,
-                        ),
-                      ),
+                      Text(subtitle!, style: textTheme.labelMedium),
                     ],
                   ],
                 ),
               ),
               if (value != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.xs),
-                Flexible(
+                Expanded(
+                  flex: 2,
                   child: Text(
                     value!,
+                    textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyLarge?.copyWith(
@@ -515,7 +502,18 @@ class _SettingsRowNavigate extends StatelessWidget {
               ],
               if (trailing != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.xs),
-                Flexible(child: trailing!),
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: DefaultTextStyle.merge(
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                      child: trailing!,
+                    ),
+                  ),
+                ),
               ],
               const SizedBox(width: AppSpacing.xxs),
               const AppIcon(
@@ -554,13 +552,10 @@ class _SettingsRowDestructive extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Center(
-                  child: Text(
-                    title,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.destructive,
-                      fontWeight: FontWeight.w500,
-                    ),
+                child: Text(
+                  title,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: AppColors.destructive,
                   ),
                 ),
               ),
@@ -595,24 +590,49 @@ class _StorageRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            'settings.storage_summary'.tr(
-              args: <String>['$habits', '$checkins', '$journal'],
-            ),
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  'settings.storage_summary_title'.tr(),
+                  style: textTheme.bodyLarge,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'settings.storage_summary'.tr(
+                    namedArgs: <String, String>{
+                      'habits': '$habits',
+                      'checkins': '$checkins',
+                      'journal': '$journal',
+                    },
+                  ),
+                  textAlign: TextAlign.end,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontFeatures: AppFonts.tabularFigures,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
               height: 6,
+              width: double.infinity,
               color: AppColors.track,
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
-                widthFactor: 0.18,
+                // ponytail: share of a nominal 50 MB budget; the app has no
+                // real quota, the bar only gives the size a sense of scale.
+                widthFactor: ((stats?.bytes ?? 0) / (50 * 1024 * 1024)).clamp(
+                  0.02,
+                  1.0,
+                ),
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.info,
