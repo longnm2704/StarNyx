@@ -155,7 +155,8 @@
     "detail_stats_title": "Day snapshot",
     "detail_streak_label": "Current streak",
     "detail_streak_unit": "d",
-    "detail_delete": "Delete this entry"
+    "detail_delete": "Delete this entry",
+    "compose_hint": "Write a few lines about today..."
   },
   "settings": {
     "title": "Settings",

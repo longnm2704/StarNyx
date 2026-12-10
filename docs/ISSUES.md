@@ -837,7 +837,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-G - Journal
 
-- [ ] **STX-N012**: Journal list
+- [x] **STX-N012**: Journal list
   - _Must-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `04_journal.png`, `Journal.dc.html`
   - Files: `journal_page.dart`, `journal_metadata.dart`

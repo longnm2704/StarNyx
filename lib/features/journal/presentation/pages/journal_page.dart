@@ -1,15 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
 import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/domain/entities/journal_entry.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
+import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
 import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
 import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
 import 'package:starnyx/features/journal/presentation/bloc/journal_state.dart';
@@ -28,6 +27,7 @@ class JournalPage extends StatefulWidget {
   const JournalPage({
     this.bloc,
     this.loadActiveStarNyxUseCase,
+    this.loadStarnyxsUseCase,
     this.reloadToken = 0,
     this.onHabitListPressed,
     super.key,
@@ -35,6 +35,9 @@ class JournalPage extends StatefulWidget {
 
   final JournalBloc? bloc;
   final LoadActiveStarNyxUseCase? loadActiveStarNyxUseCase;
+
+  /// Feeds the habit chips; without it (or with one habit) no chips show.
+  final LoadStarnyxsUseCase? loadStarnyxsUseCase;
   final int reloadToken;
 
   /// Opens the habit switcher (owned by the shell, which also routes its exit
@@ -49,10 +52,11 @@ class _JournalPageState extends State<JournalPage> {
   late final JournalBloc _bloc;
   late final bool _ownsBloc;
   late final LoadActiveStarNyxUseCase _loadActive;
-  final TextEditingController _draftController = TextEditingController();
+  late final LoadStarnyxsUseCase? _loadHabits;
   final TextEditingController _searchController = TextEditingController();
 
   StarNyx? _habit;
+  List<StarNyx> _habits = const <StarNyx>[];
   bool _resolving = true;
 
   /// Reading the active habit failed (not the same as "no habits").
@@ -67,6 +71,11 @@ class _JournalPageState extends State<JournalPage> {
     _loadActive =
         widget.loadActiveStarNyxUseCase ??
         serviceLocator<LoadActiveStarNyxUseCase>();
+    _loadHabits =
+        widget.loadStarnyxsUseCase ??
+        (serviceLocator.isRegistered<LoadStarnyxsUseCase>()
+            ? serviceLocator<LoadStarnyxsUseCase>()
+            : null);
     _resolveHabit();
   }
 
@@ -83,15 +92,16 @@ class _JournalPageState extends State<JournalPage> {
     if (_ownsBloc) {
       _bloc.close();
     }
-    _draftController.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
   Future<void> _resolveHabit() async {
     StarNyx? habit;
+    var habits = _habits;
     try {
       habit = await _loadActive();
+      habits = await _loadHabits?.call() ?? const <StarNyx>[];
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -103,10 +113,9 @@ class _JournalPageState extends State<JournalPage> {
     }
     if (!mounted) return;
     final changed = habit?.id != _habit?.id;
-    // The bloc drops the draft too (JournalStarted for another habit).
-    if (changed) _draftController.clear();
     setState(() {
       _habit = habit;
+      _habits = habits;
       _resolving = false;
       _loadFailed = false;
     });
@@ -128,16 +137,14 @@ class _JournalPageState extends State<JournalPage> {
     });
   }
 
-  void _onSendPressed() {
-    if (!_bloc.state.canSaveDraft) return;
-    _bloc.add(const JournalSaveRequested());
+  /// Shows another habit's entries (the chips); the active habit is kept.
+  void _showHabit(StarNyx habit) {
+    if (habit.id == _habit?.id) return;
+    setState(() => _habit = habit);
+    _bloc.add(JournalStarted(habit.id));
   }
 
-  Future<void> _openEditor() async {
-    await JournalEditorPage.open(context, bloc: _bloc);
-    // The editor shares the bloc draft; mirror it back into the input bar.
-    if (mounted) _draftController.text = _bloc.state.draftContent;
-  }
+  Future<void> _openEditor() => JournalEditorPage.open(context, bloc: _bloc);
 
   Future<void> _onDeletePressed(JournalEntry entry) async {
     final confirmed = await showAppConfirmDialog(
@@ -155,9 +162,7 @@ class _JournalPageState extends State<JournalPage> {
 
   void _onStateChanged(BuildContext context, JournalState state) {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (state.saveStatus == AsyncStatus.success) {
-      _draftController.clear();
-    } else if (state.saveStatus == AsyncStatus.failure) {
+    if (state.saveStatus == AsyncStatus.failure) {
       messenger?.showSnackBar(
         SnackBar(content: Text('journal.save_general_error'.tr())),
       );
@@ -194,24 +199,47 @@ class _JournalPageState extends State<JournalPage> {
             child: Column(
               children: <Widget>[
                 _JournalHeader(
-                  habit: _habit,
+                  hasHabit: _habit != null,
                   searchOpen: _searchOpen,
                   onSearchPressed: _toggleSearch,
-                  onHabitPressed: widget.onHabitListPressed,
                 ),
                 if (_searchOpen)
                   _JournalSearchField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
                   ),
-                Expanded(child: _buildBody()),
-                if (_habit != null)
-                  _JournalInputBar(
-                    controller: _draftController,
-                    onChanged: (value) => _bloc.add(JournalDraftChanged(value)),
-                    onSendPressed: _onSendPressed,
-                    onExpandPressed: _openEditor,
+                if (_habit case final habit? when _habits.length > 1)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.xs,
+                      AppSpacing.pageHorizontal,
+                      0,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        for (final h in _habits)
+                          AppFilterChip(
+                            key: Key('journal-habit-chip-${h.id}'),
+                            label: h.title,
+                            selected: h.id == habit.id,
+                            onTap: () => _showHabit(h),
+                          ),
+                      ],
+                    ),
                   ),
+                if (_habit != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.md,
+                      AppSpacing.pageHorizontal,
+                      0,
+                    ),
+                    child: _ComposeCard(onPressed: _openEditor),
+                  ),
+                Expanded(child: _buildBody()),
               ],
             ),
           ),
@@ -268,7 +296,7 @@ class _JournalPageState extends State<JournalPage> {
             child: AppEmptyState(
               title: 'journal.empty_title'.tr(),
               message: 'journal.empty_message'.tr(),
-              icon: HugeIconsStrokeRounded.strokeRoundedBookOpen01,
+              icon: HabitSymbols.iconFor(habit.icon),
             ),
           );
         }
@@ -300,18 +328,18 @@ class _JournalPageState extends State<JournalPage> {
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontal,
-            AppSpacing.xs,
+            20,
             AppSpacing.pageHorizontal,
             AppSpacing.lg,
           ),
           itemCount: entries.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final entry = entries[index];
             return JournalEntryCard(
               key: ValueKey<int>(entry.id),
               entry: entry,
-              habitStartDate: habit.startDate,
+              habit: habit,
               accentColor: accent,
               onTap: () => JournalDetailPage.open(
                 context,
@@ -344,102 +372,42 @@ class _CenteredPadding extends StatelessWidget {
   }
 }
 
+/// "Nhật ký" 32/700 with the 44px search circle.
 class _JournalHeader extends StatelessWidget {
   const _JournalHeader({
-    required this.habit,
+    required this.hasHabit,
     required this.searchOpen,
     required this.onSearchPressed,
-    required this.onHabitPressed,
   });
 
-  final StarNyx? habit;
+  final bool hasHabit;
   final bool searchOpen;
   final VoidCallback onSearchPressed;
-  final VoidCallback? onHabitPressed;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final habit = this.habit;
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        AppSpacing.sm,
+        AppSpacing.pageTop,
         AppSpacing.pageHorizontal,
-        AppSpacing.md,
+        AppSpacing.xs,
       ),
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'journal.title'.tr(),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontFamily: AppFonts.headline,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (habit != null)
-                  Semantics(
-                    button: true,
-                    label: 'journal.switch_habit_semantics'.tr(),
-                    child: InkWell(
-                      key: const Key('journal-habit-switcher'),
-                      onTap: onHabitPressed,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xxs,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                habit.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontFamily: AppFonts.body,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                            const AppIcon(
-                              icon: HugeIconsStrokeRounded
-                                  .strokeRoundedArrowDown01,
-                              size: 16,
-                              color: AppColors.textSecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+            child: Text(
+              'journal.title'.tr(),
+              style: Theme.of(context).textTheme.displaySmall,
             ),
           ),
-          if (habit != null)
-            _CircleIconButton(
+          if (hasHabit)
+            AppCircleIconButton(
               key: const Key('journal-search-button'),
               icon: searchOpen
                   ? HugeIconsStrokeRounded.strokeRoundedCancel01
                   : HugeIconsStrokeRounded.strokeRoundedSearch01,
-              semanticsLabel: searchOpen
+              tooltip: searchOpen
                   ? 'journal.search_close_semantics'.tr()
                   : 'journal.search_semantics'.tr(),
               onPressed: onSearchPressed,
@@ -450,37 +418,55 @@ class _JournalHeader extends StatelessWidget {
   }
 }
 
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({
-    required this.icon,
-    required this.semanticsLabel,
-    required this.onPressed,
-    super.key,
-  });
+/// Quick compose: opens the full editor for today.
+class _ComposeCard extends StatelessWidget {
+  const _ComposeCard({required this.onPressed});
 
-  final List<List<dynamic>> icon;
-  final String semanticsLabel;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.card);
     return Semantics(
       button: true,
-      label: semanticsLabel,
+      label: 'journal.editor_open_semantics'.tr(),
       child: Material(
-        color: AppColors.surfaceLevel2,
-        shape: const CircleBorder(),
+        color: AppColors.surfaceLevel1,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: AppColors.primary.withValues(alpha: 0.25)),
+        ),
         child: InkWell(
+          key: const Key('journal-compose'),
+          borderRadius: radius,
           onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: AppSize.iconButton,
-            child: Center(
-              child: AppIcon(
-                icon: icon,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Center(
+                    child: AppIcon(
+                      icon: HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'journal.compose_hint'.tr(),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -519,12 +505,13 @@ class _JournalSearchField extends StatelessWidget {
   }
 }
 
-/// One journal entry card: accent dot, title, mono timestamp, clamped body,
-/// then mood and tag chips when the entry has them.
+/// One timeline entry: a 44px date column (day, month overline) and a card
+/// with the sign glyph, habit name, mood pill, text clamped to 4 lines with
+/// "read more", and tag chips.
 class JournalEntryCard extends StatelessWidget {
   const JournalEntryCard({
     required this.entry,
-    required this.habitStartDate,
+    required this.habit,
     required this.accentColor,
     this.onTap,
     this.onLongPress,
@@ -534,7 +521,7 @@ class JournalEntryCard extends StatelessWidget {
   static const int collapsedMaxLines = 4;
 
   final JournalEntry entry;
-  final DateTime habitStartDate;
+  final StarNyx habit;
   final Color accentColor;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -542,259 +529,150 @@ class JournalEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final (title, body) = journalTitleAndBody(entry, habitStartDate);
+    // The whole note; the mockup has no separate title line.
+    final body = entry.content.trim();
     final mood = entry.mood;
     final tags = entry.tags;
     final bodyStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontFamily: AppFonts.body,
-      height: 1.6,
-      color: AppColors.textSecondary,
+      color: AppColors.textPrimary,
     );
+    final radius = BorderRadius.circular(AppRadius.group);
+    final locale = context.locale.toLanguageTag();
 
-    return Material(
-      color: AppColors.surfaceLevel1,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: AppSpacing.cardPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      shape: BoxShape.circle,
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: accentColor.withValues(alpha: 0.7),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: AppFonts.headline,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    core_date_utils.DateUtils.formatShortDateTime(
-                      entry.createdAt,
-                      context.locale.toLanguageTag(),
-                    ),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontFamily: AppFonts.body,
-                      fontFeatures: AppFonts.tabularFigures,
-                      letterSpacing: 0.6,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final overflows = (TextPainter(
-                    text: TextSpan(text: body, style: bodyStyle),
-                    maxLines: JournalEntryCard.collapsedMaxLines,
-                    textDirection: Directionality.of(context),
-                    textScaler: MediaQuery.textScalerOf(context),
-                  )..layout(maxWidth: constraints.maxWidth)).didExceedMaxLines;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        body,
-                        maxLines: JournalEntryCard.collapsedMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: bodyStyle,
-                      ),
-                      if (overflows)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                          child: Text(
-                            'journal.read_more'.tr(),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-              if (mood != null || tags.isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: <Widget>[
-                    if (mood != null)
-                      JournalMetaChip(
-                        label: mood.label,
-                        color: mood.color,
-                        icon: mood.icon,
-                      ),
-                    for (final tag in tags)
-                      JournalMetaChip(
-                        label: '#$tag',
-                        color: AppColors.textSecondary,
-                      ),
-                  ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 44,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Column(
+              children: <Widget>[
+                Text(
+                  '${entry.date.day}',
+                  style: theme.textTheme.headlineSmall?.copyWith(height: 1),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  DateFormat.MMM(locale).format(entry.date).toUpperCase(),
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(fontSize: 11),
                 ),
               ],
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _JournalInputBar extends StatelessWidget {
-  const _JournalInputBar({
-    required this.controller,
-    required this.onChanged,
-    required this.onSendPressed,
-    required this.onExpandPressed,
-  });
-
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onSendPressed;
-  final VoidCallback onExpandPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        AppSpacing.xs,
-        AppSpacing.pageHorizontal,
-        AppSpacing.sm,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.track.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.borderSubtle),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.8),
-              blurRadius: 32,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Row(
-            children: <Widget>[
-              IconButton(
-                key: const Key('journal-expand-button'),
-                tooltip: 'journal.editor_open_semantics'.tr(),
-                onPressed: onExpandPressed,
-                icon: const AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedArrowExpand01,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              Expanded(
-                child: TextField(
-                  key: const Key('journal-input'),
-                  controller: controller,
-                  onChanged: onChanged,
-                  minLines: 1,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  inputFormatters: <TextInputFormatter>[
-                    LengthLimitingTextInputFormatter(4000),
-                  ],
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontFamily: AppFonts.body,
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'journal.today_hint'.tr(),
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.sm,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              BlocBuilder<JournalBloc, JournalState>(
-                buildWhen: (previous, current) =>
-                    previous.canSaveDraft != current.canSaveDraft ||
-                    previous.saveStatus != current.saveStatus,
-                builder: (context, state) {
-                  final enabled = state.canSaveDraft;
-                  return Semantics(
-                    button: true,
-                    enabled: enabled,
-                    label: 'journal.send_semantics'.tr(),
-                    child: Material(
-                      color: enabled
-                          ? AppColors.primary
-                          : AppColors.surfaceLevel2,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: const Key('journal-send-button'),
-                        onTap: enabled ? onSendPressed : null,
-                        customBorder: const CircleBorder(),
-                        child: SizedBox.square(
-                          dimension: AppSize.iconButton,
-                          child: Center(
-                            child: state.saveStatus == AsyncStatus.inProgress
-                                ? const AppLoadingIndicator.small(
-                                    color: AppColors.onPrimary,
-                                  )
-                                : AppIcon(
-                                    icon: HugeIconsStrokeRounded
-                                        .strokeRoundedSent,
-                                    size: 20,
-                                    color: enabled
-                                        ? AppColors.onPrimary
-                                        : AppColors.textTertiary,
-                                  ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Material(
+            color: AppColors.surfaceLevel1,
+            borderRadius: radius,
+            child: InkWell(
+              borderRadius: radius,
+              onTap: onTap,
+              onLongPress: onLongPress,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        AppGlyph(
+                          icon: HabitSymbols.iconFor(habit.icon),
+                          color: accentColor,
+                          size: 14,
+                          strokeWidth: 2.2,
+                          glow: 3,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            habit.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium,
                           ),
                         ),
-                      ),
+                        if (mood != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.track,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
+                            ),
+                            child: Text(
+                              mood.label,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  );
-                },
+                    const SizedBox(height: AppSpacing.xs),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final overflows =
+                            (TextPainter(
+                                  text: TextSpan(text: body, style: bodyStyle),
+                                  maxLines: collapsedMaxLines,
+                                  textDirection: Directionality.of(context),
+                                  textScaler: MediaQuery.textScalerOf(context),
+                                )..layout(maxWidth: constraints.maxWidth))
+                                .didExceedMaxLines;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              body,
+                              maxLines: collapsedMaxLines,
+                              overflow: TextOverflow.ellipsis,
+                              style: bodyStyle,
+                            ),
+                            if (overflows)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.xxs,
+                                ),
+                                child: Text(
+                                  'journal.read_more'.tr(),
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    if (tags.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: <Widget>[
+                          for (final tag in tags)
+                            JournalMetaChip(
+                              label: '#$tag',
+                              color: AppColors.textSecondary,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

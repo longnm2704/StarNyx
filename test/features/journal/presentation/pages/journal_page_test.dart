@@ -53,12 +53,13 @@ void main() {
     await _render(tester, repository, habit);
 
     expect(find.text('Nhật ký'), findsOneWidget);
-    expect(find.text('Đọc sách'), findsOneWidget);
-    expect(find.text('Nhật ký ngày 19'), findsOneWidget);
+    // Habit name in each card header.
+    expect(find.text('Đọc sách'), findsNWidgets(2));
     expect(find.text('Buổi sáng yên tĩnh'), findsOneWidget);
-    expect(find.text('Tập gym'), findsOneWidget);
-    expect(find.text('Giải tỏa căng thẳng'), findsOneWidget);
-    expect(find.text('19/11/2026 13:44'), findsOneWidget);
+    expect(find.text('Tập gym\nGiải tỏa căng thẳng'), findsOneWidget);
+    // Date column: day and month overline.
+    expect(find.text('19'), findsNWidgets(2));
+    expect(find.byKey(const Key('journal-compose')), findsOneWidget);
     expect(find.byType(JournalEntryCard), findsNWidgets(2));
   });
 
@@ -88,29 +89,25 @@ void main() {
     expect(find.text('Không có ghi chú nào khớp.'), findsOneWidget);
   });
 
-  testWidgets('send is disabled when empty and saves the draft', (
+  testWidgets('the compose card opens the editor and saves for today', (
     tester,
   ) async {
     final repository = _InMemoryJournalEntryRepository([]);
     await _render(tester, repository, habit);
 
-    final sendButton = find.byKey(const Key('journal-send-button'));
-    expect(tester.widget<InkWell>(sendButton).onTap, isNull);
-
+    await tester.tap(find.byKey(const Key('journal-compose')));
+    await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const Key('journal-input')),
+      find.byKey(const Key('journal-editor-input')),
       'Một ngày nhẹ nhàng',
     );
     await tester.pump();
-    expect(tester.widget<InkWell>(sendButton).onTap, isNotNull);
-
-    await tester.tap(sendButton);
+    await tester.tap(find.byKey(const Key('journal-editor-save')));
     await tester.pumpAndSettle();
 
     final saved = await repository.getJournalEntriesForStarnyx('habit-1');
     expect(saved.single.content, 'Một ngày nhẹ nhàng');
     expect(find.text('Một ngày nhẹ nhàng'), findsOneWidget);
-    expect(tester.widget<InkWell>(sendButton).onTap, isNull);
   });
 
   testWidgets('editor edits an entry in place keeping id and createdAt', (
@@ -153,43 +150,13 @@ void main() {
     ]);
   });
 
-  testWidgets('expand opens the editor in create mode with the draft', (
-    tester,
-  ) async {
-    final repository = _InMemoryJournalEntryRepository([]);
-    await _render(tester, repository, habit);
-
-    await tester.enterText(find.byKey(const Key('journal-input')), 'Bắt đầu');
-    await tester.tap(find.byKey(const Key('journal-expand-button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Ghi chép mới'), findsOneWidget);
-    await tester.enterText(
-      find.byKey(const Key('journal-editor-input')),
-      'Bắt đầu\nMột ngày dài',
-    );
-    await tester.tap(find.byKey(const Key('journal-editor-save')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(JournalEditorPage), findsNothing);
-    final saved = await repository.getJournalEntriesForStarnyx('habit-1');
-    expect(saved.single.content, 'Bắt đầu\nMột ngày dài');
-    expect(
-      tester
-          .widget<TextField>(find.byKey(const Key('journal-input')))
-          .controller!
-          .text,
-      isEmpty,
-    );
-  });
-
   testWidgets('editor saves mood, energy, sleep and tags; card shows chips', (
     tester,
   ) async {
     final repository = _InMemoryJournalEntryRepository([]);
     await _render(tester, repository, habit);
 
-    await tester.tap(find.byKey(const Key('journal-expand-button')));
+    await tester.tap(find.byKey(const Key('journal-compose')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const Key('journal-editor-input')),
@@ -512,8 +479,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('journal-detail-back')));
       await tester.pumpAndSettle();
-      expect(find.text('Tiêu đề mới'), findsOneWidget);
-      expect(find.text('Nội dung mới'), findsOneWidget);
+      // The list card shows the whole note.
+      expect(find.text('Tiêu đề mới\nNội dung mới'), findsOneWidget);
     });
   });
 }

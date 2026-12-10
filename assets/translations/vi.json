@@ -155,7 +155,8 @@
     "detail_stats_title": "Chỉ số ngày ghi nhận",
     "detail_streak_label": "Duy trì liên tục",
     "detail_streak_unit": "ngày",
-    "detail_delete": "Xóa nhật ký này"
+    "detail_delete": "Xóa nhật ký này",
+    "compose_hint": "Viết vài dòng về hôm nay..."
   },
   "settings": {
     "title": "Cài đặt",
