@@ -1,24 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome status-bar icon for reminders: simplified mark (ring + dot + sparkle). -->
+<!-- Monochrome status-bar icon for reminders: the simplified mark (STX-N025).
+     1024 viewport at 24dp: ring r=330 with a 2dp (85 unit) stroke, a dot
+     r=64 on the ring at 12 o'clock, and the 4-point sparkle. White only;
+     Android tints it with the notification color. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="1024"
     android:viewportHeight="1024">
-    <!-- Ring r=330, stroke=56 (in 1024 viewport) -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="85"
+        android:pathData="M512,182 A330,330 0 1,1 511.99,182 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M512,182
-            A330,330 0 1,1 511.99,182
-            Z" />
-    <!-- Dot at 12 o'clock r=64 -->
+        android:pathData="M512,118 A64,64 0 1,1 511.99,118 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M512,118
-            A64,64 0 1,1 511.99,118
-            Z" />
-    <!-- 4-point sparkle centered at 512,270 -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M512,270 c13,180 62,229 242,242 -180,13 -229,62 -242,242 -13,-180 -62,-229 -242,-242 180,-13 229,-62 242,-242 z" />
+        android:pathData="M512,312 c11,150 50,189 200,200 -150,11 -189,50 -200,200 -11,-150 -50,-189 -200,-200 150,-11 189,-50 200,-200 z" />
 </vector>
