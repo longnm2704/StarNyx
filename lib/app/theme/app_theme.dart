@@ -39,27 +39,27 @@ abstract final class AppTheme {
       onPrimary: AppColors.onPrimary,
       primaryContainer: AppColors.primary,
       onPrimaryContainer: AppColors.onPrimary,
-      secondary: AppColors.secondary,
-      onSecondary: AppColors.onSecondary,
-      secondaryContainer: AppColors.secondary,
-      onSecondaryContainer: AppColors.onSecondary,
-      tertiary: AppColors.tertiary,
-      onTertiary: AppColors.onTertiary,
-      tertiaryContainer: AppColors.tertiary,
-      onTertiaryContainer: AppColors.onTertiary,
-      error: AppColors.error,
-      onError: AppColors.black,
-      errorContainer: AppColors.error,
-      onErrorContainer: AppColors.black,
+      secondary: AppColors.lavender,
+      onSecondary: AppColors.background,
+      secondaryContainer: AppColors.lavender,
+      onSecondaryContainer: AppColors.background,
+      tertiary: AppColors.info,
+      onTertiary: AppColors.background,
+      tertiaryContainer: AppColors.info,
+      onTertiaryContainer: AppColors.background,
+      error: AppColors.destructive,
+      onError: AppColors.background,
+      errorContainer: AppColors.destructive,
+      onErrorContainer: AppColors.background,
       surface: AppColors.surfaceLevel1,
       onSurface: AppColors.textPrimary,
       surfaceContainerLowest: AppColors.background,
       surfaceContainerLow: AppColors.surfaceLevel1,
       surfaceContainer: AppColors.surfaceLevel2,
-      surfaceContainerHigh: AppColors.surfaceLevel3,
-      surfaceContainerHighest: AppColors.surfaceLevel3,
+      surfaceContainerHigh: AppColors.surfaceActive,
+      surfaceContainerHighest: AppColors.track,
       onSurfaceVariant: AppColors.textSecondary,
-      outline: AppColors.borderFocus,
+      outline: AppColors.border,
       outlineVariant: AppColors.borderSubtle,
       shadow: AppColors.black,
       scrim: AppColors.black,
@@ -248,7 +248,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
-          disabledBackgroundColor: AppColors.surfaceLevel3,
+          disabledBackgroundColor: AppColors.track,
           disabledForegroundColor: AppColors.textTertiary,
           textStyle: buttonLabel.copyWith(fontWeight: FontWeight.w700),
           shape: pill,
@@ -269,7 +269,7 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.sheet,
+        backgroundColor: AppColors.surfaceLevel1,
         surfaceTintColor: Colors.transparent,
         barrierColor: AppColors.black.withValues(alpha: 0.78),
         shape: sheetShape,
@@ -277,7 +277,7 @@ abstract final class AppTheme {
         contentTextStyle: textTheme.bodyMedium,
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.sheet,
+        color: AppColors.surfaceLevel1,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -291,7 +291,7 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceLevel2,
-        selectedColor: AppColors.surfaceLevel3,
+        selectedColor: AppColors.track,
         disabledColor: AppColors.surfaceLevel1,
         side: hairline,
         shape: pill,
@@ -311,7 +311,7 @@ abstract final class AppTheme {
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? AppColors.primary
-              : AppColors.surfaceLevel3,
+              : AppColors.track,
         ),
         trackOutlineColor: const WidgetStatePropertyAll<Color>(
           Colors.transparent,
@@ -319,12 +319,12 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
-        linearTrackColor: AppColors.surfaceLevel3,
+        linearTrackColor: AppColors.track,
         circularTrackColor: Colors.transparent,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: AppColors.sheet,
+          color: AppColors.surfaceLevel1,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.fromBorderSide(hairline),
         ),
@@ -334,7 +334,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.sheet,
+        backgroundColor: AppColors.surfaceLevel1,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w600,
@@ -355,7 +355,7 @@ abstract final class AppTheme {
         labelStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.textSecondary,
         ),
-        errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.error),
+        errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.destructive),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 14,
@@ -370,23 +370,23 @@ abstract final class AppTheme {
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.borderFocus, width: 1.4),
+          borderSide: BorderSide(color: AppColors.borderStrong, width: 1.4),
         ),
         errorBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.error),
+          borderSide: BorderSide(color: AppColors.destructive),
         ),
         focusedErrorBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-          borderSide: BorderSide(color: AppColors.error, width: 1.4),
+          borderSide: BorderSide(color: AppColors.destructive, width: 1.4),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.sheet,
-        modalBackgroundColor: AppColors.sheet,
+        backgroundColor: AppColors.surfaceLevel1,
+        modalBackgroundColor: AppColors.surfaceLevel1,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: AppColors.borderFocus,
+        dragHandleColor: AppColors.borderStrong,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet),
@@ -397,7 +397,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surfaceLevel1,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.surfaceLevel3,
+        indicatorColor: AppColors.track,
         height: 64,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);

@@ -695,7 +695,7 @@ class _JournalInputBar extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceLevel3.withValues(alpha: 0.9),
+          color: AppColors.track.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: AppColors.borderSubtle),
           boxShadow: <BoxShadow>[
@@ -762,7 +762,7 @@ class _JournalInputBar extends StatelessWidget {
                     label: 'journal.send_semantics'.tr(),
                     child: Material(
                       color: enabled
-                          ? AppColors.tertiary
+                          ? AppColors.primary
                           : AppColors.surfaceLevel2,
                       shape: const CircleBorder(),
                       child: InkWell(
@@ -774,14 +774,14 @@ class _JournalInputBar extends StatelessWidget {
                           child: Center(
                             child: state.saveStatus == AsyncStatus.inProgress
                                 ? const AppLoadingIndicator.small(
-                                    color: AppColors.onTertiary,
+                                    color: AppColors.onPrimary,
                                   )
                                 : AppIcon(
                                     icon: HugeIconsStrokeRounded
                                         .strokeRoundedSent,
                                     size: 20,
                                     color: enabled
-                                        ? AppColors.onTertiary
+                                        ? AppColors.onPrimary
                                         : AppColors.textTertiary,
                                   ),
                           ),

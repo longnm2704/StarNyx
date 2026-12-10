@@ -630,7 +630,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-A - Design Tokens & Shared Widgets
 
-- [ ] **STX-N001**: Replace AppColors with the Nocturne palette
+- [x] **STX-N001**: Replace AppColors with the Nocturne palette
   - _Must-have · kind:architecture · depends on: —_
   - Design: all screens; `docs/designs/source/*.dc.html`
   - Files: `lib/core/constants/app_colors.dart`, `lib/app/theme/app_theme.dart`

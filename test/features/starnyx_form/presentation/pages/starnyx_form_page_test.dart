@@ -204,15 +204,15 @@ void main() {
     final host = _FormHost(starnyx: habit);
     await openForm(tester, host);
 
-    expect(find.text('EMERALD'), findsOneWidget);
+    expect(find.text('GOLD'), findsOneWidget);
     await tapVisible(
       tester,
-      find.byKey(const Key('starnyx-form-color-#FFB95F')),
+      find.byKey(const Key('starnyx-form-color-#6FD3E8')),
     );
-    expect(find.text('AMBER'), findsOneWidget);
+    expect(find.text('ICE BLUE'), findsOneWidget);
 
     await tapVisible(tester, submit);
-    expect(host.result?.savedStarnyx?.color, '#FFB95F');
+    expect(host.result?.savedStarnyx?.color, '#6FD3E8');
   });
 
   testWidgets('CTA is disabled while the title is empty', (tester) async {
@@ -293,7 +293,7 @@ StarNyx _habit() {
     id: 'habit-1',
     title: 'Gym',
     description: null,
-    color: '#10B981',
+    color: '#F4C46A',
     startDate: DateTime(today.year, today.month, today.day),
     reminderEnabled: false,
     reminderTime: null,

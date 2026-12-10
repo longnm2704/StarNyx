@@ -65,7 +65,9 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
       color: AppColors.textPrimary,
       height: 1.4,
     );
-    final idle = widget.hasError ? AppColors.error : AppColors.borderSubtle;
+    final idle = widget.hasError
+        ? AppColors.destructive
+        : AppColors.borderSubtle;
 
     return TextField(
       controller: _controller,
@@ -88,7 +90,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
         border: _border(idle),
         enabledBorder: _border(idle),
         focusedBorder: _border(
-          widget.hasError ? AppColors.error : AppColors.borderFocus,
+          widget.hasError ? AppColors.destructive : AppColors.borderStrong,
         ),
       ),
     );

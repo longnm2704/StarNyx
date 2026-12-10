@@ -156,12 +156,12 @@ class _Hero extends StatelessWidget {
                 gradient: SweepGradient(
                   colors: <Color>[
                     AppColors.primary,
-                    AppColors.tertiary,
+                    AppColors.primary,
                     AppColors.primary,
                   ],
                 ),
                 boxShadow: <BoxShadow>[
-                  BoxShadow(color: AppColors.primaryGlowStrong, blurRadius: 32),
+                  BoxShadow(color: AppColors.primarySoft, blurRadius: 32),
                 ],
               ),
               child: Container(
@@ -184,7 +184,7 @@ class _Hero extends StatelessWidget {
                 height: 32,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfaceLevel3,
+                  color: AppColors.track,
                 ),
                 alignment: Alignment.center,
                 child: const AppIcon(
@@ -323,7 +323,7 @@ class _Quote extends StatelessWidget {
         children: <Widget>[
           const AppIcon(
             icon: HugeIconsStrokeRounded.strokeRoundedQuoteDown,
-            color: AppColors.tertiary,
+            color: AppColors.primary,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

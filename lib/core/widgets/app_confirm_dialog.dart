@@ -138,7 +138,7 @@ class AppConfirmDialog extends StatelessWidget {
 
   Color get _accent => switch (actionStyle) {
     AppConfirmActionStyle.neutral => AppColors.textPrimary,
-    AppConfirmActionStyle.destructive => AppColors.error,
+    AppConfirmActionStyle.destructive => AppColors.destructive,
   };
 
   @override
@@ -195,7 +195,7 @@ class _DialogCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Material(
-              color: AppColors.sheet,
+              color: AppColors.surfaceLevel1,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sheet),
                 side: const BorderSide(color: AppColors.borderSubtle),
@@ -210,7 +210,7 @@ class _DialogCard extends StatelessWidget {
                       height: 64,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.surfaceLevel3,
+                        color: AppColors.track,
                         border: Border.all(
                           color: accent.withValues(alpha: 0.3),
                         ),
@@ -283,7 +283,7 @@ class _DialogActions extends StatelessWidget {
           child: _DialogButton(
             key: const Key('app-confirm-cancel'),
             label: cancelLabel,
-            fill: AppColors.surfaceLevel3,
+            fill: AppColors.track,
             labelColor: AppColors.textPrimary,
             outlined: true,
             onPressed: onCancel,
@@ -297,7 +297,7 @@ class _DialogActions extends StatelessWidget {
             // Emerald for a normal confirm, coral when it destroys data.
             fill: switch (actionStyle) {
               AppConfirmActionStyle.neutral => AppColors.primary,
-              AppConfirmActionStyle.destructive => AppColors.error,
+              AppConfirmActionStyle.destructive => AppColors.destructive,
             },
             labelColor: AppColors.black,
             glow: true,

@@ -326,9 +326,7 @@ class _ReminderRow extends StatelessWidget {
             key: Key('onboarding-reminder-edit-${template.id}'),
             tooltip: 'onboarding.reminder.edit_time'.tr(),
             onPressed: onEdit,
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.surfaceLevel3,
-            ),
+            style: IconButton.styleFrom(backgroundColor: AppColors.track),
             icon: const AppIcon(
               icon: HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
               color: AppColors.textSecondary,

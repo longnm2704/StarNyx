@@ -585,9 +585,9 @@ class _HeatmapLegend extends StatelessWidget {
 
   // Mockup ramp: empty tier → amber 40% → amber → emerald 50% → emerald.
   static final List<Color> _legendColors = <Color>[
-    AppColors.surfaceLevel3,
-    AppColors.tertiary.withValues(alpha: 0.4),
-    AppColors.tertiary,
+    AppColors.track,
+    AppColors.primary.withValues(alpha: 0.4),
+    AppColors.primary,
     AppColors.primary.withValues(alpha: 0.5),
     AppColors.primary,
   ];
@@ -879,7 +879,7 @@ class _OverviewContent extends StatelessWidget {
                             namedArgs: {'days': '${stats.bestLongestStreak}'},
                           ),
                           subtitle: 'overview.longest_streak_note'.tr(),
-                          accentColor: AppColors.secondary,
+                          accentColor: AppColors.info,
                         ),
                       ),
                     ],

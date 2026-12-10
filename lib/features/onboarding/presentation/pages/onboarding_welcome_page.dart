@@ -72,7 +72,7 @@ class OnboardingWelcomePage extends StatelessWidget {
                 Center(
                   child: _Pill(
                     icon: HugeIconsStrokeRounded.strokeRoundedFire,
-                    iconColor: AppColors.tertiary,
+                    iconColor: AppColors.primary,
                     label: 'onboarding.welcome.days_pill'.tr(),
                   ),
                 ),
@@ -121,7 +121,7 @@ class OnboardingWelcomePage extends StatelessWidget {
                 ),
                 _FeatureRow(
                   icon: HugeIconsStrokeRounded.strokeRoundedShield01,
-                  color: AppColors.violet,
+                  color: AppColors.lavender,
                   title: 'onboarding.welcome.feature_privacy_title'.tr(),
                   subtitle: 'onboarding.welcome.feature_privacy_subtitle'.tr(),
                   trailing: _Badge(
@@ -130,10 +130,10 @@ class OnboardingWelcomePage extends StatelessWidget {
                 ),
                 _FeatureRow(
                   icon: HugeIconsStrokeRounded.strokeRoundedNotification03,
-                  color: AppColors.tertiary,
+                  color: AppColors.primary,
                   title: 'onboarding.welcome.feature_reminder_title'.tr(),
                   subtitle: 'onboarding.welcome.feature_reminder_subtitle'.tr(),
-                  trailing: const _AccentDot(color: AppColors.tertiary),
+                  trailing: const _AccentDot(color: AppColors.primary),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 const _DemoCard(),
@@ -200,7 +200,7 @@ class _PageIndicator extends StatelessWidget {
       height: 6,
       margin: const EdgeInsets.only(right: AppSpacing.xxs),
       decoration: BoxDecoration(
-        color: active ? AppColors.primary : AppColors.surfaceLevel3,
+        color: active ? AppColors.primary : AppColors.track,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
     );
@@ -245,7 +245,7 @@ class _Hero extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppColors.primary.withValues(alpha: 0.12),
                 boxShadow: const <BoxShadow>[
-                  BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
+                  BoxShadow(color: AppColors.primarySoft, blurRadius: 24),
                 ],
               ),
               alignment: Alignment.center,
@@ -261,11 +261,11 @@ class _Hero extends StatelessWidget {
             ),
             const Align(
               alignment: Alignment(-0.6, -0.05),
-              child: _AccentDot(color: AppColors.tertiary, size: 6),
+              child: _AccentDot(color: AppColors.primary, size: 6),
             ),
             const Align(
               alignment: Alignment(-0.45, 0.7),
-              child: _AccentDot(color: AppColors.violet, size: 8),
+              child: _AccentDot(color: AppColors.lavender, size: 8),
             ),
           ],
         ),
@@ -420,7 +420,7 @@ class _MiniGrid extends StatelessWidget {
       children: <Widget>[
         cell(AppColors.primary),
         cell(AppColors.primary.withValues(alpha: 0.6)),
-        cell(AppColors.surfaceLevel3),
+        cell(AppColors.track),
       ],
     );
   }
@@ -441,7 +441,7 @@ class _Badge extends StatelessWidget {
           vertical: AppSpacing.xxs,
         ),
         decoration: BoxDecoration(
-          color: AppColors.violet.withValues(alpha: 0.14),
+          color: AppColors.lavender.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Text(
@@ -449,7 +449,7 @@ class _Badge extends StatelessWidget {
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
-          ).textTheme.labelSmall?.copyWith(color: AppColors.violet),
+          ).textTheme.labelSmall?.copyWith(color: AppColors.lavender),
         ),
       ),
     );
@@ -531,7 +531,7 @@ class _DemoCardState extends State<_DemoCard> {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _lit ? AppColors.primary : AppColors.surfaceLevel3,
+                    color: _lit ? AppColors.primary : AppColors.track,
                     boxShadow: <BoxShadow>[
                       BoxShadow(
                         color: AppColors.primary.withValues(

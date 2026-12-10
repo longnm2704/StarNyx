@@ -26,7 +26,9 @@ class AppErrorState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel1,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
+        border: Border.all(
+          color: AppColors.destructive.withValues(alpha: 0.35),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,7 +36,9 @@ class AppErrorState extends StatelessWidget {
         children: <Widget>[
           Text(
             title,
-            style: textTheme.titleMedium?.copyWith(color: AppColors.error),
+            style: textTheme.titleMedium?.copyWith(
+              color: AppColors.destructive,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

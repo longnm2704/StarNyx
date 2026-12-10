@@ -8,10 +8,10 @@ import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_
 
 // Localized name per preset, in [AppColors.starnyxPresetColorHexes] order.
 const List<String> _kPresetNameKeys = <String>[
-  'starnyx_form.color_violet',
-  'starnyx_form.color_blue',
-  'starnyx_form.color_amber',
-  'starnyx_form.color_emerald',
+  'starnyx_form.color_gold',
+  'starnyx_form.color_lavender',
+  'starnyx_form.color_ice',
+  'starnyx_form.color_rose',
 ];
 
 /// "Màu sắc" section: label + selected color name chip, preset color dots

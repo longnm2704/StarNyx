@@ -389,13 +389,13 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                         ? _confirmDelete
                                         : null,
                                     style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.error,
+                                      foregroundColor: AppColors.destructive,
                                     ),
                                     icon: const AppIcon(
                                       icon: HugeIconsStrokeRounded
                                           .strokeRoundedDelete02,
                                       size: 18,
-                                      color: AppColors.error,
+                                      color: AppColors.destructive,
                                     ),
                                     label: Text(
                                       'starnyx_form.delete_button'.tr(),
@@ -516,7 +516,7 @@ class _ErrorText extends StatelessWidget {
         text,
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+        ).textTheme.bodySmall?.copyWith(color: AppColors.destructive),
       ),
     );
   }
@@ -540,7 +540,7 @@ class _CharacterCounter extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
         fontFamily: AppFonts.mono,
         fontFeatures: AppFonts.tabularFigures,
-        color: hasError ? AppColors.error : AppColors.textSecondary,
+        color: hasError ? AppColors.destructive : AppColors.textSecondary,
       ),
     );
   }

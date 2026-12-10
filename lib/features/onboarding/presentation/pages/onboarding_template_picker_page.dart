@@ -204,7 +204,7 @@ class _TemplateCard extends StatelessWidget {
           ),
           boxShadow: selected
               ? const <BoxShadow>[
-                  BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
+                  BoxShadow(color: AppColors.primarySoft, blurRadius: 24),
                 ]
               : null,
         ),
@@ -294,7 +294,7 @@ class _CheckCircle extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? AppColors.primary : AppColors.surfaceLevel3,
+        color: selected ? AppColors.primary : AppColors.track,
         border: selected ? null : Border.all(color: AppColors.borderSubtle),
       ),
       alignment: Alignment.center,
@@ -330,7 +330,7 @@ class _CreateCustomRow extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(
-                color: AppColors.surfaceLevel3,
+                color: AppColors.track,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,

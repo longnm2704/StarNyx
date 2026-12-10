@@ -186,12 +186,12 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           key: const Key('journal-detail-delete'),
                           onPressed: () => _onDeletePressed(entry),
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.error,
+                            foregroundColor: AppColors.destructive,
                           ),
                           icon: const AppIcon(
                             icon: HugeIconsStrokeRounded.strokeRoundedDelete02,
                             size: 16,
-                            color: AppColors.error,
+                            color: AppColors.destructive,
                           ),
                           label: Text('journal.detail_delete'.tr()),
                         ),
@@ -376,7 +376,7 @@ class _ReflectionCard extends StatelessWidget {
                               shape: BoxShape.circle,
                               color: i <= energy
                                   ? AppColors.primary
-                                  : AppColors.surfaceLevel3,
+                                  : AppColors.track,
                             ),
                           ),
                       ],
@@ -386,7 +386,7 @@ class _ReflectionCard extends StatelessWidget {
               if (sleep != null)
                 _ReflectionTile(
                   icon: HugeIconsStrokeRounded.strokeRoundedMoon02,
-                  color: AppColors.tertiary,
+                  color: AppColors.primary,
                   label: 'journal.sleep_title'.tr(),
                   value: Text(
                     formatSleepMinutes(sleep),
@@ -629,13 +629,13 @@ class _StreakSection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.xs),
                       decoration: BoxDecoration(
-                        color: AppColors.tertiary.withValues(alpha: 0.12),
+                        color: AppColors.primary.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
                       child: const AppIcon(
                         icon: HugeIconsStrokeRounded.strokeRoundedFire,
                         size: 18,
-                        color: AppColors.tertiary,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],

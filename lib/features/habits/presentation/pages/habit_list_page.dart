@@ -317,14 +317,12 @@ class _HabitListPageState extends State<HabitListPage> {
                     ? HugeIconsStrokeRounded.strokeRoundedCheckmarkCircle02
                     : HugeIconsStrokeRounded.strokeRoundedDragDropVertical,
                 size: 16,
-                color: _isReorderMode ? AppColors.primary : AppColors.tertiary,
+                color: _isReorderMode ? AppColors.primary : AppColors.primary,
               ),
               label: Text(
                 _isReorderMode ? 'habits.done'.tr() : 'habits.edit'.tr(),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: _isReorderMode
-                      ? AppColors.primary
-                      : AppColors.tertiary,
+                  color: _isReorderMode ? AppColors.primary : AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -394,15 +392,15 @@ class _ActiveHabitPill extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.secondary.withValues(alpha: 0.06),
+          color: AppColors.info.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
-            color: AppColors.secondary.withValues(alpha: 0.7),
+            color: AppColors.info.withValues(alpha: 0.7),
             width: 1.2,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: AppColors.secondary.withValues(alpha: 0.12),
+              color: AppColors.info.withValues(alpha: 0.12),
               blurRadius: 18,
             ),
           ],
@@ -418,13 +416,13 @@ class _ActiveHabitPill extends StatelessWidget {
               height: 8,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.secondary,
+                color: AppColors.info,
               ),
             ),
             Text(
               'habits.active_pill'.tr(),
               style: theme.textTheme.titleSmall?.copyWith(
-                color: AppColors.secondary,
+                color: AppColors.info,
                 fontWeight: FontWeight.w700,
               ),
             ),

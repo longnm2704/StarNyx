@@ -213,7 +213,7 @@ class _SettingsContent extends StatelessWidget {
             _SettingsRow(
               key: const Key('settings-language-row'),
               icon: HugeIconsStrokeRounded.strokeRoundedGlobe02,
-              iconColor: AppColors.secondary,
+              iconColor: AppColors.info,
               title: 'settings.language_label'.tr(),
               subtitle: 'settings.language_subtitle'.tr(),
               value:
@@ -223,7 +223,7 @@ class _SettingsContent extends StatelessWidget {
             ),
             _SettingsRow(
               icon: HugeIconsStrokeRounded.strokeRoundedNotification03,
-              iconColor: AppColors.tertiary,
+              iconColor: AppColors.primary,
               title: 'settings.reminders_label'.tr(),
               subtitle: reminderSubtitle,
               // No switch until some habit has a reminder time to restore.
@@ -251,7 +251,7 @@ class _SettingsContent extends StatelessWidget {
             _SettingsRow(
               key: const Key('settings-backup-row'),
               icon: HugeIconsStrokeRounded.strokeRoundedArchive,
-              iconColor: AppColors.secondary,
+              iconColor: AppColors.info,
               title: 'settings.backup_label'.tr(),
               subtitle: 'settings.backup_subtitle'.tr(),
               onTap: onBackupTap,

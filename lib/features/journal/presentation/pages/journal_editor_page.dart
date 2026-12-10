@@ -345,7 +345,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                           shape: BoxShape.circle,
                                           color: (_energy ?? 0) >= level
                                               ? AppColors.primary
-                                              : AppColors.surfaceLevel3,
+                                              : AppColors.track,
                                         ),
                                       ),
                                     ),
@@ -365,7 +365,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                 icon:
                                     HugeIconsStrokeRounded.strokeRoundedMoon02,
                                 size: 16,
-                                color: AppColors.tertiary,
+                                color: AppColors.primary,
                               ),
                               label: Text(
                                 _sleepMinutes == null

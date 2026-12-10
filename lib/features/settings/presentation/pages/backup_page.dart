@@ -145,7 +145,7 @@ class _BackupPageState extends State<BackupPage> {
                     ),
                     _ActionBlock(
                       icon: HugeIconsStrokeRounded.strokeRoundedUpload04,
-                      iconColor: AppColors.secondary,
+                      iconColor: AppColors.info,
                       title: 'settings.import_label'.tr(),
                       description: 'settings.import_hint'.tr(),
                       button: AppPrimaryButton(
@@ -172,7 +172,7 @@ class _BackupPageState extends State<BackupPage> {
                 AppSectionLabel(
                   'settings.danger_section'.tr(),
                   padding: AppSectionLabel.aboveCard,
-                  color: AppColors.error,
+                  color: AppColors.destructive,
                   icon: HugeIconsStrokeRounded.strokeRoundedAlert01,
                 ),
                 AppCard(
@@ -184,7 +184,7 @@ class _BackupPageState extends State<BackupPage> {
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontFamily: AppFonts.headline,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.error,
+                          color: AppColors.destructive,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -480,7 +480,7 @@ void _showSnackBar(
             const AppIcon(
               icon: HugeIconsStrokeRounded.strokeRoundedAlert02,
               size: 18,
-              color: AppColors.error,
+              color: AppColors.destructive,
             ),
             const SizedBox(width: AppSpacing.xs),
           ],
@@ -489,7 +489,7 @@ void _showSnackBar(
               message,
               style: isError
                   ? Theme.of(context).snackBarTheme.contentTextStyle?.copyWith(
-                      color: AppColors.error,
+                      color: AppColors.destructive,
                     )
                   : null,
             ),
@@ -620,8 +620,8 @@ class _StorageCard extends StatelessWidget {
     final stats = this.stats;
     final segments = <(int, Color)>[
       (stats?.habitCount ?? 0, AppColors.primary),
-      (stats?.completionCount ?? 0, AppColors.secondary),
-      (stats?.journalCount ?? 0, AppColors.tertiary),
+      (stats?.completionCount ?? 0, AppColors.info),
+      (stats?.journalCount ?? 0, AppColors.primary),
     ];
     return AppCard(
       child: Column(
@@ -631,7 +631,7 @@ class _StorageCard extends StatelessWidget {
             children: <Widget>[
               const _IconBox(
                 icon: HugeIconsStrokeRounded.strokeRoundedPieChart,
-                color: AppColors.tertiary,
+                color: AppColors.primary,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -702,14 +702,14 @@ class _StorageCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 _StatTile(
-                  color: AppColors.secondary,
+                  color: AppColors.info,
                   label: 'settings.storage_checkins'.tr(),
                   count: stats?.completionCount,
                   caption: 'settings.storage_checkins_caption'.tr(),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 _StatTile(
-                  color: AppColors.tertiary,
+                  color: AppColors.primary,
                   label: 'settings.storage_journal'.tr(),
                   count: stats?.journalCount,
                   caption: 'settings.storage_journal_caption'.tr(),

@@ -17,8 +17,8 @@ extension JournalMoodUi on JournalMood {
 
   Color get color => switch (this) {
     JournalMood.calm => AppColors.primary,
-    JournalMood.energized => AppColors.tertiary,
-    JournalMood.focused => AppColors.secondary,
+    JournalMood.energized => AppColors.primary,
+    JournalMood.focused => AppColors.info,
     JournalMood.tired => AppColors.textSecondary,
   };
 
@@ -81,7 +81,7 @@ class JournalMetaChip extends StatelessWidget {
         vertical: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLevel3,
+        color: AppColors.track,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Row(

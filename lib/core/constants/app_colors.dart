@@ -1,44 +1,47 @@
 import 'package:flutter/material.dart';
 
-// Obsidian Lumina palette (docs/app_ui_redesign/obsidian_lumina/DESIGN.md).
+// Nocturne palette (docs/ISSUES.md STX-N001, docs/designs/source/*.dc.html).
 abstract final class AppColors {
   static const white = Color(0xFFFFFFFF);
   static const black = Color(0xFF000000);
 
-  // Base canvas and tonal surface tiers (no gradients, hairline borders).
-  static const background = Color(0xFF000000);
-  static const surfaceLevel1 = Color(0xFF0A0A0C);
-  static const surfaceLevel2 = Color(0xFF121215);
-  static const surfaceLevel3 = Color(0xFF1A1A1F);
-  static const sheet = Color(0xFF16161A);
+  // Canvas and surface tiers.
+  static const background = Color(0xFF070A17);
+  static const surfaceSunken = Color(0xFF0B1022); // year-grid card
+  static const surfaceLevel1 = Color(0xFF0E1326); // cards, inputs, icon buttons
+  static const surfaceLevel2 = Color(0xFF151B33); // tiles inside cards
+  static const surfaceActive = Color(0xFF121833); // active habit card
+  static const navBar = Color(0xEB11162C); // rgba(17,22,44,0.92)
 
-  static const borderSubtle = Color(0x14FFFFFF); // rgba(255,255,255,0.08)
-  static const borderFocus = Color(0x2EFFFFFF); // rgba(255,255,255,0.18)
+  // Tracks and day dots.
+  static const track = Color(0xFF1C2342); // progress tracks, heatmap empty
+  static const dotMissed = Color(0xFF2A3152);
+  static const dotFuture = Color(0xFF1A2040);
 
-  static const textPrimary = Color(0xFFF9FAFB);
-  static const textSecondary = Color(0xFF9CA3AF);
-  static const textTertiary = Color(0xFF4B5563);
+  // Borders: rgba(180,190,255, 0.08 / 0.12 / 0.16).
+  static const borderSubtle = Color(0x14B4BEFF);
+  static const border = Color(0x1FB4BEFF);
+  static const borderStrong = Color(0x29B4BEFF);
 
-  static const primary = Color(0xFF10B981);
-  static const onPrimary = Color(0xFF000000);
-  static const secondary = Color(0xFF06B6D4);
-  static const onSecondary = Color(0xFF000000);
-  static const tertiary = Color(0xFFF59E0B);
-  static const onTertiary = Color(0xFF000000);
+  // Text.
+  static const textPrimary = Color(0xFFEEF0FA);
+  static const textSecondary = Color(0xFFA3A9C6);
+  static const textTertiary = Color(0xFF7D85AA);
+  static const textDisabled = Color(0xFF4A5070);
 
-  static const error = Color(0xFFF43F5E);
+  // Accent: starlight gold. Glows use [primary] as a blur shadow color.
+  static const primary = Color(0xFFF4C46A);
+  static const onPrimary = Color(0xFF1A1405);
+  static const primarySoft = Color(0x24F4C46A); // primary @ 14 %
 
-  // Accent from the habit preset palette (privacy feature on onboarding).
-  static const violet = Color(0xFF9D50FF);
-
-  // Emerald glows: 15% for CTAs and hero icons, 25% for the completion ring.
-  static const primaryGlow = Color(0x2610B981);
-  static const primaryGlowStrong = Color(0x4010B981);
+  static const lavender = Color(0xFFB49CFF);
+  static const info = Color(0xFF6FD3E8); // ice: privacy card, storage bar
+  static const destructive = Color(0xFFFF8FA3); // rose: delete text
 
   static const List<String> starnyxPresetColorHexes = <String>[
-    '#9D50FF', // violet
-    '#2563EB',
-    '#FFB95F',
-    '#10B981',
+    '#F4C46A', // gold
+    '#B49CFF', // lavender
+    '#6FD3E8', // ice blue
+    '#FF8FA3', // rose
   ];
 }

@@ -399,7 +399,7 @@ class _DayCellContent extends StatelessWidget {
       );
     }
     if (dayState == HomeGridStarDayState.missed) {
-      return _DotCell(cellSize: cellSize, color: AppColors.surfaceLevel3);
+      return _DotCell(cellSize: cellSize, color: AppColors.track);
     }
     return const SizedBox.shrink();
   }

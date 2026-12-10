@@ -74,7 +74,7 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton> {
         true,
       ),
       AppPrimaryButtonVariant.destructive => (
-        AppColors.error,
+        AppColors.destructive,
         AppColors.black,
         false,
       ),
@@ -93,12 +93,12 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton> {
         curve: Curves.easeOut,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _enabled ? fill : AppColors.surfaceLevel3,
+            color: _enabled ? fill : AppColors.track,
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: outlined ? Border.all(color: AppColors.borderSubtle) : null,
             boxShadow: _isPrimary && _enabled
                 ? const <BoxShadow>[
-                    BoxShadow(color: AppColors.primaryGlow, blurRadius: 24),
+                    BoxShadow(color: AppColors.primarySoft, blurRadius: 24),
                   ]
                 : null,
           ),

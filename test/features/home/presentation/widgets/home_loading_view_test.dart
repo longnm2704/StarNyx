@@ -9,9 +9,7 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: HomeLoadingView(accentColor: AppColors.tertiary),
-          ),
+          home: Scaffold(body: HomeLoadingView(accentColor: AppColors.primary)),
         ),
       );
 

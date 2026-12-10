@@ -264,7 +264,7 @@ class _PreviewDayCell extends StatelessWidget {
                 height: 6,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfaceLevel3,
+                  color: AppColors.track,
                 ),
               )
             : AppIcon(icon: iconData, color: glyph, size: 16, strokeWidth: 2),

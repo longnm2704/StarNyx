@@ -40,7 +40,7 @@ class StarnyxFormStartOnCard extends StatelessWidget {
                   child: AppIcon(
                     icon: HugeIconsStrokeRounded.strokeRoundedCalendar03,
                     size: 20,
-                    color: AppColors.secondary,
+                    color: AppColors.info,
                   ),
                 ),
               ),
