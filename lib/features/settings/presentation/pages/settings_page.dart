@@ -7,6 +7,7 @@ import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/app/reminder_permission.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:starnyx/domain/entities/storage_stats.dart';
 import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
@@ -14,7 +15,7 @@ import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart'
 import 'package:starnyx/features/settings/presentation/pages/about_page.dart';
 import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
 
-/// Full-screen Settings tab (Obsidian Lumina `cai_dat`).
+/// Full-screen Settings tab (Nocturne `cai_dat`).
 ///
 /// Owns its [SettingsBloc] unless one is injected. [reloadToken] bumps when the
 /// shell re-selects the tab so the streak and reminder summary stay fresh.
@@ -52,7 +53,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadVersion() async {
     final info = await PackageInfo.fromPlatform();
     if (mounted) {
-      setState(() => _version = '${info.version} (${info.buildNumber})');
+      setState(() => _version = 'v${info.version}');
     }
   }
 
@@ -121,7 +122,11 @@ class _SettingsPageState extends State<SettingsPage> {
               onLanguageTap: () => _showLanguagePicker(context),
               onRemindersChanged: _onRemindersChanged,
               onBackupTap: () => _push((onBack) => BackupPage(onBack: onBack)),
+              onImportTap: () => _push((onBack) => BackupPage(onBack: onBack)),
               onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
+              onDeleteAllTap: () => _push(
+                (onBack) => BackupPage(onBack: onBack, showDangerZone: false),
+              ),
             ),
           ),
         ),
@@ -174,7 +179,9 @@ class _SettingsContent extends StatelessWidget {
     required this.onLanguageTap,
     required this.onRemindersChanged,
     required this.onBackupTap,
+    required this.onImportTap,
     required this.onAboutTap,
+    required this.onDeleteAllTap,
   });
 
   final SettingsState state;
@@ -182,10 +189,13 @@ class _SettingsContent extends StatelessWidget {
   final VoidCallback onLanguageTap;
   final ValueChanged<bool> onRemindersChanged;
   final VoidCallback onBackupTap;
+  final VoidCallback onImportTap;
   final VoidCallback onAboutTap;
+  final VoidCallback onDeleteAllTap;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final nextReminder = state.nextReminderTime(DateTime.now());
     final reminderSubtitle = nextReminder != null && !state.notificationsAllowed
         ? 'settings.reminders_permission_off'.tr()
@@ -198,149 +208,122 @@ class _SettingsContent extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        AppSpacing.md,
+        AppSpacing.pageTop,
         AppSpacing.pageHorizontal,
         MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),
       children: <Widget>[
-        const _Header(),
+        // Title
+        Text(
+          'settings.title'.tr(),
+          style: textTheme.displaySmall?.copyWith(
+            fontFamily: AppFonts.headline,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.8,
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
-        _ProfileCard(state: state),
+
+        // Privacy card
+        _PrivacyCard(),
         const SizedBox(height: AppSpacing.lg),
-        _Section(
+
+        // TÙY CHỌN CHUNG group
+        _SettingsGroup(
           title: 'settings.general_section'.tr(),
           children: <Widget>[
-            _SettingsRow(
+            _SettingsRowWithSwitch(
+              key: const Key('settings-reminders-row'),
+              title: 'settings.reminders_label'.tr(),
+              subtitle: reminderSubtitle,
+              value: state.remindersOn,
+              onChanged: state.canToggleReminders ? onRemindersChanged : null,
+            ),
+            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            _SettingsRowNavigate(
               key: const Key('settings-language-row'),
-              icon: HugeIconsStrokeRounded.strokeRoundedGlobe02,
-              iconColor: AppColors.info,
               title: 'settings.language_label'.tr(),
-              subtitle: 'settings.language_subtitle'.tr(),
               value:
                   _languages[context.locale.languageCode]?.name ??
                   context.locale.languageCode,
               onTap: onLanguageTap,
             ),
-            _SettingsRow(
-              icon: HugeIconsStrokeRounded.strokeRoundedNotification03,
-              iconColor: AppColors.primary,
-              title: 'settings.reminders_label'.tr(),
-              subtitle: reminderSubtitle,
-              // No switch until some habit has a reminder time to restore.
-              trailing: state.canToggleReminders
-                  ? Switch(
-                      key: const Key('settings-reminders-switch'),
-                      value: state.remindersOn,
-                      onChanged: onRemindersChanged,
-                    )
-                  : null,
-            ),
-            _SettingsRow(
-              icon: HugeIconsStrokeRounded.strokeRoundedMoon02,
-              iconColor: AppColors.primary,
-              title: 'settings.appearance_label'.tr(),
-              value: 'settings.appearance_value'.tr(),
-            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        _Section(
+
+        // DỮ LIỆU & LƯU TRỮ group
+        _SettingsGroup(
           title: 'settings.data_section'.tr(),
-          trailing: 'settings.data_location'.tr(),
           children: <Widget>[
-            _SettingsRow(
+            _SettingsRowNavigate(
               key: const Key('settings-backup-row'),
-              icon: HugeIconsStrokeRounded.strokeRoundedArchive,
-              iconColor: AppColors.info,
               title: 'settings.backup_label'.tr(),
               subtitle: 'settings.backup_subtitle'.tr(),
               onTap: onBackupTap,
             ),
+            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            _SettingsRowNavigate(
+              key: const Key('settings-import-row'),
+              title: 'settings.import_label'.tr(),
+              subtitle: 'settings.import_hint'.tr(),
+              onTap: onImportTap,
+            ),
+            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            _StorageRow(stats: state.storage),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        _Section(
+
+        // Last group: About & Delete all
+        _SettingsGroup(
           title: 'settings.about_section'.tr(),
           children: <Widget>[
-            _SettingsRow(
+            _SettingsRowNavigate(
               key: const Key('settings-about-row'),
-              icon: HugeIconsStrokeRounded.strokeRoundedIdCard,
-              iconColor: AppColors.textSecondary,
               title: 'settings.about_label'.tr(),
               subtitle: 'settings.about_subtitle'.tr(),
+              trailing: version.isEmpty ? null : Text(version),
               onTap: onAboutTap,
             ),
-            _SettingsRow(
-              icon: HugeIconsStrokeRounded.strokeRoundedInformationCircle,
-              iconColor: AppColors.textSecondary,
-              title: 'settings.version_label'.tr(),
-              trailing: version.isEmpty ? null : _MonoPill(label: version),
+            const Divider(height: 1, indent: 64, color: AppColors.borderSubtle),
+            _SettingsRowDestructive(
+              key: const Key('settings-delete-all-row'),
+              title: 'settings.delete_all_title'.tr(),
+              onTap: onDeleteAllTap,
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xxl),
-        const _Footer(),
       ],
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header();
+/// Privacy card with ice badge and shield-check icon.
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          'settings.title'.tr(),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontFamily: AppFonts.headline,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'settings.subtitle'.tr().toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.body,
-            letterSpacing: 1.1,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.state});
-
-  final SettingsState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final title = state.activeHabitTitle;
+    final textTheme = Theme.of(context).textTheme;
     return AppCard(
+      radius: AppRadius.hero,
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 56,
-            height: 56,
+            width: AppSize.iconButton,
+            height: AppSize.iconButton,
             decoration: BoxDecoration(
-              color: AppColors.surfaceLevel2,
-              borderRadius: BorderRadius.circular(AppRadius.stat),
-              border: Border.all(color: AppColors.borderSubtle),
+              color: AppColors.info.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppRadius.tile),
             ),
-            child: const Center(
+            child: Center(
               child: AppIcon(
-                icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
-                color: AppColors.primary,
-                size: 26,
+                icon: HugeIconsStrokeRounded.strokeRoundedShieldCheck,
+                size: 20,
+                color: AppColors.info,
               ),
             ),
           ),
@@ -350,20 +333,20 @@ class _ProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  title ?? 'app.title'.tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontFamily: AppFonts.headline,
-                    fontWeight: FontWeight.w700,
+                  'settings.privacy_title'.tr(),
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  title == null
-                      ? 'settings.profile_empty'.tr()
-                      : 'settings.profile_streak'.plural(state.currentStreak),
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  'settings.privacy_body'.tr(),
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 13,
+                    height: 1.45,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -376,11 +359,11 @@ class _ProfileCard extends StatelessWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children, this.trailing});
+/// Settings group with section label and card container.
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.title, required this.children});
 
   final String title;
-  final String? trailing;
   final List<Widget> children;
 
   @override
@@ -388,87 +371,119 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AppSectionLabel(
-          title,
-          trailing: trailing,
-          padding: AppSectionLabel.aboveCard,
-        ),
+        AppSectionLabel(title, padding: AppSectionLabel.aboveCard),
         AppCard(
+          radius: AppRadius.group,
           padding: null,
-          child: Column(
-            children: <Widget>[
-              for (var i = 0; i < children.length; i++) ...<Widget>[
-                if (i > 0)
-                  const Divider(
-                    height: 1,
-                    indent: 64,
-                    color: AppColors.borderSubtle,
-                  ),
-                children[i],
-              ],
-            ],
-          ),
+          child: Column(children: children),
         ),
       ],
     );
   }
 }
 
-class _SettingsRow extends StatelessWidget {
-  const _SettingsRow({
-    required this.icon,
-    required this.iconColor,
+/// Settings row with a switch on the right.
+class _SettingsRowWithSwitch extends StatelessWidget {
+  const _SettingsRowWithSwitch({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.textTertiary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Switch(
+              key: const Key('settings-reminders-switch'),
+              value: value,
+              onChanged: onChanged,
+              activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
+              activeThumbColor: AppColors.onPrimary,
+              inactiveTrackColor: AppColors.dotMissed,
+              inactiveThumbColor: AppColors.white,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings row that navigates on tap (with chevron).
+class _SettingsRowNavigate extends StatelessWidget {
+  const _SettingsRowNavigate({
     required this.title,
     this.subtitle,
     this.value,
     this.trailing,
-    this.onTap,
+    required this.onTap,
     super.key,
   });
 
-  final List<List<dynamic>> icon;
-  final Color iconColor;
   final String title;
   final String? subtitle;
   final String? value;
   final Widget? trailing;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final textTheme = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: subtitle != null
+            ? const BoxConstraints(minHeight: 64)
+            : const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Row(
             children: <Widget>[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLevel2,
-                  borderRadius: BorderRadius.circular(AppRadius.tile - 4),
-                ),
-                child: Center(
-                  child: AppIcon(icon: icon, size: 20, color: iconColor),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // Wraps instead of ellipsizing so large text stays
-                    // readable on narrow screens.
                     Text(
                       title,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -476,8 +491,9 @@ class _SettingsRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.textTertiary,
+                          fontSize: 12,
                         ),
                       ),
                     ],
@@ -487,38 +503,26 @@ class _SettingsRow extends StatelessWidget {
               if (value != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      value!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontFamily: AppFonts.body,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
               ],
               if (trailing != null) ...<Widget>[
                 const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(fit: BoxFit.scaleDown, child: trailing),
-                  ),
-                ),
+                Flexible(child: trailing!),
               ],
-              if (onTap != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.xxs),
-                const AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedChevronRight,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
-              ],
+              const SizedBox(width: AppSpacing.xxs),
+              const AppIcon(
+                icon: HugeIconsStrokeRounded.strokeRoundedChevronRight,
+                size: 18,
+                color: AppColors.textTertiary,
+              ),
             ],
           ),
         ),
@@ -527,83 +531,99 @@ class _SettingsRow extends StatelessWidget {
   }
 }
 
-class _MonoPill extends StatelessWidget {
-  const _MonoPill({required this.label});
+/// Settings row for destructive action (delete all).
+class _SettingsRowDestructive extends StatelessWidget {
+  const _SettingsRowDestructive({
+    required this.title,
+    required this.onTap,
+    super.key,
+  });
 
-  final String label;
+  final String title;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          fontFamily: AppFonts.body,
-          color: AppColors.textPrimary,
+    final textTheme = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Center(
+                  child: Text(
+                    title,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.destructive,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer();
+/// Storage summary row with stats and ice progress bar.
+class _StorageRow extends StatelessWidget {
+  const _StorageRow({required this.stats});
+
+  final StorageStats? stats;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: <Widget>[
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.primary.withValues(alpha: 0.12),
-          ),
-          child: const Center(
-            child: AppIcon(
-              icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
-              size: 20,
-              color: AppColors.primary,
+    final textTheme = Theme.of(context).textTheme;
+    final habits = stats?.habitCount ?? 0;
+    final checkins = stats?.completionCount ?? 0;
+    final journal = stats?.journalCount ?? 0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'settings.storage_summary'.tr(
+              args: <String>['$habits', '$checkins', '$journal'],
+            ),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 13,
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'app.title'.tr(),
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontFamily: AppFonts.headline,
-            fontWeight: FontWeight.w700,
+          const SizedBox(height: AppSpacing.xs),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Container(
+              height: 6,
+              color: AppColors.track,
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: 0.18,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.info,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(
-          'settings.footer_tagline'.tr(),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'settings.footer_made_with'.tr(),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.body,
-            color: AppColors.textTertiary,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -67,14 +67,13 @@ void main() {
     );
   });
 
-  testWidgets('shows database size and row counts', (tester) async {
+  testWidgets('shows title and storage summary', (tester) async {
     await _render(tester, makeBloc());
 
     expect(find.text('Backup & Export'), findsOneWidget);
-    expect(find.text('1.4 MB'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('128'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
+    expect(find.textContaining('habits'), findsOneWidget);
+    expect(find.textContaining('stars'), findsOneWidget);
+    expect(find.textContaining('notes'), findsOneWidget);
   });
 
   testWidgets('onboarding restore hides the delete-all zone', (tester) async {
@@ -83,12 +82,12 @@ void main() {
     expect(find.byKey(const Key('backup-delete-all-button')), findsNothing);
   });
 
-  testWidgets('export button runs passphrase and privacy steps then exports', (
+  testWidgets('export row runs passphrase and privacy steps then exports', (
     tester,
   ) async {
     await _render(tester, makeBloc());
 
-    await tester.tap(find.byKey(const Key('backup-export-button')));
+    await tester.tap(find.byKey(const Key('backup-export-row')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

@@ -5,7 +5,7 @@ import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 
 /// Full-screen "About StarNyx" page pushed from Settings; same header,
-/// overlines and hairline cards as the backup screen.
+/// section labels and cards as the backup screen.
 class AboutPage extends StatelessWidget {
   const AboutPage({required this.onBack, super.key});
 
@@ -20,7 +20,7 @@ class AboutPage extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
-          AppSpacing.md,
+          AppSpacing.pageTop,
           AppSpacing.pageHorizontal,
           AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
         ),
@@ -58,16 +58,21 @@ class AboutPage extends StatelessWidget {
           Text(
             'app.title'.tr(),
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium,
+            style: theme.textTheme.displaySmall?.copyWith(
+              fontFamily: AppFonts.headline,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             'settings.about_made_with'.tr(),
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          for (final (title, content) in <(String, String)>[
+          for (final (titleKey, contentKey) in <(String, String)>[
             ('settings.about_mission_title', 'settings.about_mission_content'),
             ('settings.about_privacy_title', 'settings.about_privacy_content'),
             (
@@ -75,10 +80,12 @@ class AboutPage extends StatelessWidget {
               'settings.about_experience_content',
             ),
           ]) ...<Widget>[
-            AppSectionLabel(title.tr(), padding: AppSectionLabel.aboveCard),
+            AppSectionLabel(titleKey.tr(), padding: AppSectionLabel.aboveCard),
             AppCard(
+              radius: AppRadius.group,
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Text(
-                content.tr(),
+                contentKey.tr(),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppColors.textPrimary,
                   height: 1.6,

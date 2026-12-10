@@ -103,16 +103,19 @@ void main() {
     );
   });
 
-  testWidgets('renders live summary and version', (tester) async {
+  testWidgets('renders title, privacy card, and version', (tester) async {
     await _render(tester, makeBloc());
 
     expect(find.text('Cài đặt'), findsOneWidget);
-    expect(find.text('Uống nước'), findsOneWidget);
-    expect(find.text('Chuỗi thói quen: 7 ngày liên tục'), findsOneWidget);
+    expect(find.text('Mọi dữ liệu nằm trên máy.'), findsOneWidget);
+    expect(
+      find.text('Không tài khoản, không theo dõi, không gửi đi đâu.'),
+      findsOneWidget,
+    );
     expect(find.text('Nhắc nhở tiếp theo lúc 21:00'), findsOneWidget);
     expect(find.text('Tiếng Việt'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('1.2.3 (45)'), 200);
-    expect(find.text('1.2.3 (45)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('v1.2.3'), 200);
+    expect(find.text('v1.2.3'), findsOneWidget);
   });
 
   testWidgets('fits a 320pt screen at 2x text without overflow', (

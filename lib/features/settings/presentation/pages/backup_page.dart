@@ -16,12 +16,12 @@ import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
 
-const _buttonHeight = 48.0;
+const _buttonHeight = 56.0;
 
 /// How the backup screen replaced local data; it pops with one of these.
 enum BackupOutcome { imported, deletedAll }
 
-/// Full-screen backup & export screen (`sao_luu_xuat_du_lieu`).
+/// Full-screen backup & export screen (Nocturne `sao_luu_xuat_du_lieu`).
 ///
 /// Uses the [SettingsBloc] provided by the Settings tab. Pops with a
 /// [BackupOutcome] after an import or delete-all replaced local data so the
@@ -104,7 +104,7 @@ class _BackupPageState extends State<BackupPage> {
           builder: (context, state) => ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageHorizontal,
-              AppSpacing.md,
+              AppSpacing.pageTop,
               AppSpacing.pageHorizontal,
               AppSpacing.xxl,
             ),
@@ -120,43 +120,27 @@ class _BackupPageState extends State<BackupPage> {
                 padding: AppSectionLabel.aboveCard,
               ),
               AppCard(
+                radius: AppRadius.group,
+                padding: null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _ActionBlock(
-                      icon: HugeIconsStrokeRounded.strokeRoundedDownload04,
-                      iconColor: AppColors.primary,
+                    _ActionRow(
+                      key: const Key('backup-export-row'),
                       title: 'settings.export_label'.tr(),
-                      description: 'settings.export_hint'.tr(),
-                      button: AppPrimaryButton(
-                        key: const Key('backup-export-button'),
-                        variant: AppPrimaryButtonVariant.dark,
-                        height: _buttonHeight,
-                        icon: HugeIconsStrokeRounded.strokeRoundedDownload04,
-                        label: 'settings.export_button'.tr(),
-                        foregroundColor: AppColors.primary,
-                        isLoading: state.isExporting,
-                        onPressed: () => _handleExportTap(context),
-                      ),
+                      subtitle: 'settings.export_hint'.tr(),
+                      onTap: () => _handleExportTap(context),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      child: Divider(height: 1, color: AppColors.borderSubtle),
+                    const Divider(
+                      height: 1,
+                      indent: 64,
+                      color: AppColors.borderSubtle,
                     ),
-                    _ActionBlock(
-                      icon: HugeIconsStrokeRounded.strokeRoundedUpload04,
-                      iconColor: AppColors.info,
+                    _ActionRow(
+                      key: const Key('backup-import-row'),
                       title: 'settings.import_label'.tr(),
-                      description: 'settings.import_hint'.tr(),
-                      button: AppPrimaryButton(
-                        key: const Key('backup-import-button'),
-                        variant: AppPrimaryButtonVariant.dark,
-                        height: _buttonHeight,
-                        icon: HugeIconsStrokeRounded.strokeRoundedFolderOpen,
-                        label: 'settings.import_button'.tr(),
-                        isLoading: state.importStatus == AsyncStatus.inProgress,
-                        onPressed: () => _handleImportTap(context),
-                      ),
+                      subtitle: 'settings.import_hint'.tr(),
+                      onTap: () => _handleImportTap(context),
                     ),
                   ],
                 ),
@@ -176,6 +160,8 @@ class _BackupPageState extends State<BackupPage> {
                   icon: HugeIconsStrokeRounded.strokeRoundedAlert01,
                 ),
                 AppCard(
+                  radius: AppRadius.group,
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -531,80 +517,67 @@ String formatBytes(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-class _IconBox extends StatelessWidget {
-  const _IconBox({required this.icon, required this.color});
-
-  final List<List<dynamic>> icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-      ),
-      child: Center(
-        child: AppIcon(icon: icon, size: 20, color: color),
-      ),
-    );
-  }
-}
-
-class _ActionBlock extends StatelessWidget {
-  const _ActionBlock({
-    required this.icon,
-    required this.iconColor,
+/// Action row for export/import with title, subtitle, and chevron.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
     required this.title,
-    required this.description,
-    required this.button,
+    required this.subtitle,
+    required this.onTap,
+    super.key,
   });
 
-  final List<List<dynamic>> icon;
-  final Color iconColor;
   final String title;
-  final String description;
-  final Widget button;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            _IconBox(icon: icon, color: iconColor),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+    final textTheme = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.5,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textTertiary,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              const AppIcon(
+                icon: HugeIconsStrokeRounded.strokeRoundedChevronRight,
+                size: 18,
+                color: AppColors.textTertiary,
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        button,
-      ],
+      ),
     );
   }
 }
@@ -618,20 +591,28 @@ class _StorageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final stats = this.stats;
-    final segments = <(int, Color)>[
-      (stats?.habitCount ?? 0, AppColors.primary),
-      (stats?.completionCount ?? 0, AppColors.info),
-      (stats?.journalCount ?? 0, AppColors.primary),
-    ];
     return AppCard(
+      radius: AppRadius.group,
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              const _IconBox(
-                icon: HugeIconsStrokeRounded.strokeRoundedPieChart,
-                color: AppColors.primary,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLevel2,
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
+                ),
+                child: Center(
+                  child: AppIcon(
+                    icon: HugeIconsStrokeRounded.strokeRoundedPieChart,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -640,7 +621,7 @@ class _StorageCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'settings.storage_local'.tr(),
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -667,131 +648,57 @@ class _StorageCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          // ponytail: segments are proportional to row counts, not bytes;
-          // per-table byte sizes would need SQLite's dbstat extension.
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: Container(
-              height: 8,
-              color: AppColors.surfaceLevel2,
-              child: Row(
-                children: <Widget>[
-                  for (final (count, color) in segments)
-                    if (count > 0)
-                      Expanded(
-                        flex: count,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 1),
-                          color: color,
-                        ),
-                      ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _StatTile(
-                  color: AppColors.primary,
-                  label: 'settings.storage_habits'.tr(),
-                  count: stats?.habitCount,
-                  caption: 'settings.storage_habits_caption'.tr(),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                _StatTile(
-                  color: AppColors.info,
-                  label: 'settings.storage_checkins'.tr(),
-                  count: stats?.completionCount,
-                  caption: 'settings.storage_checkins_caption'.tr(),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                _StatTile(
-                  color: AppColors.primary,
-                  label: 'settings.storage_journal'.tr(),
-                  count: stats?.journalCount,
-                  caption: 'settings.storage_journal_caption'.tr(),
-                ),
-              ],
-            ),
-          ),
+          // Storage summary row with ice progress bar
+          _StorageSummaryRow(stats: stats),
         ],
       ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.color,
-    required this.label,
-    required this.count,
-    required this.caption,
-  });
+class _StorageSummaryRow extends StatelessWidget {
+  const _StorageSummaryRow({required this.stats});
 
-  final Color color;
-  final String label;
-  final int? count;
-  final String caption;
+  final StorageStats? stats;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm - 2),
-        decoration: BoxDecoration(
-          color: AppColors.black,
-          borderRadius: BorderRadius.circular(AppRadius.tile),
-          border: Border.all(color: AppColors.borderSubtle),
+    final textTheme = Theme.of(context).textTheme;
+    final habits = stats?.habitCount ?? 0;
+    final checkins = stats?.completionCount ?? 0;
+    final journal = stats?.journalCount ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'settings.storage_summary'.tr(
+            args: <String>['$habits', '$checkins', '$journal'],
+          ),
+          style: textTheme.bodySmall?.copyWith(
+            color: AppColors.textPrimary,
+            fontSize: 13,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                  ),
+        const SizedBox(height: AppSpacing.xs),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: Container(
+            height: 6,
+            color: AppColors.track,
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: 0.18,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.info,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              count?.toString() ?? '–',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: AppFonts.headline,
-                fontWeight: FontWeight.w600,
-                fontFeatures: AppFonts.tabularFigures,
               ),
             ),
-            Text(
-              caption,
-              maxLines: 2,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
