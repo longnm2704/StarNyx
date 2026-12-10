@@ -327,11 +327,11 @@ class _JournalPageState extends State<JournalPage> {
 
         final accent = starnyxColorFromHex(habit.color);
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontal,
             20,
             AppSpacing.pageHorizontal,
-            AppSpacing.lg,
+            MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
           ),
           itemCount: entries.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
@@ -366,7 +366,12 @@ class _CenteredPadding extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          AppSpacing.pageHorizontal,
+          AppSpacing.pageHorizontal,
+          MediaQuery.paddingOf(context).bottom + AppSpacing.pageHorizontal,
+        ),
         child: child,
       ),
     );

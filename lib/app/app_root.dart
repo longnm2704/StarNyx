@@ -15,7 +15,7 @@ import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
 /// delete-all clears it and [AppShell.onDataReplaced] re-runs the check.
 class AppRoot extends StatefulWidget {
   const AppRoot({
-    this.initialTab = AppShellTab.habits,
+    this.initialTab = AppShellTab.sky,
     this.initialAccentColor,
     this.tabs,
     super.key,

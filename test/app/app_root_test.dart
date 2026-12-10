@@ -67,7 +67,7 @@ void main() {
     expect(find.byType(AppShell), findsNothing);
   });
 
-  testWidgets('leaving onboarding lands on Habits and is remembered', (
+  testWidgets('leaving onboarding lands on Sky and is remembered', (
     tester,
   ) async {
     await render(tester);
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.text('tab-habits'), findsOneWidget);
+    expect(find.text('tab-sky'), findsOneWidget);
     expect(onboarding.completed, isTrue);
 
     // Next launch, still no habits: straight to the app.

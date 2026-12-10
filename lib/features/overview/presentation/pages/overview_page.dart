@@ -523,7 +523,9 @@ class _OverviewContent extends StatelessWidget {
     const side = EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal);
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      ),
       children: <Widget>[
         _OverviewHeader(
           range: state.range,
@@ -555,11 +557,11 @@ class _OverviewSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
         AppSpacing.xs,
         AppSpacing.pageHorizontal,
-        AppSpacing.xl,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),
       children: <Widget>[
         const _SkeletonBlock(height: 48, width: 120),

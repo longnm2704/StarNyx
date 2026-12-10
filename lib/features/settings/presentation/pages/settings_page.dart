@@ -196,11 +196,11 @@ class _SettingsContent extends StatelessWidget {
         : 'settings.reminders_none'.tr();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
         AppSpacing.md,
         AppSpacing.pageHorizontal,
-        AppSpacing.xxl,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),
       children: <Widget>[
         const _Header(),

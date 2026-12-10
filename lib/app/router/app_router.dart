@@ -14,7 +14,7 @@ AppShellTab appShellTabForRoute(String? name) {
     AppRoutes.overview => AppShellTab.overview,
     AppRoutes.journal => AppShellTab.journal,
     AppRoutes.settings => AppShellTab.settings,
-    _ => AppShellTab.habits,
+    _ => AppShellTab.sky,
   };
 }
 

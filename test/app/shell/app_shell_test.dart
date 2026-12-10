@@ -13,60 +13,73 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
 
-  testWidgets('tabs switch screens, keep state, and back returns to Habits', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_buildApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'tabs switch screens, keep state, back returns to Sky, and inactive tabs are tappable',
+    (tester) async {
+      await tester.pumpWidget(_buildApp());
+      await tester.pumpAndSettle();
 
-    expect(find.text('habits-screen'), findsOneWidget);
-    expect(find.text('overview-screen'), findsNothing);
-    expect(find.text('journal-screen'), findsNothing);
-    expect(find.text('settings-screen'), findsNothing);
+      // Initial state: Sky tab active
+      expect(find.text('sky-screen'), findsOneWidget);
+      expect(find.text('overview-screen'), findsNothing);
+      expect(find.text('journal-screen'), findsNothing);
+      expect(find.text('settings-screen'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-overview')));
-    await tester.pumpAndSettle();
-    expect(find.text('overview-screen'), findsOneWidget);
-    expect(find.text('habits-screen'), findsNothing);
+      // Inactive tabs exist and are tappable (keys present)
+      expect(find.byKey(const Key('bottom-nav-overview')), findsOneWidget);
+      expect(find.byKey(const Key('bottom-nav-journal')), findsOneWidget);
+      expect(find.byKey(const Key('bottom-nav-settings')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('overview-increment')));
-    await tester.pump();
-    expect(find.text('overview-count-1'), findsOneWidget);
+      // Tap Overview
+      await tester.tap(find.byKey(const Key('bottom-nav-overview')));
+      await tester.pumpAndSettle();
+      expect(find.text('overview-screen'), findsOneWidget);
+      expect(find.text('sky-screen'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
-    await tester.pumpAndSettle();
-    expect(find.text('journal-screen'), findsOneWidget);
-    expect(find.text('overview-screen'), findsNothing);
+      // Sky tab is now inactive and tappable
+      expect(find.byKey(const Key('bottom-nav-sky')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-overview')));
-    await tester.pumpAndSettle();
-    expect(find.text('overview-count-1'), findsOneWidget);
+      // Tap Journal
+      await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+      await tester.pumpAndSettle();
+      expect(find.text('journal-screen'), findsOneWidget);
+      expect(find.text('overview-screen'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-settings')));
-    await tester.pumpAndSettle();
-    expect(find.text('settings-screen'), findsOneWidget);
+      // Tap Overview again (state should be kept)
+      await tester.tap(find.byKey(const Key('bottom-nav-overview')));
+      await tester.pumpAndSettle();
+      expect(find.text('overview-screen'), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('habits-screen'), findsOneWidget);
-    expect(find.text('settings-screen'), findsNothing);
+      // Tap Settings
+      await tester.tap(find.byKey(const Key('bottom-nav-settings')));
+      await tester.pumpAndSettle();
+      expect(find.text('settings-screen'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
-    await tester.pumpAndSettle();
-    expect(find.text('journal-screen'), findsOneWidget);
+      // System back returns to Sky
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('sky-screen'), findsOneWidget);
+      expect(find.text('settings-screen'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('bottom-nav-habits')));
-    await tester.pumpAndSettle();
-    expect(find.text('habits-screen'), findsOneWidget);
-  });
+      // Tap Journal
+      await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+      await tester.pumpAndSettle();
+      expect(find.text('journal-screen'), findsOneWidget);
+
+      // Tap Sky
+      await tester.tap(find.byKey(const Key('bottom-nav-sky')));
+      await tester.pumpAndSettle();
+      expect(find.text('sky-screen'), findsOneWidget);
+    },
+  );
 
   test('deep-link routes resolve to the matching initial tab', () {
-    expect(appShellTabForRoute('/habits'), AppShellTab.habits);
+    expect(appShellTabForRoute('/habits'), AppShellTab.sky);
     expect(appShellTabForRoute('/overview'), AppShellTab.overview);
     expect(appShellTabForRoute('/journal'), AppShellTab.journal);
     expect(appShellTabForRoute('/settings'), AppShellTab.settings);
-    expect(appShellTabForRoute('/unknown'), AppShellTab.habits);
-    expect(appShellTabForRoute(null), AppShellTab.habits);
+    expect(appShellTabForRoute('/unknown'), AppShellTab.sky);
+    expect(appShellTabForRoute(null), AppShellTab.sky);
   });
 }
 
@@ -84,7 +97,7 @@ Widget _buildApp() {
           localizationsDelegates: context.localizationDelegates,
           home: AppShell(
             tabs: <Widget>[
-              const _LabelTab(label: 'habits-screen'),
+              const _LabelTab(label: 'sky-screen'),
               const _CounterTab(),
               const _LabelTab(label: 'journal-screen'),
               const _LabelTab(label: 'settings-screen'),

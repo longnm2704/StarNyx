@@ -110,13 +110,19 @@ class HomeShellView extends StatelessWidget {
       child: Stack(
         children: <Widget>[
           _HeaderGlow(color: accentColor),
+          // Bottom inset (incl. the floating nav) goes inside the scroll view
+          // so content scrolls under the bar.
           SafeArea(
+            bottom: false,
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  padding: EdgeInsets.only(
+                    bottom:
+                        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[

@@ -15,12 +15,12 @@ import 'package:starnyx/features/settings/presentation/pages/settings_page.dart'
 import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
 
 /// Stable ids for the four primary destinations hosted by [AppShell].
-enum AppShellTab { habits, overview, journal, settings }
+enum AppShellTab { sky, overview, journal, settings }
 
 extension AppShellTabX on AppShellTab {
   String get labelKey {
     return switch (this) {
-      AppShellTab.habits => 'nav.habits',
+      AppShellTab.sky => 'nav.sky',
       AppShellTab.overview => 'nav.overview',
       AppShellTab.journal => 'nav.journal',
       AppShellTab.settings => 'nav.settings',
@@ -29,8 +29,7 @@ extension AppShellTabX on AppShellTab {
 
   List<List<dynamic>> get icon {
     return switch (this) {
-      AppShellTab.habits =>
-        HugeIconsStrokeRounded.strokeRoundedCheckmarkCircle02,
+      AppShellTab.sky => HugeIconsStrokeRounded.strokeRoundedSparkles,
       AppShellTab.overview => HugeIconsStrokeRounded.strokeRoundedChartBarLine,
       AppShellTab.journal => HugeIconsStrokeRounded.strokeRoundedNote01,
       AppShellTab.settings => HugeIconsStrokeRounded.strokeRoundedSettings01,
@@ -43,12 +42,12 @@ extension AppShellTabX on AppShellTab {
 /// Every top-level tab is kept alive in an [IndexedStack] so scroll offsets,
 /// in-progress check-ins, and search state survive tab switches. Tab taps
 /// update local state instead of pushing routes; deep links choose the initial
-/// tab via [initialTab]. System back on any tab other than Habits returns to
-/// Habits, matching the platform habit of backing out of a secondary section
+/// tab via [initialTab]. System back on any tab other than Sky returns to
+/// Sky, matching the platform habit of backing out of a secondary section
 /// before leaving the app.
 class AppShell extends StatefulWidget {
   const AppShell({
-    this.initialTab = AppShellTab.habits,
+    this.initialTab = AppShellTab.sky,
     this.initialAccentColor,
     this.tabs,
     this.onDataReplaced,
@@ -112,7 +111,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _index = index;
       // Habits, check-ins, or the active habit may have changed on another tab
       // (habit list opened from Journal, habit created from Overview...).
-      if (index == AppShellTab.habits.index) _homeReloadToken++;
+      if (index == AppShellTab.sky.index) _homeReloadToken++;
       if (index == AppShellTab.overview.index) _overviewReloadToken++;
       if (index == AppShellTab.journal.index) _journalReloadToken++;
       if (index == AppShellTab.settings.index) _settingsReloadToken++;
@@ -182,11 +181,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       SettingsPage(
         key: const ValueKey<String>('settings-tab'),
         reloadToken: _settingsReloadToken,
-        // Import or delete-all replaced everything: show the fresh Habits tab.
+        // Import or delete-all replaced everything: show the fresh Sky tab.
         onDataReplaced: () {
           setState(() {
             _homeReloadToken++;
-            _index = AppShellTab.habits.index;
+            _index = AppShellTab.sky.index;
           });
           widget.onDataReplaced?.call();
         },
@@ -197,15 +196,42 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _index == AppShellTab.habits.index,
+      canPop: _index == AppShellTab.sky.index,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop && _index != AppShellTab.habits.index) {
-          _selectIndex(AppShellTab.habits.index);
+        if (!didPop && _index != AppShellTab.sky.index) {
+          _selectIndex(AppShellTab.sky.index);
         }
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: IndexedStack(index: _index, children: _buildTabs()),
+        // Content scrolls under the floating bar (pages add navBarClearance).
+        extendBody: true,
+        body: Stack(
+          children: <Widget>[
+            IndexedStack(index: _index, children: _buildTabs()),
+            // 132px fade gradient behind the nav bar
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                child: Container(
+                  height: 132,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        Colors.transparent,
+                        Color(0x9E070A17), // #070A17 at 62%
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         bottomNavigationBar: AppShellBottomNavBar(
           currentIndex: _index,
           onDestinationSelected: _selectIndex,
@@ -215,7 +241,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 }
 
-/// Translucent bottom navigation bar from the Obsidian Lumina mockup.
+/// Floating pill bottom navigation (STX-N006): 68px bar, 16px from the sides
+/// and 24px above the safe area, `navBar` fill with a 20px blur, 1px border.
+/// The active tab is a 52px gold-soft pill with the icon and its label and a
+/// glowing 20×2 indicator on top; the others are 52px icon circles with a
+/// semantics label. The pill width animates (250 ms, off with reduced motion).
 class AppShellBottomNavBar extends StatelessWidget {
   const AppShellBottomNavBar({
     required this.currentIndex,
@@ -226,42 +256,75 @@ class AppShellBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onDestinationSelected;
 
-  static const double height = 64;
+  static const double barHeight = 68;
+  static const double barRadius = 34;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final radius = BorderRadius.circular(barRadius);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.black.withValues(alpha: 0.85),
-            border: const Border(
-              top: BorderSide(color: AppColors.borderSubtle),
-            ),
-            boxShadow: <BoxShadow>[
+            borderRadius: radius,
+            boxShadow: const <BoxShadow>[
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.6),
-                blurRadius: 16,
-                offset: const Offset(0, -2),
+                color: Color(0xE6000000), // rgba(0,0,0,0.9)
+                offset: Offset(0, 20),
+                blurRadius: 40,
+                spreadRadius: -14,
               ),
             ],
           ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: height,
-              child: Row(
-                children: <Widget>[
-                  for (final tab in AppShellTab.values)
-                    Expanded(
-                      child: _AppShellNavDestination(
-                        tab: tab,
-                        selected: tab.index == currentIndex,
-                        onTap: () => onDestinationSelected(tab.index),
-                      ),
-                    ),
-                ],
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                height: barHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.navBar,
+                  borderRadius: radius,
+                  border: Border.all(color: AppColors.border),
+                ),
+                // 1px inner top highlight.
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: radius,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: <double>[0, 0.03, 0.03],
+                    colors: <Color>[
+                      Color(0x0FFFFFFF),
+                      Color(0x0FFFFFFF),
+                      Color(0x00FFFFFF),
+                    ],
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    for (final tab in AppShellTab.values)
+                      if (tab.index == currentIndex)
+                        Flexible(
+                          child: _ActiveDestination(
+                            tab: tab,
+                            reduceMotion: reduceMotion,
+                            onTap: () => onDestinationSelected(tab.index),
+                          ),
+                        )
+                      else
+                        _InactiveDestination(
+                          tab: tab,
+                          onTap: () => onDestinationSelected(tab.index),
+                        ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -271,76 +334,114 @@ class AppShellBottomNavBar extends StatelessWidget {
   }
 }
 
-class _AppShellNavDestination extends StatelessWidget {
-  const _AppShellNavDestination({
+class _ActiveDestination extends StatelessWidget {
+  const _ActiveDestination({
     required this.tab,
-    required this.selected,
+    required this.reduceMotion,
     required this.onTap,
   });
 
   final AppShellTab tab;
-  final bool selected;
+  final bool reduceMotion;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = selected ? AppColors.primary : AppColors.textTertiary;
     final label = tab.labelKey.tr();
+    return Semantics(
+      selected: true,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: AnimatedSize(
+        duration: reduceMotion ? Duration.zero : AppDurations.medium,
+        curve: Curves.easeOutCubic,
+        child: Material(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(26),
+          child: InkWell(
+            key: Key('bottom-nav-${tab.name}'),
+            borderRadius: BorderRadius.circular(26),
+            onTap: onTap,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: <Widget>[
+                Container(
+                  height: 52,
+                  padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      AppIcon(
+                        icon: tab.icon,
+                        size: 22,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontFamily: AppFonts.headline,
+                                color: AppColors.primary,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: -1,
+                  child: Container(
+                    width: 20,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(2),
+                      boxShadow: const <BoxShadow>[
+                        BoxShadow(color: AppColors.primary, blurRadius: 10),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
+class _InactiveDestination extends StatelessWidget {
+  const _InactiveDestination({required this.tab, required this.onTap});
+
+  final AppShellTab tab;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      selected: selected,
-      label: label,
+      selected: false,
+      label: tab.labelKey.tr(),
+      excludeSemantics: true,
       child: InkResponse(
         key: Key('bottom-nav-${tab.name}'),
         onTap: onTap,
-        radius: 32,
-        containedInkWell: true,
-        highlightShape: BoxShape.rectangle,
-        child: SizedBox(
-          height: AppShellBottomNavBar.height,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              AppIcon(icon: tab.icon, color: color, size: 22),
-              const SizedBox(height: 2),
-              // Fixed-height bar: cap label growth and shrink-to-fit instead
-              // of ellipsizing at large text sizes (the full label stays in
-              // Semantics).
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  textScaler: MediaQuery.textScalerOf(
-                    context,
-                  ).clamp(maxScaleFactor: 1.3),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              AnimatedContainer(
-                duration: AppDurations.fast,
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? AppColors.primary : Colors.transparent,
-                  boxShadow: selected
-                      ? <BoxShadow>[
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.8),
-                            blurRadius: 8,
-                          ),
-                        ]
-                      : null,
-                ),
-              ),
-            ],
+        radius: 26,
+        child: SizedBox.square(
+          dimension: 52,
+          child: Center(
+            child: AppIcon(
+              icon: tab.icon,
+              size: 22,
+              color: AppColors.textTertiary,
+            ),
           ),
         ),
       ),

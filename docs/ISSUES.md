@@ -718,7 +718,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-C - Navigation Shell
 
-- [ ] **STX-N006**: Floating pill bottom navigation
+- [x] **STX-N006**: Floating pill bottom navigation
   - _Must-have · kind:feature · depends on: STX-N001, STX-N002, STX-N003_
   - Design: bottom of `01_home.png`, `02_habit_list.png`, `03_overview.png`, `04_journal.png`, `07_settings.png`; `nav` block in `Main.dc.html`
   - Files: `lib/app/shell/app_shell.dart` (`AppShellBottomNavBar`, `_AppShellNavDestination`)
