@@ -414,7 +414,7 @@ class _JournalHeader extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                  fontFamily: AppFonts.mono,
+                                  fontFamily: AppFonts.body,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -600,7 +600,7 @@ class JournalEntryCard extends StatelessWidget {
                       context.locale.toLanguageTag(),
                     ),
                     style: theme.textTheme.labelSmall?.copyWith(
-                      fontFamily: AppFonts.mono,
+                      fontFamily: AppFonts.body,
                       fontFeatures: AppFonts.tabularFigures,
                       letterSpacing: 0.6,
                       color: AppColors.textSecondary,

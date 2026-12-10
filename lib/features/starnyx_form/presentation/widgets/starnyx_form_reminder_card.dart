@@ -99,7 +99,7 @@ class StarnyxFormReminderCard extends StatelessWidget {
                     Text(
                       reminderTime,
                       style: textTheme.titleMedium?.copyWith(
-                        fontFamily: AppFonts.mono,
+                        fontFamily: AppFonts.headline,
                         fontFeatures: AppFonts.tabularFigures,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,

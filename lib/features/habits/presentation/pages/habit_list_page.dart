@@ -363,7 +363,7 @@ class _HabitListPageState extends State<HabitListPage> {
             ),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
-              fontFamily: AppFonts.mono,
+              fontFamily: AppFonts.body,
               letterSpacing: 1.1,
               fontWeight: FontWeight.w600,
             ),

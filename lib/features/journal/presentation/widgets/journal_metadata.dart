@@ -97,7 +97,7 @@ class JournalMetaChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: AppFonts.mono,
+                fontFamily: AppFonts.body,
                 color: color,
               ),
             ),

@@ -538,7 +538,7 @@ class _CharacterCounter extends StatelessWidget {
     return Text(
       '$currentLength/$maxLength',
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontFamily: AppFonts.mono,
+        fontFamily: AppFonts.body,
         fontFeatures: AppFonts.tabularFigures,
         color: hasError ? AppColors.destructive : AppColors.textSecondary,
       ),

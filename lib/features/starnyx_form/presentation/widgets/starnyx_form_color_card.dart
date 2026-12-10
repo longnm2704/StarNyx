@@ -143,7 +143,7 @@ class _ColorNameChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: AppFonts.mono,
+                fontFamily: AppFonts.body,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1,
                 color: AppColors.textPrimary,

@@ -28,23 +28,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('AppTheme.dark text theme uses bundled Obsidian Lumina families', () {
+  test('AppTheme.dark text theme uses bundled Nocturne families', () {
     final theme = AppTheme.dark();
     expect(theme.textTheme.headlineLarge?.fontFamily, AppFonts.headline);
     expect(theme.textTheme.headlineMedium?.fontFamily, AppFonts.headline);
     expect(theme.textTheme.headlineSmall?.fontFamily, AppFonts.headline);
-    expect(theme.textTheme.titleLarge?.fontFamily, AppFonts.body);
-    expect(theme.textTheme.titleMedium?.fontFamily, AppFonts.body);
+    expect(theme.textTheme.titleLarge?.fontFamily, AppFonts.headline);
+    expect(theme.textTheme.titleMedium?.fontFamily, AppFonts.headline);
     expect(theme.textTheme.titleSmall?.fontFamily, AppFonts.body);
     expect(theme.textTheme.displaySmall?.fontFamily, AppFonts.headline);
     expect(theme.textTheme.bodyLarge?.fontFamily, AppFonts.body);
     expect(theme.textTheme.bodyMedium?.fontFamily, AppFonts.body);
     expect(theme.textTheme.bodySmall?.fontFamily, AppFonts.body);
-    expect(theme.textTheme.labelLarge?.fontFamily, AppFonts.mono);
-    expect(theme.textTheme.labelMedium?.fontFamily, AppFonts.mono);
-    expect(theme.textTheme.labelSmall?.fontFamily, AppFonts.mono);
+    expect(theme.textTheme.labelLarge?.fontFamily, AppFonts.headline);
+    expect(theme.textTheme.labelMedium?.fontFamily, AppFonts.body);
+    expect(theme.textTheme.labelSmall?.fontFamily, AppFonts.body);
     expect(
-      theme.textTheme.labelLarge?.fontFeatures,
+      theme.textTheme.labelSmall?.fontFeatures,
       contains(const FontFeature.tabularFigures()),
     );
   });

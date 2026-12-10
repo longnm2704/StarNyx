@@ -315,7 +315,7 @@ class _MetaRow extends StatelessWidget {
                   ],
                 ),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontFamily: AppFonts.mono,
+                  fontFamily: AppFonts.body,
                   fontFeatures: AppFonts.tabularFigures,
                   color: AppColors.textSecondary,
                 ),
@@ -391,7 +391,7 @@ class _ReflectionCard extends StatelessWidget {
                   value: Text(
                     formatSleepMinutes(sleep),
                     style: _valueStyle(context)?.copyWith(
-                      fontFamily: AppFonts.mono,
+                      fontFamily: AppFonts.headline,
                       fontFeatures: AppFonts.tabularFigures,
                     ),
                   ),
@@ -608,7 +608,7 @@ class _StreakSection extends StatelessWidget {
                             TextSpan(
                               text: '$streak',
                               style: theme.textTheme.headlineSmall?.copyWith(
-                                fontFamily: AppFonts.mono,
+                                fontFamily: AppFonts.headline,
                                 fontFeatures: AppFonts.tabularFigures,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,

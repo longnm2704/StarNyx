@@ -242,7 +242,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                           context.locale.toLanguageTag(),
                         ),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          fontFamily: AppFonts.mono,
+                          fontFamily: AppFonts.body,
                           fontFeatures: AppFonts.tabularFigures,
                           letterSpacing: 0.6,
                           color: AppColors.textSecondary,
@@ -373,7 +373,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                     : formatSleepMinutes(_sleepMinutes!),
                               ),
                               labelStyle: theme.textTheme.labelMedium?.copyWith(
-                                fontFamily: AppFonts.mono,
+                                fontFamily: AppFonts.body,
                                 fontFeatures: AppFonts.tabularFigures,
                                 color: AppColors.textPrimary,
                               ),
@@ -407,7 +407,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                 label: Text('#$tag'),
                                 labelStyle: theme.textTheme.labelMedium
                                     ?.copyWith(
-                                      fontFamily: AppFonts.mono,
+                                      fontFamily: AppFonts.body,
                                       color: AppColors.textPrimary,
                                     ),
                                 deleteButtonTooltipMessage:

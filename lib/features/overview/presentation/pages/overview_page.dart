@@ -321,7 +321,7 @@ class _HeroCard extends StatelessWidget {
                         },
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontFamily: AppFonts.mono,
+                        fontFamily: AppFonts.body,
                         color: AppColors.textSecondary,
                         letterSpacing: 0.5,
                       ),
@@ -546,7 +546,7 @@ class _HeatmapLegend extends StatelessWidget {
         Text(
           'overview.legend_low'.tr(),
           style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.mono,
+            fontFamily: AppFonts.body,
             color: AppColors.textSecondary,
             letterSpacing: 1.1,
           ),
@@ -570,7 +570,7 @@ class _HeatmapLegend extends StatelessWidget {
         Text(
           'overview.legend_high'.tr(),
           style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.mono,
+            fontFamily: AppFonts.body,
             color: AppColors.textSecondary,
             letterSpacing: 1.1,
           ),
@@ -774,7 +774,7 @@ class _HabitRow extends StatelessWidget {
               Text(
                 '$pct%',
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontFamily: AppFonts.mono,
+                  fontFamily: AppFonts.body,
                   fontWeight: FontWeight.w600,
                   color: accent,
                 ),

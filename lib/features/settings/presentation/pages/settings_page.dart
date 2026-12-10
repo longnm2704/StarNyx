@@ -306,7 +306,7 @@ class _Header extends StatelessWidget {
         Text(
           'settings.subtitle'.tr().toUpperCase(),
           style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.mono,
+            fontFamily: AppFonts.body,
             letterSpacing: 1.1,
             color: AppColors.textSecondary,
           ),
@@ -494,7 +494,7 @@ class _SettingsRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        fontFamily: AppFonts.mono,
+                        fontFamily: AppFonts.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
                       ),
@@ -547,7 +547,7 @@ class _MonoPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          fontFamily: AppFonts.mono,
+          fontFamily: AppFonts.body,
           color: AppColors.textPrimary,
         ),
       ),
@@ -599,7 +599,7 @@ class _Footer extends StatelessWidget {
           'settings.footer_made_with'.tr(),
           textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.mono,
+            fontFamily: AppFonts.body,
             color: AppColors.textTertiary,
           ),
         ),

@@ -646,7 +646,7 @@ Tick `[x]` when an issue is done.
     - `AppTheme` `ColorScheme` is rebuilt from these tokens (primary gold, secondary lavender, tertiary ice, error rose, surface tiers); scaffold background `#070A17`.
     - Obsidian Lumina tokens with no Nocturne counterpart (`secondary #06B6D4`, `tertiary #F59E0B`, `violet`, `primaryGlow*`, emerald confirm buttons from commit 70e94a7) are removed; `flutter analyze` has no references left.
 
-- [ ] **STX-N002**: Typography: Space Grotesk headings + Inter body
+- [x] **STX-N002**: Typography: Space Grotesk headings + Inter body
   - _Must-have · kind:setup · depends on: STX-N001_
   - Files: `pubspec.yaml`, `assets/fonts/`, `lib/core/constants/app_fonts.dart`, `lib/app/theme/app_theme.dart`
   - Acceptance criteria:

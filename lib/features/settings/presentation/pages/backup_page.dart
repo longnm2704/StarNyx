@@ -659,7 +659,7 @@ class _StorageCard extends StatelessWidget {
                   formatBytes(stats.bytes),
                   key: const Key('backup-storage-size'),
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontFamily: AppFonts.mono,
+                    fontFamily: AppFonts.headline,
                     fontWeight: FontWeight.w600,
                     fontFeatures: AppFonts.tabularFigures,
                   ),
@@ -777,7 +777,7 @@ class _StatTile extends StatelessWidget {
             Text(
               count?.toString() ?? '–',
               style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: AppFonts.mono,
+                fontFamily: AppFonts.headline,
                 fontWeight: FontWeight.w600,
                 fontFeatures: AppFonts.tabularFigures,
               ),

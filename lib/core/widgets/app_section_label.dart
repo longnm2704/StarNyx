@@ -31,7 +31,7 @@ class AppSectionLabel extends StatelessWidget {
 
   static TextStyle? style(BuildContext context) =>
       Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontFamily: AppFonts.mono,
+        fontFamily: AppFonts.body,
         fontWeight: FontWeight.w600,
         letterSpacing: 1.1,
         color: AppColors.textSecondary,

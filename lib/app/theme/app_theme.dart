@@ -16,14 +16,14 @@ abstract final class AppTheme {
         fontSize: 16,
       ),
       pickerTextStyle: TextStyle(
-        fontFamily: AppFonts.mono,
+        fontFamily: AppFonts.headline,
         color: AppColors.textPrimary,
         fontSize: 21,
         fontWeight: FontWeight.w500,
         fontFeatures: AppFonts.tabularFigures,
       ),
       dateTimePickerTextStyle: TextStyle(
-        fontFamily: AppFonts.mono,
+        fontFamily: AppFonts.headline,
         color: AppColors.textPrimary,
         fontSize: 21,
         fontWeight: FontWeight.w500,
@@ -70,68 +70,92 @@ abstract final class AppTheme {
 
     const headline = AppFonts.headline;
     const body = AppFonts.body;
-    const mono = AppFonts.mono;
 
-    // Every slot the app reads must be listed here: an unlisted slot falls
-    // back to Material's default (platform) font instead of the bundled ones.
+    // Nocturne type scale (STX-N002). Every slot the app reads must be listed
+    // here: an unlisted slot falls back to Material's default (platform) font.
     const textTheme = TextTheme(
-      displaySmall: TextStyle(
+      // Display year ("2026" on Home).
+      displayLarge: TextStyle(
+        fontFamily: headline,
+        color: AppColors.textPrimary,
+        fontSize: 44,
+        fontWeight: FontWeight.w700,
+        height: 1.0,
+        letterSpacing: -1.5,
+        fontFeatures: AppFonts.tabularFigures,
+      ),
+      // Onboarding headline.
+      displayMedium: TextStyle(
         fontFamily: headline,
         color: AppColors.textPrimary,
         fontSize: 36,
         fontWeight: FontWeight.w700,
-        height: 44 / 36,
-        letterSpacing: -0.72, // -0.02em
+        height: 1.1,
+        letterSpacing: -1,
+      ),
+      // Page title (Tổng quan, Nhật ký, Cài đặt, Chòm sao của bạn).
+      displaySmall: TextStyle(
+        fontFamily: headline,
+        color: AppColors.textPrimary,
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        height: 1.15,
+        letterSpacing: -0.8,
       ),
       headlineLarge: TextStyle(
         fontFamily: headline,
         color: AppColors.textPrimary,
         fontSize: 28,
         fontWeight: FontWeight.w700,
-        height: 34 / 28,
-        letterSpacing: -0.56, // -0.02em
+        height: 1.2,
+        letterSpacing: -0.56,
       ),
+      // Ring value.
       headlineMedium: TextStyle(
         fontFamily: headline,
         color: AppColors.textPrimary,
         fontSize: 24,
-        fontWeight: FontWeight.w600,
-        height: 30 / 24,
-        letterSpacing: -0.48, // -0.02em
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        fontFeatures: AppFonts.tabularFigures,
       ),
+      // Metric (stat cards).
       headlineSmall: TextStyle(
+        fontFamily: headline,
+        color: AppColors.textPrimary,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        fontFeatures: AppFonts.tabularFigures,
+      ),
+      // Secondary metric (Overview ring card).
+      titleLarge: TextStyle(
         fontFamily: headline,
         color: AppColors.textPrimary,
         fontSize: 20,
         fontWeight: FontWeight.w600,
-        height: 26 / 20,
-        letterSpacing: -0.2, // -0.01em
+        height: 1.25,
+        fontFeatures: AppFonts.tabularFigures,
       ),
-      titleLarge: TextStyle(
-        fontFamily: body,
-        color: AppColors.textPrimary,
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        height: 24 / 18,
-      ),
+      // Card title.
       titleMedium: TextStyle(
-        fontFamily: body,
+        fontFamily: headline,
         color: AppColors.textPrimary,
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        height: 22 / 16,
+        height: 1.35,
       ),
       titleSmall: TextStyle(
         fontFamily: body,
         color: AppColors.textPrimary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        height: 20 / 14,
+        height: 1.4,
       ),
       bodyLarge: TextStyle(
         fontFamily: body,
         color: AppColors.textSecondary,
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.5,
       ),
@@ -140,51 +164,50 @@ abstract final class AppTheme {
         color: AppColors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        height: 1.43,
-      ),
-      bodySmall: TextStyle(
-        fontFamily: body,
-        color: AppColors.textTertiary,
-        fontSize: 12,
-        fontWeight: FontWeight.w400,
         height: 1.5,
       ),
-      labelLarge: TextStyle(
-        fontFamily: mono,
-        color: AppColors.textPrimary,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        height: 16 / 12,
-        letterSpacing: 0.48, // 0.04em
-        fontFeatures: AppFonts.tabularFigures,
+      // Caption.
+      bodySmall: TextStyle(
+        fontFamily: body,
+        color: AppColors.textSecondary,
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
       ),
+      // Button label (Material buttons read labelLarge).
+      labelLarge: TextStyle(
+        fontFamily: headline,
+        color: AppColors.textPrimary,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.25,
+      ),
+      // Small.
       labelMedium: TextStyle(
-        fontFamily: mono,
+        fontFamily: body,
         color: AppColors.textSecondary,
         fontSize: 12,
         fontWeight: FontWeight.w500,
-        height: 16 / 12,
-        letterSpacing: 0.48, // 0.04em
+        height: 1.35,
         fontFeatures: AppFonts.tabularFigures,
       ),
+      // Section label (overline); callers uppercase the text.
       labelSmall: TextStyle(
-        fontFamily: mono,
-        color: AppColors.textTertiary,
-        fontSize: 10,
-        fontWeight: FontWeight.w500,
-        height: 14 / 10,
-        letterSpacing: 0.6, // 0.06em
+        fontFamily: body,
+        color: AppColors.textSecondary,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        height: 1.35,
+        letterSpacing: 0.6,
         fontFeatures: AppFonts.tabularFigures,
       ),
     );
 
-    // `labelLarge` stays mono for overlines; Material buttons read it for
-    // their labels, so the button themes below swap in the body font.
     const buttonLabel = TextStyle(
-      fontFamily: body,
-      fontSize: 15,
+      fontFamily: headline,
+      fontSize: 16,
       fontWeight: FontWeight.w600,
-      height: 20 / 15,
+      height: 1.25,
     );
     const pill = StadiumBorder();
     const hairline = BorderSide(color: AppColors.borderSubtle);
@@ -402,7 +425,7 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontFamily: mono,
+            fontFamily: body,
             fontSize: 10,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.6,
