@@ -317,9 +317,9 @@
     "picker": {
       "step": "STEP 2/3",
       "overline_step": "STEP 2 OF 3",
-      "overline_label": "Lay the foundation",
-      "title": "Start simple",
-      "subtitle": "Pick 1 to 3 starter habits to build a steady rhythm. You can fine-tune every goal later.",
+      "overline_label": "Pick habits",
+      "title": "Start gently",
+      "subtitle": "Pick 1 to 3 habits to begin. You can change them any time.",
       "category_all": "All",
       "category_health": "Health",
       "category_mind": "Mind",
@@ -378,10 +378,10 @@
     "reminder": {
       "step": "STEP 3/3",
       "overline_step": "STEP 3 OF 3",
-      "overline_label": "Activate your routine",
-      "title_lead": "Reminders that fit your ",
-      "title_emphasis": "natural rhythm",
-      "subtitle": "A gentle daily nudge so you never miss the promise you made to yourself.",
+      "overline_label": "Reminders",
+      "title_lead": "A gentle nudge ",
+      "title_emphasis": "each day",
+      "subtitle": "One quiet reminder a day. Change the time or turn it off in Settings.",
       "selected_count": {
         "one": "{} HABIT SELECTED",
         "other": "{} HABITS SELECTED"
@@ -397,19 +397,17 @@
       "earlier": "15 minutes earlier",
       "later": "15 minutes later",
       "apply_all": "Apply to all",
-      "cta": "Begin your routine",
+      "cta": "Start",
       "footer": "You can adjust or turn off notifications any time in Settings.",
       "create_error": "Could not create your habits. Nothing was saved, please try again.",
       "skip": "Skip reminders"
     },
     "complete": {
-      "overline": "ALL SET · READY TO BEGIN",
-      "title_lead": "Ready to ",
-      "title_emphasis": "begin.",
-      "subtitle": "Your first habits are ready. Light your first star today, then keep going day by day to fill in your own 365-day picture.",
-      "commitment": "YOUR STARTING COMMITMENT",
-      "ready": "Ready",
-      "quote": "“Discipline is not a cage, but the bridge to real freedom.”",
+      "overline": "ALL SET",
+      "title_lead": "You are ",
+      "title_emphasis": "ready",
+      "subtitle": "Light your first star today. On the days you show up, your sign lights up.",
+      "commitment": "YOUR HABITS",
       "cta": "Go to home screen",
       "footer": "Every setting can be adjusted any time in Settings"
     }

@@ -72,12 +72,12 @@ void main() {
     await render(tester);
 
     await tapVisible(tester, find.byKey(const Key('onboarding-start')));
-    expect(find.text('Start simple'), findsOneWidget);
+    expect(find.text('Start gently'), findsOneWidget);
     expect(finished, 0);
 
     await tester.tap(find.byKey(const Key('onboarding-back')));
     await tester.pumpAndSettle();
-    expect(find.text('Start simple'), findsNothing);
+    expect(find.text('Start gently'), findsNothing);
     expect(find.byKey(const Key('onboarding-start')), findsOneWidget);
   });
 
@@ -124,6 +124,6 @@ void main() {
     await render(tester, textScale: 2);
     await tapVisible(tester, find.byKey(const Key('onboarding-start')));
 
-    expect(find.text('Start simple'), findsOneWidget);
+    expect(find.text('Start gently'), findsOneWidget);
   });
 }

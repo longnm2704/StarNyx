@@ -83,7 +83,7 @@ void main() {
   testWidgets('continue is disabled with nothing selected', (tester) async {
     await render(tester);
 
-    expect(find.text('Start simple'), findsOneWidget);
+    expect(find.text('Start gently'), findsOneWidget);
     expect(find.text('SELECTED: 0 / 3 HABITS'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNull);
   });
@@ -96,7 +96,7 @@ void main() {
     expect(continueButton(tester).onPressed, isNotNull);
 
     await tapTemplate(tester, 'sleep');
-    expect(find.text('Continue setup (2) →'), findsOneWidget);
+    expect(find.text('Continue setup (2)'), findsOneWidget);
 
     await tapTemplate(tester, 'sleep');
     expect(find.text('SELECTED: 1 / 3 HABITS'), findsOneWidget);

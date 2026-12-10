@@ -77,12 +77,12 @@ void main() {
   testWidgets('renders the created habits', (tester) async {
     await render(tester);
 
-    expect(find.text('ALL SET · READY TO BEGIN'), findsOneWidget);
-    expect(find.text('Ready to begin.', findRichText: true), findsOneWidget);
+    expect(find.text('ALL SET'), findsOneWidget);
+    expect(find.text('You are ready', findRichText: true), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Sleep early'), 200);
     expect(find.text('Drink water'), findsOneWidget);
-    expect(find.text('06:30 · Daily · Every morning'), findsOneWidget);
-    expect(find.text('22:15 · Daily'), findsOneWidget);
+    expect(find.text('06:30'), findsOneWidget);
+    expect(find.text('22:15'), findsOneWidget);
   });
 
   testWidgets('CTA finishes; system back also finishes, never undoes', (

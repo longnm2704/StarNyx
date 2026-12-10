@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
@@ -77,7 +76,16 @@ class OnboardingCompletePage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  const _Hero(),
+                  Center(
+                    child: ExcludeSemantics(
+                      child: ZodiacWheel(
+                        size: 200,
+                        highlighted: habits.isEmpty
+                            ? 'pisces'
+                            : habits.first.icon,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   Text.rich(
                     TextSpan(
@@ -90,9 +98,7 @@ class OnboardingCompletePage extends StatelessWidget {
                       ],
                     ),
                     textAlign: TextAlign.center,
-                    style: textTheme.headlineLarge?.copyWith(
-                      fontSize: AppFonts.onboardingTitleSize,
-                    ),
+                    style: textTheme.displayMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
@@ -102,12 +108,10 @@ class OnboardingCompletePage extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _CommitmentCard(habits: habits),
-                  const SizedBox(height: AppSpacing.md),
-                  const _Quote(),
                   const SizedBox(height: AppSpacing.lg),
                   AppPrimaryButton(
                     key: const Key('onboarding-complete-done'),
-                    label: '${'onboarding.complete.cta'.tr()} →',
+                    label: 'onboarding.complete.cta'.tr(),
                     onPressed: onDone,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -126,81 +130,8 @@ class OnboardingCompletePage extends StatelessWidget {
   }
 }
 
-/// Concentric circles around a leaf, ringed by an emerald→amber sweep.
-class _Hero extends StatelessWidget {
-  const _Hero();
-
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: 180,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            Container(
-              width: 176,
-              height: 176,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.surfaceLevel1,
-                border: Border.all(color: AppColors.borderSubtle),
-              ),
-            ),
-            Container(
-              width: 112,
-              height: 112,
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(
-                  colors: <Color>[
-                    AppColors.primary,
-                    AppColors.primary,
-                    AppColors.primary,
-                  ],
-                ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(color: AppColors.primarySoft, blurRadius: 32),
-                ],
-              ),
-              child: Container(
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.background,
-                ),
-                alignment: Alignment.center,
-                child: const AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedLeaf01,
-                  color: AppColors.primary,
-                  size: 44,
-                ),
-              ),
-            ),
-            Align(
-              alignment: const Alignment(-0.45, 0.85),
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.track,
-                ),
-                alignment: Alignment.center,
-                child: const AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedCheckmarkBadge01,
-                  color: AppColors.primary,
-                  size: 16,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
+/// "Your habits": one 52px row per created habit with its glyph and the
+/// reminder time.
 class _CommitmentCard extends StatelessWidget {
   const _CommitmentCard({required this.habits});
 
@@ -209,133 +140,65 @@ class _CommitmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-
-    return AppCard(
-      radius: AppRadius.sheet,
-      child: Column(
-        children: <Widget>[
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'onboarding.complete.commitment'.tr(),
+          style: textTheme.labelSmall,
+        ),
+        const SizedBox(height: 10),
+        Material(
+          color: AppColors.surfaceLevel1,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.group),
+          ),
+          child: Column(
             children: <Widget>[
-              const AppIcon(
-                icon: HugeIconsStrokeRounded.strokeRoundedShieldCheck,
-                color: AppColors.primary,
-                size: 18,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  'onboarding.complete.commitment'.tr(),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Text(
-                  'onboarding.complete.ready'.tr(),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          for (final habit in habits) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            _HabitRow(habit: habit),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _HabitRow extends StatelessWidget {
-  const _HabitRow({required this.habit});
-
-  final StarNyx habit;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final details = <String>[
-      ?habit.reminderTime,
-      'onboarding.reminder.daily'.tr(),
-      ?habit.description,
-    ].join(' · ');
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.hero),
-      ),
-      child: Row(
-        children: <Widget>[
-          OnboardingSymbolTile(
-            symbol: habit.icon,
-            color: starnyxColorFromHex(habit.color),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(habit.title, style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  details,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    fontFeatures: AppFonts.tabularFigures,
+              for (final (i, habit) in habits.indexed) ...<Widget>[
+                if (i > 0)
+                  const Divider(height: 1, color: AppColors.borderSubtle),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        AppIcon(
+                          icon: HabitSymbols.iconFor(habit.icon),
+                          color: starnyxColorFromHex(habit.color),
+                          size: 20,
+                          strokeWidth: 2,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            habit.title,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (habit.reminderTime case final time?)
+                          Text(
+                            time,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontFeatures: AppFonts.tabularFigures,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.xs),
-          const AppIcon(
-            icon: HugeIconsStrokeRounded.strokeRoundedCheckmarkCircle02,
-            color: AppColors.primary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Quote extends StatelessWidget {
-  const _Quote();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const AppIcon(
-            icon: HugeIconsStrokeRounded.strokeRoundedQuoteDown,
-            color: AppColors.primary,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              'onboarding.complete.quote'.tr(),
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -317,9 +317,9 @@
     "picker": {
       "step": "ステップ 2/3",
       "overline_step": "ステップ 2 / 3",
-      "overline_label": "土台づくり",
-      "title": "シンプルに始める",
-      "subtitle": "テンプレートから1〜3個の習慣を選んで、良いリズムを作りましょう。目標はあとからいつでも調整できます。",
+      "overline_label": "習慣をえらぶ",
+      "title": "ゆっくり始めよう",
+      "subtitle": "まずは1〜3個の習慣を選びましょう。あとからいつでも変えられます。",
       "category_all": "すべて",
       "category_health": "健康",
       "category_mind": "こころ",
@@ -378,10 +378,10 @@
     "reminder": {
       "step": "ステップ 3/3",
       "overline_step": "ステップ 3 / 3",
-      "overline_label": "習慣をはじめる",
-      "title_lead": "リマインダーは",
-      "title_emphasis": "自分のリズムで",
-      "subtitle": "毎日のやさしいリマインダーで、自分との約束を忘れずに続けられます。",
+      "overline_label": "リマインダー",
+      "title_lead": "毎日 ",
+      "title_emphasis": "そっとお知らせ",
+      "subtitle": "1日1回の静かなリマインダー。時間の変更やオフは設定から。",
       "selected_count": {
         "one": "選択した習慣: {}件",
         "other": "選択した習慣: {}件"
@@ -397,19 +397,17 @@
       "earlier": "15分早く",
       "later": "15分遅く",
       "apply_all": "すべてに適用",
-      "cta": "習慣をはじめる",
+      "cta": "はじめる",
       "footer": "通知は設定からいつでも調整・オフにできます。",
       "create_error": "習慣を作成できませんでした。何も保存されていません。もう一度お試しください。",
       "skip": "リマインダーなし"
     },
     "complete": {
-      "overline": "完了 · はじめる準備ができました",
-      "title_lead": "さあ、",
-      "title_emphasis": "はじめましょう。",
-      "subtitle": "最初の習慣の準備ができました。今日最初の星をともして、一日ずつあなただけの365日を描いていきましょう。",
-      "commitment": "はじめの約束",
-      "ready": "準備完了",
-      "quote": "「規律は束縛ではなく、本当の自由へとつながる橋である。」",
+      "overline": "準備完了",
+      "title_lead": "準備が",
+      "title_emphasis": "できました",
+      "subtitle": "今日、最初の星を灯しましょう。できた日には、あなたの星座が灯ります。",
+      "commitment": "あなたの習慣",
       "cta": "ホーム画面へ",
       "footer": "設定はいつでも「設定」から変更できます"
     }

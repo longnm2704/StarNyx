@@ -28,26 +28,27 @@ class OnboardingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xxs,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        AppSpacing.pageTop,
+        AppSpacing.pageHorizontal,
+        0,
       ),
       child: Row(
         children: <Widget>[
-          IconButton(
+          AppCircleIconButton(
             key: const Key('onboarding-back'),
+            icon: HugeIconsStrokeRounded.strokeRoundedArrowLeft01,
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: onBack,
-            icon: const AppIcon(
-              icon: HugeIconsStrokeRounded.strokeRoundedArrowLeft01,
-              color: AppColors.textPrimary,
-            ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               step,
-              style: Theme.of(context).textTheme.labelLarge,
+              style: textTheme.labelSmall,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -55,13 +56,14 @@ class OnboardingHeader extends StatelessWidget {
             child: TextButton(
               key: const Key('onboarding-skip'),
               onPressed: onSkip,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                textStyle: textTheme.bodyMedium,
+              ),
               child: Text(
                 skipLabel ?? 'onboarding.skip'.tr(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
               ),
             ),
           ),
@@ -71,7 +73,7 @@ class OnboardingHeader extends StatelessWidget {
   }
 }
 
-/// Emerald status dot followed by a mono label.
+/// Gold status dot followed by a label.
 class OnboardingDotLabel extends StatelessWidget {
   const OnboardingDotLabel({required this.child, super.key});
 
@@ -110,14 +112,19 @@ class OnboardingSymbolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 48,
-      height: 48,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(AppRadius.tile),
       ),
       alignment: Alignment.center,
-      child: AppIcon(icon: HabitSymbols.iconFor(symbol), color: color),
+      child: AppIcon(
+        icon: HabitSymbols.iconFor(symbol),
+        color: color,
+        size: 22,
+        strokeWidth: 2,
+      ),
     );
   }
 }

@@ -180,14 +180,31 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
                       style: textTheme.labelMedium,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    for (final template in widget.templates) ...<Widget>[
-                      _ReminderRow(
-                        template: template,
-                        time: _times[template.id]!,
-                        onEdit: () => _pickTime(template),
+                    // One 52px row per habit, grouped like the form settings.
+                    Material(
+                      color: AppColors.surfaceLevel1,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.group),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
+                      child: Column(
+                        children: <Widget>[
+                          for (final (i, template)
+                              in widget.templates.indexed) ...<Widget>[
+                            if (i > 0)
+                              const Divider(
+                                height: 1,
+                                color: AppColors.borderSubtle,
+                              ),
+                            _ReminderRow(
+                              template: template,
+                              time: _times[template.id]!,
+                              onEdit: () => _pickTime(template),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     _SharedTimeCard(
                       time: _sharedTime,
@@ -264,6 +281,7 @@ String _daypartKey(String time) {
   return 'onboarding.reminder.evening';
 }
 
+/// Sign glyph, title and the reminder time; tapping opens the time picker.
 class _ReminderRow extends StatelessWidget {
   const _ReminderRow({
     required this.template,
@@ -280,60 +298,53 @@ class _ReminderRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final accent = starnyxColorFromHex(template.colorHex);
 
-    return Container(
+    return Semantics(
       key: Key('onboarding-reminder-${template.id}'),
-      padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLevel2,
-        borderRadius: BorderRadius.circular(AppRadius.hero),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Row(
-        children: <Widget>[
-          OnboardingSymbolTile(symbol: template.symbol, color: accent),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      button: true,
+      label: 'onboarding.reminder.edit_time'.tr(),
+      child: InkWell(
+        key: Key('onboarding-reminder-edit-${template.id}'),
+        onTap: onEdit,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
               children: <Widget>[
-                Text(template.titleKey.tr(), style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xxs),
-                Row(
-                  children: <Widget>[
-                    AppIcon(
-                      icon: HugeIconsStrokeRounded.strokeRoundedClock01,
-                      color: accent,
-                      size: 14,
+                AppIcon(
+                  icon: HabitSymbols.iconFor(template.symbol),
+                  color: accent,
+                  size: 20,
+                  strokeWidth: 2,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    template.titleKey.tr(),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textPrimary,
                     ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Flexible(
-                      child: Text(
-                        'onboarding.reminder.time_label'.tr(
-                          args: <String>[time, _daypartKey(time).tr()],
-                        ),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontFeatures: AppFonts.tabularFigures,
-                        ),
-                      ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(
+                  child: Text(
+                    'onboarding.reminder.time_label'.tr(
+                      args: <String>[time, _daypartKey(time).tr()],
                     ),
-                  ],
+                    textAlign: TextAlign.end,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontFeatures: AppFonts.tabularFigures,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          IconButton(
-            key: Key('onboarding-reminder-edit-${template.id}'),
-            tooltip: 'onboarding.reminder.edit_time'.tr(),
-            onPressed: onEdit,
-            style: IconButton.styleFrom(backgroundColor: AppColors.track),
-            icon: const AppIcon(
-              icon: HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
-              color: AppColors.textSecondary,
-              size: 18,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -937,7 +937,7 @@ Tick `[x]` when an issue is done.
     - CTA pinned at the bottom: gold 56 px "Bắt đầu chòm sao đầu tiên", which goes to the template picker. The existing "restore from backup" entry is kept as a secondary text button under the CTA if it exists today.
     - Fits 320×568 at 1.0 scale: the wheel scales down (min 200 px) before any text is clipped.
 
-- [ ] **STX-N017**: Restyle onboarding template picker, reminder and complete pages
+- [x] **STX-N017**: Restyle onboarding template picker, reminder and complete pages
   - _Should-have · kind:polish · depends on: STX-N005, STX-N016_
   - Design: no dedicated mockup. Derive from `06_habit_form.png` (tiles, rows), `02_habit_list.png` (cards) and `08_onboarding_welcome.png` (header, CTA).
   - Files: `onboarding_template_picker_page.dart`, `onboarding_reminder_page.dart`, `onboarding_complete_page.dart`

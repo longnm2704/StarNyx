@@ -195,30 +195,25 @@ class _TemplateCard extends StatelessWidget {
         key: Key('onboarding-template-${template.id}'),
         duration: AppDurations.fast,
         decoration: BoxDecoration(
-          color: AppColors.surfaceLevel2,
-          borderRadius: BorderRadius.circular(AppRadius.hero),
+          color: selected ? AppColors.surfaceActive : AppColors.surfaceLevel1,
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             color: selected
-                ? AppColors.primary.withValues(alpha: 0.4)
+                ? accent.withValues(alpha: 0.4)
                 : AppColors.borderSubtle,
           ),
-          boxShadow: selected
-              ? const <BoxShadow>[
-                  BoxShadow(color: AppColors.primarySoft, blurRadius: 24),
-                ]
-              : null,
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.hero),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             onTap: onTap,
             child: Padding(
-              padding: AppSpacing.cardPadding,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               child: Row(
                 children: <Widget>[
                   OnboardingSymbolTile(symbol: template.symbol, color: accent),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,35 +231,10 @@ class _TemplateCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xxs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: accent.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
-                                ),
-                              ),
-                              child: Text(
-                                template.tagKey.tr(),
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: accent,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '· ${template.durationKey.tr()}',
-                              style: textTheme.labelMedium,
-                            ),
-                          ],
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          '${template.tagKey.tr()} · ${template.durationKey.tr()}',
+                          style: textTheme.labelMedium,
                         ),
                       ],
                     ),
@@ -366,10 +336,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceLevel1,
-        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-      ),
+      decoration: const BoxDecoration(color: AppColors.background),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
@@ -390,9 +357,7 @@ class _Footer extends StatelessWidget {
                     'onboarding.picker.selected_count'.tr(
                       args: <String>['$count', '$onboardingMaxTemplates'],
                     ),
-                    style: textTheme.labelMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
+                    style: textTheme.labelSmall,
                   ),
                 ),
                 Text(
@@ -406,8 +371,7 @@ class _Footer extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             AppPrimaryButton(
               key: const Key('onboarding-continue'),
-              label:
-                  '${'onboarding.picker.continue'.tr(args: <String>['$count'])} →',
+              label: 'onboarding.picker.continue'.tr(args: <String>['$count']),
               onPressed: onContinue,
             ),
           ],
