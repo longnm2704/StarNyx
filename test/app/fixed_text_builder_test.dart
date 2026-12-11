@@ -23,4 +23,24 @@ void main() {
     expect(data.textScaler, TextScaler.noScaling);
     expect(data.boldText, isFalse);
   });
+
+  testWidgets('tapping outside a text field closes the keyboard', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        actions: appActions,
+        home: const Scaffold(
+          body: Column(children: <Widget>[TextField(), SizedBox(height: 300)]),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tapAt(const Offset(200, 400));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }

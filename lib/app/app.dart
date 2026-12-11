@@ -38,6 +38,7 @@ class StarNyxApp extends StatelessWidget {
       localizationsDelegates: context.localizationDelegates,
       onGenerateTitle: (BuildContext context) => 'app.title'.tr(),
       builder: fixedTextBuilder,
+      actions: appActions,
     );
   }
 }
@@ -50,3 +51,12 @@ Widget fixedTextBuilder(BuildContext context, Widget? child) => MediaQuery(
   ).copyWith(textScaler: TextScaler.noScaling, boldText: false),
   child: child!,
 );
+
+/// Tapping outside a text field closes the keyboard on every platform
+/// (Flutter only does it for mouse input by default).
+final Map<Type, Action<Intent>> appActions = <Type, Action<Intent>>{
+  ...WidgetsApp.defaultActions,
+  EditableTextTapOutsideIntent: CallbackAction<EditableTextTapOutsideIntent>(
+    onInvoke: (intent) => intent.focusNode.unfocus(),
+  ),
+};
