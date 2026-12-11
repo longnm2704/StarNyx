@@ -14,6 +14,7 @@ import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart'
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
 import 'package:starnyx/features/settings/presentation/delete_all_flow.dart';
 import 'package:starnyx/features/settings/presentation/storage_summary.dart';
+import 'package:starnyx/features/settings/presentation/widgets/language_sheet.dart';
 import 'package:starnyx/features/settings/presentation/pages/about_page.dart';
 import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
 
@@ -145,7 +146,19 @@ class _SettingsPageState extends State<SettingsPage> {
               builder: (context, state) => _SettingsContent(
                 state: state,
                 version: _version,
-                onLanguageTap: () => _showLanguagePicker(context),
+                onLanguageTap: () => showLanguageSheet(
+                  context,
+                  habit: state.activeHabit,
+                  streak: state.currentStreak,
+                  recentLit: state.recentLit,
+                  // Scheduled reminder copy must follow the new language
+                  // (the translator set at app start reads the new locale).
+                  onApply: (locale) async {
+                    await context.setLocale(locale);
+                    await serviceLocator<SyncNotificationsUseCase>()
+                        .rebuildAllFromLocalData();
+                  },
+                ),
                 onRemindersChanged: _onRemindersChanged,
                 onBackupTap: () =>
                     _push((onBack) => BackupPage(onBack: onBack)),
@@ -160,43 +173,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-}
-
-// Language names stay in their own language so users can always find theirs.
-const _languages = <String, ({String name, String flag})>{
-  'en': (name: 'English', flag: 'assets/icons/us.png'),
-  'vi': (name: 'Tiếng Việt', flag: 'assets/icons/vn.png'),
-  'ja': (name: '日本語', flag: 'assets/icons/jp.png'),
-};
-
-Future<void> _showLanguagePicker(BuildContext context) {
-  return showAppSheet<void>(
-    context: context,
-    key: const Key('settings-language-picker'),
-    useRootNavigator: true,
-    title: 'settings.language_label'.tr(),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final locale in context.supportedLocales) ...<Widget>[
-          _LanguageOption(
-            label: _languages[locale.languageCode]?.name ?? locale.languageCode,
-            flagAsset: _languages[locale.languageCode]?.flag,
-            selected: locale == context.locale,
-            onTap: () async {
-              Navigator.of(context, rootNavigator: true).pop();
-              await context.setLocale(locale);
-              // Scheduled reminder copy must follow the new language
-              // (the translator set at app start reads the new locale).
-              await serviceLocator<SyncNotificationsUseCase>()
-                  .rebuildAllFromLocalData();
-            },
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
-      ],
-    ),
-  );
 }
 
 class _SettingsContent extends StatelessWidget {
@@ -271,7 +247,7 @@ class _SettingsContent extends StatelessWidget {
               key: const Key('settings-language-row'),
               title: 'settings.language_label'.tr(),
               value:
-                  _languages[context.locale.languageCode]?.name ??
+                  languageOptions[context.locale.languageCode]?.name ??
                   context.locale.languageCode,
               onTap: onLanguageTap,
             ),
@@ -657,68 +633,6 @@ class _StorageRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({
-    required this.label,
-    required this.flagAsset,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String? flagAsset;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.surfaceLevel2 : AppColors.surfaceLevel1,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.borderSubtle,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Row(
-            children: <Widget>[
-              SizedBox.square(
-                dimension: 32,
-                child: flagAsset == null
-                    ? const AppIcon(
-                        icon: HugeIconsStrokeRounded.strokeRoundedLanguages,
-                        color: AppColors.textSecondary,
-                      )
-                    : Image.asset(flagAsset!, fit: BoxFit.cover),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              if (selected)
-                const AppIcon(
-                  icon: HugeIconsStrokeRounded.strokeRoundedCircleCheck,
-                  color: AppColors.primary,
-                  size: 22,
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }

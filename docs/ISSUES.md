@@ -1040,7 +1040,7 @@ Tick `[x]` when an issue is done.
       - import: a wrong passphrase shows the error and keeps the sheet open; the unencrypted path skips the field;
       - About shows the version from a mocked `PackageInfo`.
 
-- [ ] **STX-N028**: Language picker sheet with live preview
+- [x] **STX-N028**: Language picker sheet with live preview
   - _Should-have · kind:feature · depends on: STX-N003, STX-N004_
   - Design: `18_language_sheet.png` (current language), `18b_language_sheet_preview_en.png` (another language picked), `LanguageSheet.dc.html` (interactive on the canvas)
   - Files: `settings_page.dart` (`_showLanguagePicker`, `_LanguageOption` → new `language_sheet.dart`), `lib/core/widgets/app_sheet.dart`

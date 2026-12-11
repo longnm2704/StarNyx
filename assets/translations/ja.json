@@ -260,7 +260,12 @@
     "backup_show_password": "パスワードを表示",
     "backup_hide_password": "パスワードを隠す",
     "backup_encrypted_tag": "暗号化済み",
-    "backup_import_unlock": "解除して読み込む"
+    "backup_import_unlock": "解除して読み込む",
+    "language_sheet_subtitle": "アプリとリマインダーにすぐ反映されます。",
+    "language_preview": "プレビュー",
+    "language_sample_habit": "瞑想10分",
+    "language_in_use": "{name}を使用中",
+    "language_use": "{name}にする"
   },
   "nav": {
     "sky": "空",

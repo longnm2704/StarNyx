@@ -11,6 +11,7 @@ import 'package:starnyx/domain/usecases/delete_all_data_use_case.dart';
 import 'package:starnyx/domain/usecases/export_data_use_case.dart';
 import 'package:starnyx/domain/usecases/import_data_use_case.dart';
 import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
+import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
 import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
 import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
 import 'package:starnyx/domain/usecases/set_all_reminders_enabled_use_case.dart';
@@ -34,6 +35,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     required SetAllRemindersEnabledUseCase setAllRemindersEnabledUseCase,
     required DeleteAllDataUseCase deleteAllDataUseCase,
     required StorageStatsLoader loadStorageStats,
+    LoadStarNyxCompletionDatesForYearUseCase? loadCompletionDatesForYearUseCase,
     Future<bool> Function()? hasNotificationPermission,
     BackupFileCodec? backupFileCodec,
     TempDirectoryProvider? tempDirectoryProvider,
@@ -48,6 +50,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
        _setAllRemindersEnabledUseCase = setAllRemindersEnabledUseCase,
        _deleteAllDataUseCase = deleteAllDataUseCase,
        _loadStorageStats = loadStorageStats,
+       _loadCompletionDatesForYearUseCase = loadCompletionDatesForYearUseCase,
        _hasNotificationPermission = hasNotificationPermission,
        _backupFileCodec = backupFileCodec ?? BackupFileCodec(),
        _tempDirectoryProvider = tempDirectoryProvider ?? getTemporaryDirectory,
@@ -71,6 +74,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SetAllRemindersEnabledUseCase _setAllRemindersEnabledUseCase;
   final DeleteAllDataUseCase _deleteAllDataUseCase;
   final StorageStatsLoader _loadStorageStats;
+  final LoadStarNyxCompletionDatesForYearUseCase?
+  _loadCompletionDatesForYearUseCase;
   final Future<bool> Function()? _hasNotificationPermission;
   final BackupFileCodec _backupFileCodec;
   final TempDirectoryProvider _tempDirectoryProvider;
@@ -172,6 +177,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             year: now.year,
             today: now,
           )).currentStreak;
+    final recentLit = active == null
+        ? const <bool>[]
+        : await _loadRecentLit(active.id, now);
     var notificationsAllowed = state.notificationsAllowed;
     try {
       notificationsAllowed =
@@ -181,10 +189,31 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       state.copyWith(
         starnyxs: starnyxs,
         activeHabitTitle: active?.title,
+        activeHabit: active,
+        recentLit: recentLit,
         currentStreak: streak,
         notificationsAllowed: notificationsAllowed,
       ),
     );
+  }
+
+  // Last 7 days (oldest first), for the language sheet preview only: a
+  // failure here must not break the summary.
+  Future<List<bool>> _loadRecentLit(String starnyxId, DateTime now) async {
+    final load = _loadCompletionDatesForYearUseCase;
+    if (load == null) return const <bool>[];
+    try {
+      final days = <DateTime>[
+        for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day - i),
+      ];
+      final lit = <DateTime>{};
+      for (final year in <int>{for (final d in days) d.year}) {
+        lit.addAll(await load(starnyxId: starnyxId, year: year));
+      }
+      return <bool>[for (final d in days) lit.contains(d)];
+    } catch (_) {
+      return const <bool>[];
+    }
   }
 
   Future<void> _onExportRequested(

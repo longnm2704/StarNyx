@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
 import 'package:starnyx/domain/entities/storage_stats.dart';
@@ -183,6 +184,105 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('language sheet', () {
+    late _MockSync sync;
+
+    setUp(() {
+      sync = _MockSync();
+      when(sync.rebuildAllFromLocalData).thenAnswer((_) async {});
+      serviceLocator.registerSingleton<SyncNotificationsUseCase>(sync);
+      addTearDown(serviceLocator.unregister<SyncNotificationsUseCase>);
+    });
+
+    Future<void> openSheet(WidgetTester tester) async {
+      await _render(tester, makeBloc());
+      await tester.tap(find.byKey(const Key('settings-language-row')));
+      await tester.pumpAndSettle();
+    }
+
+    Locale appLocale(WidgetTester tester) =>
+        EasyLocalization.of(tester.element(find.byType(SettingsPage)))!.locale;
+
+    testWidgets('opens on the current language with the outline CTA', (
+      tester,
+    ) async {
+      await openSheet(tester);
+
+      expect(find.byKey(const Key('settings-language-picker')), findsOneWidget);
+      for (final code in <String>['vi', 'en', 'ja']) {
+        expect(find.byKey(Key('language-tile-$code')), findsOneWidget);
+      }
+      expect(find.text('Đang dùng Tiếng Việt'), findsOneWidget);
+      expect(
+        find.text('Áp dụng ngay cho ứng dụng và lời nhắc.'),
+        findsOneWidget,
+      );
+      // The active habit drives the preview.
+      expect(find.text('Uống nước'), findsWidgets);
+      expect(find.text('● VI'), findsOneWidget);
+    });
+
+    testWidgets('tapping a tile previews it without changing the locale', (
+      tester,
+    ) async {
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('language-tile-en')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Use English'), findsOneWidget);
+      expect(
+        find.text('Applies to the app and reminders right away.'),
+        findsOneWidget,
+      );
+      expect(find.text('PREVIEW'), findsOneWidget);
+      expect(find.text('Light today'), findsOneWidget);
+      expect(appLocale(tester), const Locale('vi'));
+      verifyNever(sync.rebuildAllFromLocalData);
+    });
+
+    testWidgets('the CTA applies the language, rebuilds and closes', (
+      tester,
+    ) async {
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('language-tile-en')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('language-apply')));
+      await tester.pumpAndSettle();
+
+      expect(appLocale(tester), const Locale('en'));
+      verify(sync.rebuildAllFromLocalData).called(1);
+      expect(find.byKey(const Key('settings-language-picker')), findsNothing);
+    });
+
+    testWidgets('dismissing applies nothing', (tester) async {
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('language-tile-ja')));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('settings-language-picker')), findsNothing);
+      expect(appLocale(tester), const Locale('vi'));
+      verifyNever(sync.rebuildAllFromLocalData);
+    });
+
+    testWidgets('fits 320x568 at 2x text by scrolling', (tester) async {
+      await openSheet(tester);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('language-apply')));
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   group('delete all', () {
     Future<void> openDelete(WidgetTester tester) async {

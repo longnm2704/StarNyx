@@ -260,7 +260,12 @@
     "backup_show_password": "Hiện mật khẩu",
     "backup_hide_password": "Ẩn mật khẩu",
     "backup_encrypted_tag": "Đã mã hóa",
-    "backup_import_unlock": "Mở khóa & nhập"
+    "backup_import_unlock": "Mở khóa & nhập",
+    "language_sheet_subtitle": "Áp dụng ngay cho ứng dụng và lời nhắc.",
+    "language_preview": "Xem trước",
+    "language_sample_habit": "Thiền 10 phút",
+    "language_in_use": "Đang dùng {name}",
+    "language_use": "Dùng {name}"
   },
   "nav": {
     "sky": "Bầu trời",

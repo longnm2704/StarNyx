@@ -260,7 +260,12 @@
     "backup_show_password": "Show password",
     "backup_hide_password": "Hide password",
     "backup_encrypted_tag": "Encrypted",
-    "backup_import_unlock": "Unlock & import"
+    "backup_import_unlock": "Unlock & import",
+    "language_sheet_subtitle": "Applies to the app and reminders right away.",
+    "language_preview": "Preview",
+    "language_sample_habit": "10-min meditation",
+    "language_in_use": "{name} is in use",
+    "language_use": "Use {name}"
   },
   "nav": {
     "sky": "Sky",

@@ -311,6 +311,8 @@ void _registerBlocFactories() {
           serviceLocator<SetAllRemindersEnabledUseCase>(),
       deleteAllDataUseCase: serviceLocator<DeleteAllDataUseCase>(),
       loadStorageStats: serviceLocator<AppDatabase>().loadStorageStats,
+      loadCompletionDatesForYearUseCase:
+          serviceLocator<LoadStarNyxCompletionDatesForYearUseCase>(),
       hasNotificationPermission:
           serviceLocator<NotificationService>().hasPermission,
       logger: serviceLocator<AppLogService>(),
