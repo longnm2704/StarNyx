@@ -2,8 +2,10 @@ import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/app/router/app_routes.dart';
+import 'package:starnyx/app/shell/tab_transition_stack.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
 import 'package:starnyx/core/widgets/core_widgets.dart';
@@ -106,6 +108,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (index == _index) {
       return;
     }
+    HapticFeedback.selectionClick();
     setState(() {
       _index = index;
       // Habits, check-ins, or the active habit may have changed on another tab
@@ -194,7 +197,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         extendBody: true,
         body: Stack(
           children: <Widget>[
-            IndexedStack(index: _index, children: _buildTabs()),
+            TabTransitionStack(index: _index, children: _buildTabs()),
             // 132px fade gradient behind the nav bar
             Positioned(
               left: 0,
@@ -231,7 +234,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 /// and 24px above the safe area, `navBar` fill with a 20px blur, 1px border.
 /// The active tab is a 52px gold-soft pill with the icon and its label and a
 /// glowing 20×2 indicator on top; the others are 52px icon circles with a
-/// semantics label. The pill width animates (250 ms, off with reduced motion).
+/// semantics label. One pill slides to the tapped slot (280 ms, off with reduced motion).
 class AppShellBottomNavBar extends StatelessWidget {
   const AppShellBottomNavBar({
     required this.currentIndex,
@@ -292,24 +295,67 @@ class AppShellBottomNavBar extends StatelessWidget {
                     ],
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    for (final tab in AppShellTab.values)
-                      if (tab.index == currentIndex)
-                        Flexible(
-                          child: _ActiveDestination(
-                            tab: tab,
-                            reduceMotion: reduceMotion,
-                            onTap: () => onDestinationSelected(tab.index),
-                          ),
-                        )
-                      else
-                        _InactiveDestination(
-                          tab: tab,
-                          onTap: () => onDestinationSelected(tab.index),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const inactiveW = 52.0;
+                    final count = AppShellTab.values.length;
+                    final activeW =
+                        (constraints.maxWidth - inactiveW * (count - 1)).clamp(
+                          inactiveW,
+                          120.0,
+                        );
+                    final gap =
+                        (constraints.maxWidth -
+                            inactiveW * (count - 1) -
+                            activeW) /
+                        (count - 1);
+                    // Slots laid out like spaceBetween around the wide
+                    // active slot; every slot and the pill animate together.
+                    final lefts = <double>[];
+                    final widths = <double>[];
+                    var x = 0.0;
+                    for (final tab in AppShellTab.values) {
+                      final w = tab.index == currentIndex ? activeW : inactiveW;
+                      lefts.add(x);
+                      widths.add(w);
+                      x += w + gap;
+                    }
+                    final duration = reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 280);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        AnimatedPositioned(
+                          key: const Key('bottom-nav-pill'),
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          left: lefts[currentIndex],
+                          width: activeW,
+                          top: 7,
+                          height: 52,
+                          child: const _NavPill(),
                         ),
-                  ],
+                        for (final tab in AppShellTab.values)
+                          AnimatedPositioned(
+                            duration: duration,
+                            curve: Curves.easeOutCubic,
+                            left: lefts[tab.index],
+                            width: widths[tab.index],
+                            top: 7,
+                            height: 52,
+                            child: _Destination(
+                              tab: tab,
+                              active: tab.index == currentIndex,
+                              duration: reduceMotion
+                                  ? Duration.zero
+                                  : AppDurations.medium,
+                              onTap: () => onDestinationSelected(tab.index),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -320,122 +366,112 @@ class AppShellBottomNavBar extends StatelessWidget {
   }
 }
 
-class _ActiveDestination extends StatelessWidget {
-  const _ActiveDestination({
+class _NavPill extends StatelessWidget {
+  const _NavPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: <Widget>[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft,
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: const SizedBox.expand(),
+        ),
+        Positioned(
+          top: -1,
+          child: Container(
+            width: 20,
+            height: 2,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(color: AppColors.primary, blurRadius: 10),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Destination extends StatelessWidget {
+  const _Destination({
     required this.tab,
-    required this.reduceMotion,
+    required this.active,
+    required this.duration,
     required this.onTap,
   });
 
   final AppShellTab tab;
-  final bool reduceMotion;
+  final bool active;
+  final Duration duration;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final label = tab.labelKey.tr();
     return Semantics(
-      selected: true,
       button: true,
+      selected: active,
       label: label,
-      excludeSemantics: true,
-      child: AnimatedSize(
-        duration: reduceMotion ? Duration.zero : AppDurations.medium,
-        curve: Curves.easeOutCubic,
-        child: Material(
-          color: AppColors.primarySoft,
-          borderRadius: BorderRadius.circular(26),
-          child: InkWell(
-            key: Key('bottom-nav-${tab.name}'),
-            borderRadius: BorderRadius.circular(26),
-            onTap: onTap,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.topCenter,
-              children: <Widget>[
-                Container(
-                  height: 52,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.comfy,
-                    0,
-                    AppSpacing.roomy,
-                    0,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AppIcon(
-                        icon: tab.icon,
-                        size: 22,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                fontFamily: AppFonts.headline,
-                                color: AppColors.primary,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  top: -1,
-                  child: Container(
-                    width: 20,
-                    height: 2,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: const <BoxShadow>[
-                        BoxShadow(color: AppColors.primary, blurRadius: 10),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InactiveDestination extends StatelessWidget {
-  const _InactiveDestination({required this.tab, required this.onTap});
-
-  final AppShellTab tab;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: false,
-      label: tab.labelKey.tr(),
       excludeSemantics: true,
       child: InkResponse(
         key: Key('bottom-nav-${tab.name}'),
         onTap: onTap,
         radius: 26,
-        child: SizedBox.square(
-          dimension: 52,
-          child: Center(
-            child: AppIcon(
-              icon: tab.icon,
-              size: 22,
-              color: AppColors.textTertiary,
+        child: Stack(
+          children: <Widget>[
+            Positioned(
+              left: 14,
+              top: 15,
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(
+                  end: active ? AppColors.primary : AppColors.textTertiary,
+                ),
+                duration: duration,
+                builder: (context, color, _) =>
+                    AppIcon(icon: tab.icon, size: 22, color: color),
+              ),
             ),
-          ),
+            Positioned.fill(
+              child: ClipRect(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: _labelInset, right: AppSpacing.roomy),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AnimatedOpacity(
+                      opacity: active ? 1 : 0,
+                      duration: duration == Duration.zero
+                          ? Duration.zero
+                          : const Duration(milliseconds: 160),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontFamily: AppFonts.headline,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+// Label starts after the icon: side inset + 22 px icon + gap.
+const double _labelInset = AppSpacing.comfy + 22 + AppSpacing.xs;

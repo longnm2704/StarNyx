@@ -101,6 +101,72 @@ void main() {
     },
   );
 
+  testWidgets('the pill slides to the tapped slot and retargets on fast taps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+    final pill = find.byKey(const Key('bottom-nav-pill'));
+    expect(
+      tester.getRect(pill),
+      tester.getRect(find.byKey(const Key('bottom-nav-sky'))),
+    );
+
+    await tester.tap(find.byKey(const Key('bottom-nav-overview')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final mid = tester.getRect(pill);
+    expect(
+      mid.left,
+      greaterThan(tester.getRect(find.byKey(const Key('bottom-nav-sky'))).left),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      tester.getRect(pill),
+      tester.getRect(find.byKey(const Key('bottom-nav-overview'))),
+    );
+
+    // Fast taps across tabs: ends on the last, with one tab visible.
+    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.tap(find.byKey(const Key('bottom-nav-settings')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(pill),
+      tester.getRect(find.byKey(const Key('bottom-nav-settings'))),
+    );
+    expect(find.text('settings-screen'), findsOneWidget);
+    expect(find.text('journal-screen'), findsNothing);
+  });
+
+  testWidgets('disableAnimations switches in one frame', (tester) async {
+    await tester.pumpWidget(_buildApp(disableAnimations: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.getRect(find.byKey(const Key('bottom-nav-pill'))),
+      tester.getRect(find.byKey(const Key('bottom-nav-journal'))),
+    );
+    expect(find.text('journal-screen'), findsOneWidget);
+    expect(find.text('sky-screen'), findsNothing);
+  });
+
+  testWidgets('tab state survives switching away and back', (tester) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-nav-overview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('overview-increment')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('bottom-nav-journal')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-nav-overview')));
+    await tester.pumpAndSettle();
+    expect(find.text('overview-count-1'), findsOneWidget);
+  });
+
   test('deep-link routes resolve to the matching initial tab', () {
     expect(appShellTabForRoute('/habits'), AppShellTab.sky);
     expect(appShellTabForRoute('/overview'), AppShellTab.overview);
@@ -111,7 +177,7 @@ void main() {
   });
 }
 
-Widget _buildApp() {
+Widget _buildApp({bool disableAnimations = false}) {
   return EasyLocalization(
     supportedLocales: const <Locale>[Locale('en')],
     fallbackLocale: const Locale('en'),
@@ -123,6 +189,12 @@ Widget _buildApp() {
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: disableAnimations),
+            child: child!,
+          ),
           home: AppShell(
             tabs: <Widget>[
               const _LabelTab(label: 'sky-screen'),

@@ -1340,7 +1340,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic F-C - Navigation & Motion
 
-- [ ] **STX-F008**: Bottom nav: animated sliding pill and tab-switch transition
+- [x] **STX-F008**: Bottom nav: animated sliding pill and tab-switch transition
   - _Must-have · kind:feature · depends on: STX-N006_
   - Files: `lib/app/shell/app_shell.dart` (`AppShellBottomNavBar`, `_AppShellNavDestination` ~L230–345, `IndexedStack` ~L197), `lib/core/constants/app_durations.dart`
   - Current:
