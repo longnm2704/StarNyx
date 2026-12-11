@@ -11,11 +11,12 @@ import 'package:starnyx/app/reminder_permission.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/utils/backup_file_codec.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
-import 'package:starnyx/features/settings/presentation/storage_summary.dart';
+import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
+
+const _buttonHeight = 52.0;
 
 /// How the backup screen replaced local data; it pops with this.
 enum BackupOutcome { imported }
@@ -77,55 +78,114 @@ class _BackupPageState extends State<BackupPage> {
         ],
         child: BlocBuilder<SettingsBloc, SettingsState>(
           builder: (context, state) => ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.pageHorizontal,
               AppSpacing.pageTop,
               AppSpacing.pageHorizontal,
-              AppSpacing.xxl,
+              AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
             ),
             children: <Widget>[
               AppPageHeader(
                 title: 'settings.backup_title'.tr(),
+                subtitle: 'settings.backup_intro'.tr(),
                 backKey: const Key('backup-back-button'),
                 onBack: widget.onBack,
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppSectionLabel(
-                'settings.files_section'.tr(),
-                padding: AppSectionLabel.aboveCard,
+              _BackupCard(
+                icon: HugeIconsStrokeRounded.strokeRoundedUpload04,
+                accent: AppColors.primary,
+                title: 'settings.export_label'.tr(),
+                hint: 'settings.backup_export_card_hint'.tr(),
+                children: <Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: <Widget>[
+                      _MiniStat(
+                        value: state.storage?.habitCount,
+                        label: 'settings.backup_stat_habits'.tr(),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      _MiniStat(
+                        value: state.storage?.completionCount,
+                        label: 'settings.backup_stat_checkins'.tr(),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      _MiniStat(
+                        value: state.storage?.journalCount,
+                        label: 'settings.backup_stat_journal'.tr(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AppPrimaryButton(
+                    key: const Key('backup-export-button'),
+                    height: _buttonHeight,
+                    label: 'settings.export_label'.tr(),
+                    isLoading: state.isExporting,
+                    onPressed: () => _handleExportTap(context),
+                  ),
+                ],
               ),
-              AppCard(
-                radius: AppRadius.group,
-                padding: null,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _ActionRow(
-                      key: const Key('backup-export-row'),
-                      title: 'settings.export_label'.tr(),
-                      subtitle: 'settings.export_hint'.tr(),
-                      onTap: () => _handleExportTap(context),
+              const SizedBox(height: AppSpacing.sm),
+              _BackupCard(
+                icon: HugeIconsStrokeRounded.strokeRoundedDownload04,
+                accent: AppColors.lavender,
+                title: 'settings.import_label'.tr(),
+                hint: 'settings.backup_import_card_hint'.tr(),
+                children: <Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.destructive.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(AppRadius.tile + 2),
                     ),
-                    const Divider(
-                      height: 1,
-                      indent: 64,
-                      color: AppColors.borderSubtle,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: AppIcon(
+                            icon: HugeIconsStrokeRounded.strokeRoundedAlert02,
+                            size: 20,
+                            color: AppColors.destructive,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'settings.backup_import_warning'.tr(),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: backupWarningText,
+                                  height: 1.4,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
-                    _ActionRow(
-                      key: const Key('backup-import-row'),
-                      title: 'settings.import_label'.tr(),
-                      subtitle: 'settings.import_hint'.tr(),
-                      onTap: () => _handleImportTap(context),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AppPrimaryButton(
+                    key: const Key('backup-import-button'),
+                    variant: AppPrimaryButtonVariant.dark,
+                    height: _buttonHeight,
+                    label: 'settings.backup_pick_file'.tr(),
+                    isLoading: state.importStatus == AsyncStatus.inProgress,
+                    onPressed: () => _handleImportTap(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'settings.backup_footer'.tr(),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.textTertiary,
+                  height: 1.5,
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              AppSectionLabel(
-                'settings.storage_section'.tr(),
-                padding: AppSectionLabel.aboveCard,
-              ),
-              _StorageCard(stats: state.storage),
             ],
           ),
         ),
@@ -167,16 +227,10 @@ class _BackupPageState extends State<BackupPage> {
   }
 
   Future<void> _handleExportTap(BuildContext context) async {
-    final passphrase = await _showExportDialog(context);
+    final passphrase = await showBackupExportSheet(context);
     if (!context.mounted || passphrase == null) {
       return;
     }
-
-    final confirmed = await _showBackupPrivacyWarningDialog(context);
-    if (!context.mounted || !confirmed) {
-      return;
-    }
-
     context.read<SettingsBloc>().add(
       SettingsExportRequested(
         passphrase: passphrase.isEmpty ? null : passphrase,
@@ -196,27 +250,18 @@ class _BackupPageState extends State<BackupPage> {
     }
 
     try {
-      final jsonPayload = await _loadImportPayload(
-        context,
-        File(result.files.single.path!),
-      );
-      if (jsonPayload == null || !context.mounted) {
-        return;
+      final file = File(result.files.single.path!);
+      final payload = await _confirmImport(context, file);
+      if (!context.mounted) return;
+      if (payload is Map<String, dynamic>) {
+        context.read<SettingsBloc>().add(SettingsImportRequested(payload));
+      } else if (payload == false) {
+        _showSnackBar(
+          context,
+          'settings.import_error_title'.tr(),
+          isError: true,
+        );
       }
-
-      final confirmed = await showAppConfirmDialog(
-        context: context,
-        title: 'settings.import_confirm_title'.tr(),
-        message: 'settings.import_confirm_message'.tr(),
-        cancelLabel: 'settings.backup_cancel'.tr(),
-        confirmLabel: 'settings.import_confirm'.tr(),
-        icon: HugeIconsStrokeRounded.strokeRoundedUpload04,
-      );
-      if (confirmed != true || !context.mounted) {
-        return;
-      }
-
-      context.read<SettingsBloc>().add(SettingsImportRequested(jsonPayload));
     } catch (_) {
       if (context.mounted) {
         _showSnackBar(
@@ -228,121 +273,42 @@ class _BackupPageState extends State<BackupPage> {
     }
   }
 
-  Future<Map<String, dynamic>?> _loadImportPayload(
-    BuildContext context,
-    File file,
-  ) async {
+  // One sheet shows the replace warning exactly once; an encrypted file also
+  // asks for its passphrase there. Returns the payload, false when the file
+  // is unreadable, or null when cancelled.
+  Future<Object?> _confirmImport(BuildContext context, File file) async {
     final extension = file.path.split('.').last.toLowerCase();
-    if (extension == 'json') {
-      return _decodeJsonMap(await file.readAsString());
-    }
+    final text = await file.readAsString();
+    if (!context.mounted) return null;
+    final name = file.uri.pathSegments.last;
 
+    if (extension == 'json') {
+      return showBackupImportSheet(
+        context,
+        fileName: name,
+        encrypted: false,
+        decode: (_) async => _decodeJsonMap(text),
+      );
+    }
     if (extension != backupFileExtension) {
       throw const FormatException('Unsupported backup extension');
     }
 
     final codec = BackupFileCodec();
-    final encodedText = await file.readAsString();
-    String? errorText;
-
-    while (true) {
-      if (!context.mounted) {
-        return null;
-      }
-
-      try {
-        final passphrase = await _showImportPassphraseDialog(
-          context,
-          errorText: errorText,
-        );
-        if (passphrase == null) {
-          return null;
-        }
-
-        return await codec.decodeJsonMap(encodedText, passphrase: passphrase);
-      } on BackupFileCodecException catch (error) {
-        if (error.code == BackupFileCodecErrorCode.passphraseRequired ||
-            error.code == BackupFileCodecErrorCode.invalidPassphrase) {
-          errorText = error.code == BackupFileCodecErrorCode.invalidPassphrase
-              ? 'settings.backup_import_passphrase_error'.tr()
-              : null;
-          continue;
-        }
-        rethrow;
-      }
+    var encrypted = false;
+    try {
+      await codec.decodeJsonMap(text);
+    } on BackupFileCodecException catch (error) {
+      if (error.code != BackupFileCodecErrorCode.passphraseRequired) rethrow;
+      encrypted = true;
     }
-  }
-
-  Future<String?> _showExportDialog(BuildContext context) async {
-    final passphraseController = TextEditingController();
-    final confirmController = TextEditingController();
-    String? mismatch;
-
-    final passphrase = await showAppFormDialog<String>(
-      context: context,
-      title: 'settings.backup_export_dialog_title'.tr(),
-      message: 'settings.backup_export_dialog_message'.tr(),
-      cancelLabel: 'settings.backup_cancel'.tr(),
-      confirmLabel: 'settings.backup_export_confirm'.tr(),
-      content: (context, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _PassphraseField(
-            controller: passphraseController,
-            label: 'settings.backup_passphrase_label'.tr(),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _PassphraseField(
-            controller: confirmController,
-            label: 'settings.backup_passphrase_confirm_label'.tr(),
-            errorText: mismatch,
-          ),
-        ],
-      ),
-      onConfirm: (setState) {
-        final passphrase = passphraseController.text.trim();
-        if (passphrase.isNotEmpty &&
-            passphrase != confirmController.text.trim()) {
-          setState(() => mismatch = 'settings.backup_passphrase_mismatch'.tr());
-          return null;
-        }
-        return passphrase;
-      },
+    if (!context.mounted) return null;
+    return showBackupImportSheet(
+      context,
+      fileName: name,
+      encrypted: encrypted,
+      decode: (passphrase) => codec.decodeJsonMap(text, passphrase: passphrase),
     );
-    return passphrase;
-  }
-
-  Future<bool> _showBackupPrivacyWarningDialog(BuildContext context) async {
-    final confirmed = await showAppConfirmDialog(
-      context: context,
-      title: 'settings.backup_privacy_warning_title'.tr(),
-      message: 'settings.backup_privacy_warning_message'.tr(),
-      cancelLabel: 'settings.backup_cancel'.tr(),
-      confirmLabel: 'settings.backup_privacy_warning_confirm'.tr(),
-      icon: HugeIconsStrokeRounded.strokeRoundedShieldUser,
-    );
-    return confirmed ?? false;
-  }
-
-  Future<String?> _showImportPassphraseDialog(
-    BuildContext context, {
-    String? errorText,
-  }) async {
-    final controller = TextEditingController();
-    final passphrase = await showAppFormDialog<String>(
-      context: context,
-      title: 'settings.backup_import_passphrase_title'.tr(),
-      message: 'settings.backup_import_passphrase_message'.tr(),
-      cancelLabel: 'settings.backup_cancel'.tr(),
-      confirmLabel: 'settings.backup_export_confirm'.tr(),
-      content: (context, _) => _PassphraseField(
-        controller: controller,
-        label: 'settings.backup_passphrase_label'.tr(),
-        errorText: errorText,
-      ),
-      onConfirm: (_) => controller.text.trim(),
-    );
-    return passphrase;
   }
 
   Map<String, dynamic> _decodeJsonMap(String jsonString) {
@@ -388,132 +354,42 @@ void _showSnackBar(
   );
 }
 
-class _PassphraseField extends StatelessWidget {
-  const _PassphraseField({
-    required this.controller,
-    required this.label,
-    this.errorText,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      obscureText: true,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
-      decoration: InputDecoration(hintText: label, errorText: errorText),
-    );
-  }
-}
-
-/// Human-readable size, e.g. `48 KB` or `1.4 MB`.
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-}
-
-/// Action row for export/import with title, subtitle, and chevron.
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({
+class _BackupCard extends StatelessWidget {
+  const _BackupCard({
+    required this.icon,
+    required this.accent,
     required this.title,
-    required this.subtitle,
-    required this.onTap,
-    super.key,
+    required this.hint,
+    required this.children,
   });
 
+  final List<List<dynamic>> icon;
+  final Color accent;
   final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+  final String hint;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            AppSpacing.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textTertiary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const AppIcon(
-                icon: HugeIconsStrokeRounded.strokeRoundedChevronRight,
-                size: 18,
-                color: AppColors.textTertiary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StorageCard extends StatelessWidget {
-  const _StorageCard({required this.stats});
-
-  final StorageStats? stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final stats = this.stats;
     return AppCard(
-      radius: AppRadius.group,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      radius: AppRadius.hero,
+      padding: const EdgeInsets.all(18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
-                width: 40,
-                height: 40,
+                width: AppSize.iconButton,
+                height: AppSize.iconButton,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceLevel2,
+                  color: accent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
                 child: Center(
-                  child: AppIcon(
-                    icon: HugeIconsStrokeRounded.strokeRoundedPieChart,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
+                  child: AppIcon(icon: icon, size: 22, color: accent),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -522,79 +398,72 @@ class _StorageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'settings.storage_local'.tr(),
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
+                      title,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontFamily: AppFonts.headline,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'settings.storage_private'.tr(),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.primary,
+                      hint,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (stats != null)
-                Text(
-                  formatBytes(stats.bytes),
-                  key: const Key('backup-storage-size'),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontFamily: AppFonts.headline,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: AppFonts.tabularFigures,
-                  ),
-                ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          // Storage summary row with ice progress bar
-          _StorageSummaryRow(stats: stats),
+          ...children,
         ],
       ),
     );
   }
 }
 
-class _StorageSummaryRow extends StatelessWidget {
-  const _StorageSummaryRow({required this.stats});
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({required this.value, required this.label});
 
-  final StorageStats? stats;
+  final int? value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          storageSummaryText(stats),
-          style: textTheme.bodySmall?.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 13,
-          ),
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs + 2,
         ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: Container(
-            height: 6,
-            color: AppColors.track,
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: 0.18,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.info,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLevel2,
+          borderRadius: BorderRadius.circular(AppRadius.tile),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              value?.toString() ?? '–',
+              style: textTheme.titleMedium?.copyWith(
+                fontFamily: AppFonts.headline,
+                fontWeight: FontWeight.w600,
+                fontFeatures: AppFonts.tabularFigures,
               ),
             ),
-          ),
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

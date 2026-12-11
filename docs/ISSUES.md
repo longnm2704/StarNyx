@@ -994,7 +994,7 @@ Tick `[x]` when an issue is done.
     - All new strings localized (vi/en/ja, STX-N019). Each empty view fits 320×568 at 2.0 text scale by scrolling, with nothing hidden behind the floating nav.
     - Widget tests: each empty view renders and its CTA navigates.
 
-- [ ] **STX-N027**: About page, backup page and backup sheets
+- [x] **STX-N027**: About page, backup page and backup sheets
   - _Must-have · kind:feature · depends on: STX-N003, STX-N015, STX-N016 (wheel painter)_
   - Design: `14_about.png`, `15_backup.png`, `16_backup_export_sheet.png`, `17_backup_import_sheet.png`; sources `About.dc.html`, `Backup.dc.html`, `BackupExportSheet.dc.html`, `BackupImportSheet.dc.html`
   - Files: `about_page.dart`, `backup_page.dart`, the export/import passphrase dialogs and confirm dialogs used by the backup flow

@@ -61,3 +61,96 @@ Future<T?> showAppSheet<T>({
     ),
   );
 }
+
+/// Nocturne modal bottom sheet shell (backup, language): [fill] surface with a
+/// 1px top border, a 36x4 handle, a [scrim] barrier and `10 20 34` padding
+/// that lifts above the keyboard and scrolls when it does not fit.
+///
+/// [builder] supplies the content below the handle. [glow] paints a soft
+/// radial highlight clipped at the top of the sheet.
+Future<T?> showAppCustomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  Color fill = const Color(0xFF11162C),
+  double radius = 28,
+  double scrim = 0.6,
+  Color? glow,
+  Key? key,
+  bool useRootNavigator = false,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    useRootNavigator: useRootNavigator,
+    backgroundColor: fill,
+    barrierColor: Colors.black.withValues(alpha: scrim),
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      side: const BorderSide(color: AppColors.border),
+    ),
+    builder: (sheetContext) {
+      final media = MediaQuery.of(sheetContext);
+      return Padding(
+        key: key,
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: Stack(
+          children: <Widget>[
+            if (glow != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 300,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment.topCenter,
+                        radius: 0.9,
+                        colors: <Color>[
+                          glow.withValues(alpha: 0.12),
+                          glow.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                10,
+                20,
+                media.viewInsets.bottom > 0
+                    ? AppSpacing.md
+                    : 34 > media.padding.bottom
+                    ? 34
+                    : media.padding.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderStrong,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  builder(sheetContext),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}

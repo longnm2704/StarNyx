@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,11 +9,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/core/services/core_services.dart';
+import 'package:starnyx/core/utils/backup_file_codec.dart';
 import 'package:starnyx/domain/entities/domain_entities.dart';
 import 'package:starnyx/domain/usecases/domain_usecases.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
+import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
 
 class _MockExport extends Mock implements ExportDataUseCase {}
 
@@ -67,31 +71,188 @@ void main() {
     );
   });
 
-  testWidgets('shows title and storage summary', (tester) async {
+  testWidgets('shows title, intro and the three stats', (tester) async {
     await _render(tester, makeBloc());
 
-    expect(find.text('Backup & Export'), findsOneWidget);
-    expect(find.textContaining('habits'), findsOneWidget);
-    expect(find.textContaining('stars'), findsOneWidget);
-    expect(find.textContaining('notes'), findsOneWidget);
+    expect(find.text('Backup & Import'), findsOneWidget);
+    expect(find.textContaining('back up automatically'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('128'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.textContaining('{'), findsNothing);
   });
 
-  testWidgets('export row runs passphrase and privacy steps then exports', (
-    tester,
-  ) async {
-    await _render(tester, makeBloc());
+  group('export sheet', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await _render(tester, makeBloc());
+      await tester.tap(find.byKey(const Key('backup-export-button')));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.byKey(const Key('backup-export-row')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backup privacy warning'), findsOneWidget);
-    verifyNever(export.call);
+    testWidgets('encrypts by default and needs a matching passphrase', (
+      tester,
+    ) async {
+      await openSheet(tester);
 
-    await tester.tap(find.byKey(const Key('app-confirm-confirm')));
-    await tester.pump();
+      expect(find.text('Export encrypted'), findsOneWidget);
+      expect(_confirmEnabled(tester, 'backup-export-confirm'), isFalse);
 
-    verify(export.call).called(1);
+      await tester.enterText(
+        find.byKey(const Key('backup-passphrase-field')),
+        'secret1',
+      );
+      await tester.enterText(
+        find.byKey(const Key('backup-passphrase-confirm-field')),
+        'secret2',
+      );
+      await tester.pump();
+      expect(find.text("Passphrases don't match."), findsOneWidget);
+      expect(_confirmEnabled(tester, 'backup-export-confirm'), isFalse);
+
+      await tester.enterText(
+        find.byKey(const Key('backup-passphrase-confirm-field')),
+        'secret1',
+      );
+      await tester.pump();
+      expect(find.text("Passphrases don't match."), findsNothing);
+      expect(_confirmEnabled(tester, 'backup-export-confirm'), isTrue);
+
+      await tester.tap(find.byKey(const Key('backup-export-confirm')));
+      await tester.pumpAndSettle();
+      verify(export.call).called(1);
+    });
+
+    testWidgets('switching encryption off exports without a passphrase', (
+      tester,
+    ) async {
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('backup-encrypt-switch')));
+      await tester.pumpAndSettle();
+      expect(find.text('Export unencrypted'), findsOneWidget);
+      expect(find.byKey(const Key('backup-passphrase-field')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('backup-export-confirm')));
+      await tester.pumpAndSettle();
+      verify(export.call).called(1);
+    });
+
+    testWidgets('fits 320x568 at 2x text with the keyboard up', (tester) async {
+      await openSheet(tester);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const Key('backup-export-confirm')),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('cancel exports nothing', (tester) async {
+      await openSheet(tester);
+
+      await tester.tap(find.byKey(const Key('backup-sheet-cancel')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('backup-export-sheet')), findsNothing);
+      verifyNever(export.call);
+    });
+  });
+
+  group('import sheet', () {
+    Future<_Result> open(
+      WidgetTester tester, {
+      required bool encrypted,
+      required Future<Map<String, dynamic>> Function(String?) decode,
+    }) async {
+      Object? result = 'pending';
+      await _render(tester, makeBloc());
+      final context = tester.element(find.byType(BackupPage));
+      unawaited(
+        showBackupImportSheet(
+          context,
+          fileName: 'starnyx_backup.starnyxbak',
+          encrypted: encrypted,
+          decode: decode,
+        ).then((value) => result = value),
+      );
+      await tester.pumpAndSettle();
+      return _Result(() => result);
+    }
+
+    testWidgets('a wrong passphrase shows the error and keeps the sheet', (
+      tester,
+    ) async {
+      final probe = await open(
+        tester,
+        encrypted: true,
+        decode: (passphrase) async {
+          if (passphrase != 'right') {
+            throw const BackupFileCodecException(
+              BackupFileCodecErrorCode.invalidPassphrase,
+              'bad',
+            );
+          }
+          return <String, dynamic>{'ok': true};
+        },
+      );
+
+      expect(find.text('starnyx_backup.starnyxbak'), findsOneWidget);
+      expect(find.text('Encrypted'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('backup-import-passphrase-field')),
+        'wrong',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('backup-import-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('settings.backup_import_passphrase_error'.tr()),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('backup-import-sheet')), findsOneWidget);
+      expect(probe.value, 'pending');
+
+      await tester.enterText(
+        find.byKey(const Key('backup-import-passphrase-field')),
+        'right',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('backup-import-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('backup-import-sheet')), findsNothing);
+      expect(probe.value, <String, dynamic>{'ok': true});
+    });
+
+    testWidgets('an unencrypted file skips the passphrase field', (
+      tester,
+    ) async {
+      final probe = await open(
+        tester,
+        encrypted: false,
+        decode: (passphrase) async {
+          expect(passphrase, isNull);
+          return <String, dynamic>{'plain': true};
+        },
+      );
+
+      expect(
+        find.byKey(const Key('backup-import-passphrase-field')),
+        findsNothing,
+      );
+      expect(find.text('Import'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('backup-import-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(probe.value, <String, dynamic>{'plain': true});
+    });
   });
 
   testWidgets(
@@ -231,4 +392,18 @@ class _DenyingNotificationService implements NotificationService {
   void setTranslator(
     String Function(String key, {Map<String, dynamic>? namedArgs}) tr,
   ) {}
+}
+
+class _Result {
+  _Result(this._read);
+  final Object? Function() _read;
+  Object? get value => _read();
+}
+
+bool _confirmEnabled(WidgetTester tester, String key) {
+  final button = find.descendant(
+    of: find.byKey(Key(key)),
+    matching: find.byType(InkWell),
+  );
+  return tester.widget<InkWell>(button).onTap != null;
 }
