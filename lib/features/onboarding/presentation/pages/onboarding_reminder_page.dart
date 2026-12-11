@@ -318,9 +318,7 @@ class _ReminderRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
                   child: Text(
-                    'onboarding.reminder.time_label'.tr(
-                      args: <String>[time],
-                    ),
+                    'onboarding.reminder.time_label'.tr(args: <String>[time]),
                     textAlign: TextAlign.end,
                     style: textTheme.bodyLarge?.copyWith(
                       fontFeatures: AppFonts.tabularFigures,
