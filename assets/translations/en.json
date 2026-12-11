@@ -399,10 +399,7 @@
         "one": "{} HABIT SELECTED",
         "other": "{} HABITS SELECTED"
       },
-      "time_label": "Reminder: {} {}",
-      "morning": "Morning",
-      "afternoon": "Afternoon",
-      "evening": "Evening",
+      "time_label": "Reminder: {}",
       "edit_time": "Change reminder time",
       "shared_title": "Shared reminder time",
       "shared_subtitle": "Pick one time and apply it to every selected habit",

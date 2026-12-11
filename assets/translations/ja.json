@@ -399,10 +399,7 @@
         "one": "選択した習慣: {}件",
         "other": "選択した習慣: {}件"
       },
-      "time_label": "リマインダー: {} {}",
-      "morning": "朝",
-      "afternoon": "昼",
-      "evening": "夜",
+      "time_label": "リマインダー: {}",
       "edit_time": "リマインダー時刻を変更",
       "shared_title": "共通のリマインダー時刻",
       "shared_subtitle": "時刻をひとつ選んで、選択したすべての習慣に適用します",

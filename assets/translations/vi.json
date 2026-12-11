@@ -399,10 +399,7 @@
         "one": "{} THÓI QUEN ĐÃ CHỌN",
         "other": "{} THÓI QUEN ĐÃ CHỌN"
       },
-      "time_label": "Giờ nhắc: {} {}",
-      "morning": "Sáng",
-      "afternoon": "Chiều",
-      "evening": "Tối",
+      "time_label": "Giờ nhắc: {}",
       "edit_time": "Đổi giờ nhắc",
       "shared_title": "Khung giờ nhắc chung",
       "shared_subtitle": "Chọn một giờ rồi áp dụng cho mọi thói quen đã chọn",

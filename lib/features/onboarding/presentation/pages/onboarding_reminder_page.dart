@@ -267,13 +267,6 @@ String _format(int minutes) {
   return '${two(wrapped ~/ 60)}:${two(wrapped % 60)}';
 }
 
-String _daypartKey(String time) {
-  final hour = _parse(time) ~/ 60;
-  if (hour < 12) return 'onboarding.reminder.morning';
-  if (hour < 18) return 'onboarding.reminder.afternoon';
-  return 'onboarding.reminder.evening';
-}
-
 /// Sign glyph, title and the reminder time; tapping opens the time picker.
 class _ReminderRow extends StatelessWidget {
   const _ReminderRow({
@@ -326,7 +319,7 @@ class _ReminderRow extends StatelessWidget {
                 Flexible(
                   child: Text(
                     'onboarding.reminder.time_label'.tr(
-                      args: <String>[time, _daypartKey(time).tr()],
+                      args: <String>[time],
                     ),
                     textAlign: TextAlign.end,
                     style: textTheme.bodyLarge?.copyWith(
