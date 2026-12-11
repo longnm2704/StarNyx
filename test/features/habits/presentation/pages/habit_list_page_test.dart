@@ -9,6 +9,7 @@ import 'package:starnyx/domain/entities/domain_entities.dart';
 import 'package:starnyx/domain/repositories/domain_repositories.dart';
 import 'package:starnyx/domain/usecases/domain_usecases.dart';
 import 'package:starnyx/features/habits/presentation/bloc/habit_list_bloc.dart';
+import 'package:starnyx/features/habits/presentation/bloc/habit_list_event.dart';
 import 'package:starnyx/features/habits/presentation/pages/habit_list_page.dart';
 import 'package:starnyx/features/starnyx_form/presentation/bloc/starnyx_form_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -173,6 +174,51 @@ void main() {
     await tester.tapAt(row);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('open-habit-list')), findsOneWidget);
+  });
+
+  testWidgets('deleting the last habit returns to the screen below', (
+    WidgetTester tester,
+  ) async {
+    final deps = _TestDeps(habits: <StarNyx>[_hydrate()], activeId: '1');
+    final emptyDeps = _TestDeps();
+    addTearDown(deps.bloc.close);
+    addTearDown(emptyDeps.bloc.close);
+
+    await _pumpLocalized(
+      tester,
+      _HabitListHost(populated: deps.bloc, empty: emptyDeps.bloc),
+    );
+    await tester.tap(find.byKey(const Key('open-populated')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hydrate'), findsWidgets);
+
+    // Same as the edit form deleting it and the page reloading.
+    await deps.starnyxRepository.deleteStarnyxById('1');
+    deps.bloc.add(const HabitListReloadRequested());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HabitListPage), findsNothing);
+    expect(find.byKey(const Key('open-habit-list')), findsOneWidget);
+  });
+
+  testWidgets('empty list keeps the header at the top', (
+    WidgetTester tester,
+  ) async {
+    final deps = _TestDeps();
+    addTearDown(deps.bloc.close);
+
+    await _pumpLocalized(
+      tester,
+      _HabitListHost(populated: deps.bloc, empty: deps.bloc),
+    );
+    await tester.tap(find.byKey(const Key('open-empty')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HabitListPage), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('habit-list-back'))).dy,
+      lessThan(100),
+    );
   });
 
   testWidgets('habit list shows the error state and retries', (

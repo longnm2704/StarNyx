@@ -30,6 +30,7 @@ class _HabitListPageState extends State<HabitListPage> {
   bool _isReorderMode = false;
   int _lastSelectionFeedbackCount = 0;
   int _lastOrderFeedbackCount = 0;
+  bool _hadHabits = false;
 
   @override
   void initState() {
@@ -54,6 +55,17 @@ class _HabitListPageState extends State<HabitListPage> {
   }
 
   void _onStateChanged(BuildContext context, HabitListState state) {
+    if (state.status == HabitListStatus.success) {
+      // The last habit was deleted: go back to Home, which shows its empty
+      // state, instead of leaving an empty list on screen.
+      if (_hadHabits && state.habits.isEmpty) {
+        _hadHabits = false;
+        _pop();
+        return;
+      }
+      _hadHabits = state.habits.isNotEmpty;
+    }
+
     if (state.selectionFeedbackCount != _lastSelectionFeedbackCount) {
       _lastSelectionFeedbackCount = state.selectionFeedbackCount;
       if (state.selectionStatus == AsyncStatus.success) {
@@ -153,7 +165,10 @@ class _HabitListPageState extends State<HabitListPage> {
           backgroundColor: AppColors.background,
           body: SafeArea(
             bottom: false,
-            child: Center(
+            // Top-aligned: Center would float a short page (the empty state)
+            // to the middle of the screen.
+            child: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 540),
                 child: BlocConsumer<HabitListBloc, HabitListState>(
