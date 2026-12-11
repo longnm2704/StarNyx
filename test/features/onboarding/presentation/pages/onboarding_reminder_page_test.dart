@@ -81,8 +81,8 @@ void main() {
 
     expect(find.text('STEP 3/3'), findsOneWidget);
     expect(find.text('2 HABITS SELECTED'), findsOneWidget);
-    expect(find.text('Reminder: 06:30 Morning'), findsOneWidget);
-    expect(find.text('Reminder: 22:15 Evening'), findsOneWidget);
+    expect(find.text('Reminder: 06:30'), findsOneWidget);
+    expect(find.text('Reminder: 22:15'), findsOneWidget);
   });
 
   testWidgets('shared time can be nudged and applied to all', (tester) async {
@@ -92,7 +92,7 @@ void main() {
     expect(find.text('21:45'), findsOneWidget);
     await tapVisible(tester, find.byKey(const Key('onboarding-shared-apply')));
 
-    expect(find.text('Reminder: 21:45 Evening'), findsNWidgets(2));
+    expect(find.text('Reminder: 21:45'), findsNWidgets(2));
   });
 
   testWidgets('editing a row time opens the picker and updates the row', (
@@ -114,8 +114,8 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Reminder: 06:30 Morning'), findsNothing);
-    expect(find.text('Reminder: 22:15 Evening'), findsOneWidget);
+    expect(find.text('Reminder: 06:30'), findsNothing);
+    expect(find.text('Reminder: 22:15'), findsOneWidget);
   });
 
   testWidgets('tapping the shared time opens the picker; Done sets it', (
