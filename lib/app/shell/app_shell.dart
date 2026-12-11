@@ -253,7 +253,7 @@ class AppShellBottomNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: AppSpacing.navInset,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
@@ -272,7 +272,7 @@ class AppShellBottomNavBar extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
                 height: barHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: AppColors.navBar,
                   borderRadius: radius,
@@ -355,7 +355,12 @@ class _ActiveDestination extends StatelessWidget {
               children: <Widget>[
                 Container(
                   height: 52,
-                  padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.comfy,
+                    0,
+                    AppSpacing.roomy,
+                    0,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -364,7 +369,7 @@ class _ActiveDestination extends StatelessWidget {
                         size: 22,
                         color: AppColors.primary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.xs),
                       Flexible(
                         child: Text(
                           label,

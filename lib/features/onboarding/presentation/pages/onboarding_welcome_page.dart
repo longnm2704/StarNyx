@@ -69,7 +69,9 @@ class OnboardingWelcomePage extends StatelessWidget {
                     ),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.pageHorizontal,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -90,12 +92,12 @@ class OnboardingWelcomePage extends StatelessWidget {
                               'onboarding.welcome.title'.tr(),
                               style: textTheme.displayMedium,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: AppSpacing.comfy),
                             Text(
                               'onboarding.welcome.body'.tr(),
                               style: textTheme.bodyLarge,
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: AppSpacing.lg),
                             Wrap(
                               spacing: AppSpacing.xs,
                               runSpacing: AppSpacing.xs,
@@ -114,9 +116,9 @@ class OnboardingWelcomePage extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
-                        24,
+                        AppSpacing.lg,
                         AppSpacing.xs,
-                        24,
+                        AppSpacing.lg,
                         AppSpacing.md,
                       ),
                       child: Column(
@@ -195,7 +197,7 @@ class _Chip extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 32),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 6,
+        vertical: AppSpacing.snug,
       ),
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel1,

@@ -21,8 +21,8 @@ class AppFilterChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(
         right: AppSpacing.xs,
-        top: (AppSize.iconButton - AppSize.filterChip) / 2,
-        bottom: (AppSize.iconButton - AppSize.filterChip) / 2,
+        top: (AppSize.iconButton - AppSize.filterChip) / AppSpacing.micro,
+        bottom: (AppSize.iconButton - AppSize.filterChip) / AppSpacing.micro,
       ),
       child: Semantics(
         selected: selected,

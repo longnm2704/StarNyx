@@ -344,7 +344,7 @@ class _PrivacyCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.micro),
                 Text(
                   'settings.privacy_body'.tr(),
                   style: textTheme.bodySmall?.copyWith(
@@ -421,7 +421,7 @@ class _SettingsRowWithSwitch extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.micro),
                   Text(subtitle, style: textTheme.labelMedium),
                 ],
               ),
@@ -482,7 +482,7 @@ class _SettingsRowNavigate extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null) ...<Widget>[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.micro),
                       Text(subtitle!, style: textTheme.labelMedium),
                     ],
                   ],
@@ -596,7 +596,7 @@ class _StorageRow extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.micro),
           // Wraps at the "·" separators only; the number and its unit are
           // joined by a non-breaking space in the translations.
           Text(
@@ -608,7 +608,7 @@ class _StorageRow extends StatelessWidget {
               fontFeatures: AppFonts.tabularFigures,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.cozy),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(

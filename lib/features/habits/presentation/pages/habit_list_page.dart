@@ -219,7 +219,9 @@ class _HabitListPageState extends State<HabitListPage> {
                         final habit = habits[index];
                         return Padding(
                           key: ValueKey<String>('habit-list-row-${habit.id}'),
-                          padding: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.cozy,
+                          ),
                           child: _HabitRow(
                             habit: habit,
                             week: state.habitWeeks[habit.id],
@@ -247,7 +249,7 @@ class _HabitListPageState extends State<HabitListPage> {
   Widget _buildHeader(BuildContext context, HabitListState state) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: AppSpacing.loose),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -272,7 +274,7 @@ class _HabitListPageState extends State<HabitListPage> {
             ),
           ),
           if (state.habits.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.snug),
             Text(
               'habits.subtitle'.tr(
                 args: <String>[
@@ -291,7 +293,7 @@ class _HabitListPageState extends State<HabitListPage> {
 
   Widget _buildFooter(BuildContext context, HabitListState state) {
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: AppSpacing.snug),
       child: AppPrimaryButton(
         key: const Key('habit-list-add'),
         label: 'habits.add_action'.tr(),
@@ -350,7 +352,12 @@ class _HabitRow extends StatelessWidget {
           onTap: isReorderMode ? null : onTap,
           borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.comfy,
+              AppSpacing.xs,
+              AppSpacing.comfy,
+            ),
             child: Row(
               children: <Widget>[
                 Container(
@@ -380,7 +387,7 @@ class _HabitRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: AppSpacing.micro),
                       Text(
                         _meta(),
                         maxLines: 1,
@@ -475,7 +482,7 @@ class _WeekStrip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           for (final (i, lit) in days.indexed) ...<Widget>[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) const SizedBox(width: AppSpacing.xxs),
             Container(
               width: 6,
               height: 6,

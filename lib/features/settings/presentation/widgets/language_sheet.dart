@@ -182,7 +182,8 @@ class _LanguageSheetState extends State<LanguageSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 for (final l in widget.locales) ...<Widget>[
-                  if (l != widget.locales.first) const SizedBox(width: 10),
+                  if (l != widget.locales.first)
+                    const SizedBox(width: AppSpacing.cozy),
                   Expanded(
                     child: _LanguageTile(
                       code: l.languageCode,
@@ -277,7 +278,7 @@ class _PreviewCard extends StatelessWidget {
     final icon = HabitSymbols.iconFor(signKey);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.comfy),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(AppRadius.hero),
@@ -296,9 +297,9 @@ class _PreviewCard extends StatelessWidget {
               color: AppColors.textTertiary,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           Container(
-            padding: const EdgeInsets.all(AppSpacing.xs + 2),
+            padding: const EdgeInsets.all(AppSpacing.cozy),
             decoration: BoxDecoration(
               color: const Color(0x12B4BEFF),
               borderRadius: BorderRadius.circular(16),
@@ -320,7 +321,7 @@ class _PreviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
+                const SizedBox(width: AppSpacing.cozy),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,7 +364,7 @@ class _PreviewCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             children: <Widget>[
               Container(
@@ -407,7 +408,7 @@ class _PreviewCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               for (var i = 0; i < days.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 6),
+                if (i > 0) const SizedBox(width: AppSpacing.snug),
                 AppGlyph(
                   icon: icon,
                   color: days[i] ? color : AppColors.dotMissed,
@@ -417,7 +418,7 @@ class _PreviewCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           // Not interactive: it only shows what the button will say.
           IgnorePointer(
             child: Container(
@@ -489,7 +490,12 @@ class _LanguageTile extends StatelessWidget {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 112),
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              AppSpacing.comfy,
+              AppSpacing.xs,
+              AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.primary.withValues(alpha: 0.10)
@@ -515,7 +521,7 @@ class _LanguageTile extends StatelessWidget {
               children: <Widget>[
                 selected
                     ? Container(
-                        padding: const EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(AppSpacing.micro),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -525,7 +531,10 @@ class _LanguageTile extends StatelessWidget {
                         ),
                         child: flag,
                       )
-                    : Padding(padding: const EdgeInsets.all(3.5), child: flag),
+                    : Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xxs),
+                        child: flag,
+                      ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   name,

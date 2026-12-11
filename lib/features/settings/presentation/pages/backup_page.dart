@@ -136,7 +136,7 @@ class _BackupPageState extends State<BackupPage> {
                 children: <Widget>[
                   const SizedBox(height: AppSpacing.md),
                   Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                    padding: const EdgeInsets.all(AppSpacing.comfy),
                     decoration: BoxDecoration(
                       color: AppColors.destructive.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(AppRadius.tile + 2),
@@ -145,7 +145,7 @@ class _BackupPageState extends State<BackupPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         const Padding(
-                          padding: EdgeInsets.only(top: 2),
+                          padding: EdgeInsets.only(top: AppSpacing.micro),
                           child: AppIcon(
                             icon: HugeIconsStrokeRounded.strokeRoundedAlert02,
                             size: 20,
@@ -374,7 +374,7 @@ class _BackupCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return AppCard(
       radius: AppRadius.hero,
-      padding: const EdgeInsets.all(18),
+      padding: AppSpacing.cardHeroPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -405,7 +405,7 @@ class _BackupCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.micro),
                     Text(
                       hint,
                       style: textTheme.bodySmall?.copyWith(
@@ -438,7 +438,7 @@ class _MiniStat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs + 2,
+          vertical: AppSpacing.cozy,
         ),
         decoration: BoxDecoration(
           color: AppColors.surfaceLevel2,

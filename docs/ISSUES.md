@@ -1380,7 +1380,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic F-D - Layout consistency
 
-- [ ] **STX-F010**: One spacing system for every screen
+- [x] **STX-F010**: One spacing system for every screen
   - _Must-have · kind:polish · depends on: —_
   - Files: `lib/core/constants/app_spacing.dart` (`pageHorizontal = 20`, `pageTop = 12`), every page under `lib/features/**/pages/`, `lib/core/widgets/*`
   - Current outliers found (not exhaustive; the PR must grep all `EdgeInsets` literals):

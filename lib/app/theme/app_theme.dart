@@ -329,7 +329,7 @@ abstract final class AppTheme {
         labelStyle: textTheme.labelMedium,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs,
-          vertical: 6,
+          vertical: AppSpacing.snug,
         ),
       ),
       // 52x32 track, white knob (a thumb icon keeps it full size when
@@ -393,7 +393,7 @@ abstract final class AppTheme {
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: 15,
+          vertical: AppSpacing.md,
         ),
         border: inputBorder(AppColors.border),
         enabledBorder: inputBorder(AppColors.border),

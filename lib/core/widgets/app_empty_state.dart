@@ -124,7 +124,7 @@ class AppEmptyBlock extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.loose),
         AppPrimaryButton(
           key: ctaKey,
           label: actionLabel,

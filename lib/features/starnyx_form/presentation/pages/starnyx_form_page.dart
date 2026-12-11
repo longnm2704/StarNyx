@@ -264,7 +264,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                               ScrollViewKeyboardDismissBehavior.onDrag,
                           padding: const EdgeInsets.fromLTRB(
                             AppSpacing.pageHorizontal,
-                            18,
+                            AppSpacing.roomy,
                             AppSpacing.pageHorizontal,
                             AppSpacing.lg,
                           ),
@@ -273,7 +273,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                               symbolKey: state.icon,
                               color: accent,
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: AppSpacing.roomy),
                             StarnyxFormFieldLabel(
                               label: 'starnyx_form.title_label'.tr(),
                               trailing: _CharacterCounter(
@@ -282,7 +282,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 hasError: titleError != null,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: AppSpacing.snug),
                             StarnyxFormPillTextField(
                               key: const Key('starnyx-form-title'),
                               initialValue: state.title,
@@ -319,7 +319,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 hasError: descriptionError != null,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: AppSpacing.snug),
                             StarnyxFormPillTextField(
                               key: const Key('starnyx-form-description'),
                               initialValue: state.description,
@@ -340,7 +340,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                             StarnyxFormFieldLabel(
                               label: 'starnyx_form.color_label'.tr(),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppSpacing.cozy),
                             StarnyxFormColorCard(
                               selectedColorHex: state.color,
                               onColorSelected: (String colorHex) {
@@ -366,7 +366,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppSpacing.cozy),
                             StarnyxFormSymbolPicker(
                               selectedSymbol: state.icon,
                               color: accent,
@@ -484,7 +484,7 @@ class _DeleteSubjectChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs + 2,
+        vertical: AppSpacing.snug,
       ),
       decoration: BoxDecoration(
         color: AppColors.white.withValues(alpha: 0.06),

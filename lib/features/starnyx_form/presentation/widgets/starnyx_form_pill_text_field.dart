@@ -84,7 +84,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
         constraints: const BoxConstraints(minHeight: AppSize.inputMinHeight),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: 14,
+          vertical: AppSpacing.comfy,
         ),
         border: _border(idle),
         enabledBorder: _border(idle),

@@ -218,7 +218,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 6,
+        vertical: AppSpacing.snug,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
@@ -229,7 +229,7 @@ class _Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           AppIcon(icon: icon, size: 14, color: color),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.snug),
           Flexible(
             child: Text(
               label,
@@ -369,7 +369,9 @@ class _ReflectionCard extends StatelessWidget {
                           Container(
                             width: 6,
                             height: 6,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.micro,
+                            ),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: i <= energy

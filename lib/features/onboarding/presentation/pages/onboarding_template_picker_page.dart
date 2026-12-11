@@ -206,7 +206,7 @@ class _TemplateCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.card),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: AppSpacing.cardRowPadding,
               child: Row(
                 children: <Widget>[
                   OnboardingSymbolTile(symbol: template.symbol, color: accent),

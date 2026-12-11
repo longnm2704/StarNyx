@@ -324,7 +324,7 @@ class _JournalPageState extends State<JournalPage> {
         return ListView.separated(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontal,
-            20,
+            AppSpacing.pageHorizontal,
             AppSpacing.pageHorizontal,
             MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
           ),
@@ -548,14 +548,14 @@ class JournalEntryCard extends StatelessWidget {
         SizedBox(
           width: 44,
           child: Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.micro),
             child: Column(
               children: <Widget>[
                 Text(
                   '${entry.date.day}',
                   style: theme.textTheme.headlineSmall?.copyWith(height: 1),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   DateFormat.MMM(locale).format(entry.date).toUpperCase(),
                   maxLines: 1,
@@ -565,7 +565,7 @@ class JournalEntryCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpacing.comfy),
         Expanded(
           child: Material(
             color: AppColors.surfaceLevel1,
@@ -575,7 +575,7 @@ class JournalEntryCard extends StatelessWidget {
               onTap: onTap,
               onLongPress: onLongPress,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: AppSpacing.cardRowPadding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -601,7 +601,7 @@ class JournalEntryCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.xs,
-                              vertical: 3,
+                              vertical: AppSpacing.micro,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.track,
@@ -697,7 +697,7 @@ class _JournalEmptyView extends StatelessWidget {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        28,
+        AppSpacing.airy,
         AppSpacing.pageHorizontal,
         MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),

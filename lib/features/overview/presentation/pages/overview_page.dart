@@ -178,7 +178,7 @@ class _RingCard extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: AppSpacing.cardHeroPadding,
       decoration: BoxDecoration(
         color: AppColors.surfaceLevel1,
         borderRadius: BorderRadius.circular(AppRadius.hero),
@@ -205,7 +205,7 @@ class _RingCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: AppSpacing.roomy),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +214,7 @@ class _RingCard extends StatelessWidget {
                   'overview.completion_rate'.tr().toUpperCase(),
                   style: textTheme.labelSmall,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.micro),
                 Text(
                   'overview.completion_sub'.plural(
                     stats.totalValidDays,
@@ -382,7 +382,7 @@ class _HeatmapCard extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.cozy),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
@@ -391,7 +391,7 @@ class _HeatmapCard extends StatelessWidget {
                 style: textTheme.labelMedium?.copyWith(fontSize: 11),
               ),
               for (final color in _levels) ...<Widget>[
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xxs),
                 Container(
                   width: 9,
                   height: 9,
@@ -401,7 +401,7 @@ class _HeatmapCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xxs),
               Text(
                 'overview.legend_high'.tr(),
                 style: textTheme.labelMedium?.copyWith(fontSize: 11),
@@ -431,7 +431,7 @@ class _PerHabitSection extends StatelessWidget {
           style: textTheme.labelSmall,
         ),
         for (final habit in habits) ...<Widget>[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.cozy),
           _PerHabitRow(habit: habit),
         ],
       ],
@@ -519,7 +519,7 @@ class _OverviewContent extends StatelessWidget {
           range: state.range,
           onRangeChanged: (range) => bloc.add(OverviewRangeChanged(range)),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpacing.roomy),
         Padding(
           padding: side,
           child: _RingCard(stats: stats),
@@ -625,13 +625,13 @@ class _OverviewEmptyView extends StatelessWidget {
       ),
       children: <Widget>[
         const _OverviewHeader(),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpacing.roomy),
         Padding(
           padding: side,
           // ExcludeSemantics: the ghost is decoration, the text below explains.
           child: ExcludeSemantics(
             child: Container(
-              padding: const EdgeInsets.all(18),
+              padding: AppSpacing.cardHeroPadding,
               decoration: BoxDecoration(
                 color: AppColors.surfaceLevel1,
                 borderRadius: BorderRadius.circular(AppRadius.hero),
@@ -652,7 +652,7 @@ class _OverviewEmptyView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 18),
+                  const SizedBox(width: AppSpacing.roomy),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -661,7 +661,7 @@ class _OverviewEmptyView extends StatelessWidget {
                           'overview.completion_rate'.tr().toUpperCase(),
                           style: textTheme.labelSmall,
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpacing.micro),
                         Text(
                           'overview.empty_ring_sub'.tr(),
                           style: textTheme.bodyMedium,

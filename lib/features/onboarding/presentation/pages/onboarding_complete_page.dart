@@ -173,7 +173,7 @@ class _CommitmentCard extends StatelessWidget {
           'onboarding.complete.commitment'.tr(),
           style: textTheme.labelSmall,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.cozy),
         Material(
           color: AppColors.surfaceLevel1,
           clipBehavior: Clip.antiAlias,

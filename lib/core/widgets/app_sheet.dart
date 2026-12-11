@@ -32,9 +32,9 @@ Future<T?> showAppSheet<T>({
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
+            AppSpacing.pageHorizontal,
             0,
-            AppSpacing.md,
+            AppSpacing.pageHorizontal,
             AppSpacing.md,
           ),
           child: Column(
@@ -123,13 +123,13 @@ Future<T?> showAppCustomSheet<T>({
               ),
             SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                20,
-                10,
-                20,
+                AppSpacing.pageHorizontal,
+                AppSpacing.cozy,
+                AppSpacing.pageHorizontal,
                 media.viewInsets.bottom > 0
                     ? AppSpacing.md
-                    : 34 > media.padding.bottom
-                    ? 34
+                    : AppSpacing.sheetBottom > media.padding.bottom
+                    ? AppSpacing.sheetBottom
                     : media.padding.bottom,
               ),
               child: Column(

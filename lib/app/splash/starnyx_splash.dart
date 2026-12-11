@@ -112,7 +112,7 @@ class _StarnyxSplashState extends State<StarnyxSplash>
           Positioned(
             left: AppSpacing.pageHorizontal,
             right: AppSpacing.pageHorizontal,
-            bottom: MediaQuery.paddingOf(context).bottom + 48,
+            bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             child: Text(
               'splash.footer'.tr(),
               textAlign: TextAlign.center,

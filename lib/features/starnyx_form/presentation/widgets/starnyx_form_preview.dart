@@ -45,7 +45,7 @@ class StarnyxFormPreview extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             for (final (i, slot) in _slots.indexed) ...<Widget>[
-              if (i > 0) const SizedBox(width: 10),
+              if (i > 0) const SizedBox(width: AppSpacing.cozy),
               if (slot == null)
                 Container(
                   width: 6,

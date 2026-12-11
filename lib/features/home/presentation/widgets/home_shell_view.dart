@@ -153,7 +153,7 @@ class HomeShellView extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: AppSpacing.airy),
                       Padding(
                         padding: sidePadding,
                         child: HomeYearSummaryRow(
@@ -172,7 +172,7 @@ class HomeShellView extends StatelessWidget {
                               : onJumpToTodayPressed,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.loose),
                       Padding(
                         padding: sidePadding,
                         child: Container(
@@ -197,7 +197,7 @@ class HomeShellView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.comfy),
                       Padding(
                         padding: sidePadding,
                         child: _StatCards(stats: progressStats),
@@ -295,7 +295,12 @@ class _HabitPill extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.snug,
+              AppSpacing.snug,
+              AppSpacing.sm,
+              AppSpacing.snug,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -318,7 +323,7 @@ class _HabitPill extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.cozy),
                 Flexible(
                   child: Text(
                     habit.title,
@@ -329,7 +334,7 @@ class _HabitPill extends StatelessWidget {
                     ).textTheme.titleMedium?.copyWith(fontSize: 15),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.snug),
                 const AppIcon(
                   icon: HugeIconsStrokeRounded.strokeRoundedArrowDown01,
                   size: 14,
@@ -364,11 +369,14 @@ class _StatCards extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         for (final (index, (key, value, label)) in cards.indexed) ...<Widget>[
-          if (index > 0) const SizedBox(width: 10),
+          if (index > 0) const SizedBox(width: AppSpacing.cozy),
           Expanded(
             child: Container(
               key: Key(key),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.comfy,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.surfaceLevel1,
                 borderRadius: BorderRadius.circular(AppRadius.stat),
@@ -382,7 +390,7 @@ class _StatCards extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.micro),
                   Text(label.tr(), style: textTheme.labelMedium),
                 ],
               ),
@@ -464,7 +472,7 @@ class _CheckInRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.cozy),
             Tooltip(
               message: 'home.journal_semantics'.tr(),
               child: Material(

@@ -78,7 +78,7 @@ class HomeYearSummaryRow extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.snug),
         Text.rich(
           key: const Key('home-year-subtitle'),
           TextSpan(

@@ -252,7 +252,9 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                             disabledBackgroundColor: AppColors.track,
                             disabledForegroundColor: AppColors.textDisabled,
                             minimumSize: const Size(0, AppSize.iconButton),
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.pageHorizontal,
+                            ),
                             shape: const StadiumBorder(),
                           ),
                           child: Text('journal.editor_save'.tr()),
@@ -326,7 +328,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                     setState(() => _mood = mood),
                               ),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: AppSpacing.roomy),
                             _MetaSection(
                               title: 'journal.energy_title'.tr(),
                               child: _EnergyBar(
@@ -335,7 +337,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                     setState(() => _energy = level),
                               ),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: AppSpacing.roomy),
                             if (_tags.isNotEmpty) ...<Widget>[
                               Wrap(
                                 spacing: AppSpacing.xs,
@@ -430,7 +432,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: AppSpacing.cozy),
                                 if (_tags.length < JournalEntry.maxTags)
                                   Expanded(
                                     child: _MetaButton(
@@ -493,7 +495,7 @@ class _MetaSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppSectionLabel(title),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.cozy),
         child,
       ],
     );
@@ -525,7 +527,7 @@ class _ContextLine extends StatelessWidget {
             strokeWidth: 2.2,
             glow: 3,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.snug),
         ],
         Expanded(
           child: Text(
@@ -634,7 +636,8 @@ class _EnergyBar extends StatelessWidget {
           level <= JournalEntry.maxEnergy;
           level++
         ) ...<Widget>[
-          if (level > JournalEntry.minEnergy) const SizedBox(width: 6),
+          if (level > JournalEntry.minEnergy)
+            const SizedBox(width: AppSpacing.snug),
           Expanded(
             child: Semantics(
               button: true,

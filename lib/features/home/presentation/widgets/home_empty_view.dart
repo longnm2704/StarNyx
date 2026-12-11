@@ -75,7 +75,7 @@ class HomeEmptyView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppSpacing.airy),
                   Padding(
                     padding: side,
                     child: Column(
@@ -86,7 +86,7 @@ class HomeEmptyView extends StatelessWidget {
                           key: const Key('home-viewed-year-label'),
                           style: textTheme.displayLarge,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.snug),
                         Text(
                           'home.empty_subtitle'.tr(
                             namedArgs: <String, String>{'days': '$dayCount'},
@@ -96,7 +96,7 @@ class HomeEmptyView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.loose),
                   Padding(
                     padding: side,
                     child: Container(

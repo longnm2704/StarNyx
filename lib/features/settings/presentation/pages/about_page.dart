@@ -143,7 +143,7 @@ class _AboutPageState extends State<AboutPage> {
                     title: titleKey.tr(),
                     body: bodyKey.tr(),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.cozy),
                 ],
               ],
             ),

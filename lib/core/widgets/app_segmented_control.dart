@@ -40,8 +40,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
                     duration: AppDurations.press,
                     constraints: const BoxConstraints(minHeight: 36),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: AppSpacing.comfy,
+                      vertical: AppSpacing.snug,
                     ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
