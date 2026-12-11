@@ -13,14 +13,12 @@ import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_
 /// order) to the reminder setup step.
 class OnboardingTemplatePickerPage extends StatefulWidget {
   const OnboardingTemplatePickerPage({
-    required this.onBack,
     required this.onSkip,
     required this.onCreateCustom,
     required this.onContinue,
     super.key,
   });
 
-  final VoidCallback onBack;
   final VoidCallback onSkip;
   final VoidCallback onCreateCustom;
   final ValueChanged<List<OnboardingTemplate>> onContinue;
@@ -71,7 +69,6 @@ class _OnboardingTemplatePickerPageState
           children: <Widget>[
             OnboardingHeader(
               step: 'onboarding.picker.step'.tr(),
-              onBack: widget.onBack,
               onSkip: widget.onSkip,
             ),
             Expanded(

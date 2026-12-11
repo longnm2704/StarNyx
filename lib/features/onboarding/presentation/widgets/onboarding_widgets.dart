@@ -1,16 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 
 // Pieces shared by the onboarding steps 2/3 and 3/3.
 
-/// Back chevron, mono step label and "Skip".
+/// Mono step label on the left, "Skip" flush right. Back is the system /
+/// swipe gesture.
 class OnboardingHeader extends StatelessWidget {
   const OnboardingHeader({
     required this.step,
-    required this.onBack,
     required this.onSkip,
     this.skipLabel,
     super.key,
@@ -19,8 +18,7 @@ class OnboardingHeader extends StatelessWidget {
   /// Localized step label, e.g. "BƯỚC 2/3".
   final String step;
 
-  /// Null while a step is busy (disables both actions).
-  final VoidCallback? onBack;
+  /// Null while a step is busy.
   final VoidCallback? onSkip;
 
   /// Defaults to "Skip".
@@ -37,15 +35,9 @@ class OnboardingHeader extends StatelessWidget {
         0,
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          AppCircleIconButton(
-            key: const Key('onboarding-back'),
-            icon: HugeIconsStrokeRounded.strokeRoundedArrowLeft01,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: onBack,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
+          Flexible(
             child: Text(
               step,
               style: textTheme.labelSmall,

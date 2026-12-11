@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/app/theme/app_theme.dart';
+import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
 
@@ -76,10 +77,39 @@ void main() {
     expect(find.text('Start gently'), findsOneWidget);
     expect(finished, 0);
 
-    await tester.tap(find.byKey(const Key('onboarding-back')));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Start gently'), findsNothing);
     expect(find.byKey(const Key('onboarding-start')), findsOneWidget);
+  });
+
+  testWidgets('Skip is flush right on steps 1, 2 and 3', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await render(tester);
+    const right = 390.0;
+    void expectFlushRight() => expect(
+      tester.getTopRight(find.byKey(const Key('onboarding-skip'))).dx,
+      right - AppSpacing.pageHorizontal,
+    );
+    expectFlushRight();
+
+    await tapVisible(tester, find.byKey(const Key('onboarding-start')));
+    expectFlushRight();
+    expect(find.byKey(const Key('onboarding-back')), findsNothing);
+
+    final water = find.byKey(const Key('onboarding-template-water'));
+    await tester.ensureVisible(water);
+    await tester.pumpAndSettle();
+    await tester.tap(water);
+    await tester.pumpAndSettle();
+    tester
+        .widget<AppPrimaryButton>(find.byKey(const Key('onboarding-continue')))
+        .onPressed!();
+    await tester.pumpAndSettle();
+    expectFlushRight();
+    expect(find.byKey(const Key('onboarding-back')), findsNothing);
   });
 
   testWidgets('skip finishes onboarding from welcome and picker', (

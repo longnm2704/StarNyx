@@ -40,7 +40,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => OnboardingTemplatePickerPage(
-          onBack: _navigator.pop,
           onSkip: widget.onFinished,
           onCreateCustom: _createCustomHabit,
           onContinue: _openReminderSetup,
@@ -54,7 +53,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       MaterialPageRoute<void>(
         builder: (_) => OnboardingReminderPage(
           templates: templates,
-          onBack: _navigator.pop,
           onStart: _createHabits,
         ),
       ),

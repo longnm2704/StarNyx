@@ -23,13 +23,11 @@ import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_
 class OnboardingReminderPage extends StatefulWidget {
   const OnboardingReminderPage({
     required this.templates,
-    required this.onBack,
     required this.onStart,
     super.key,
   });
 
   final List<OnboardingTemplate> templates;
-  final VoidCallback onBack;
 
   /// Creates the habits; the header "skip" calls it too, with reminders off.
   final Future<void> Function(List<OnboardingHabitDraft> drafts) onStart;
@@ -119,9 +117,6 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
             children: <Widget>[
               OnboardingHeader(
                 step: 'onboarding.reminder.step'.tr(),
-                // Leaving while habits are being saved would let the completion
-                // screen appear on top of an earlier step later.
-                onBack: _saving ? null : widget.onBack,
                 onSkip: _saving ? null : () => _start(withReminders: false),
                 skipLabel: 'onboarding.reminder.skip'.tr(),
               ),

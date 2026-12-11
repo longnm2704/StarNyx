@@ -46,7 +46,6 @@ void main() {
               child: child!,
             ),
             home: OnboardingTemplatePickerPage(
-              onBack: () {},
               onSkip: () => skipped++,
               onCreateCustom: () => custom++,
               onContinue: continued.add,

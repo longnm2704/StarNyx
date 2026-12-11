@@ -1248,7 +1248,7 @@ Tick `[x]` when an issue is done.
     - The key `onboarding.welcome.chip_no_tracking` is removed from vi/en/ja (key-parity test stays green) unless it is still used elsewhere. Check with `grep` first.
     - Update `docs/designs/08_onboarding_welcome.png` expectations in STX-N016 / N020 (two chips).
 
-- [ ] **STX-F002**: Steps 2–3 header: drop the back button, right-align "Bỏ qua" like step 1
+- [x] **STX-F002**: Steps 2–3 header: drop the back button, right-align "Bỏ qua" like step 1
   - _Must-have · kind:polish · depends on: —_
   - Files: `lib/features/onboarding/presentation/widgets/onboarding_widgets.dart` (`OnboardingHeader`), `onboarding_template_picker_page.dart`, `onboarding_reminder_page.dart`, `onboarding_flow.dart`
   - Root cause:
