@@ -1,5 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
@@ -186,7 +185,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _push((onBack) => BackupPage(onBack: onBack)),
                 onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
                 onDeleteAllTap: () => confirmAndDeleteAllData(context),
-                onSeedTap: kDebugMode ? _seedDemoData : null,
+                onSeedTap: _seedButtonEnabled ? _seedDemoData : null,
               ),
             ),
           ),
@@ -671,3 +670,7 @@ class _StorageRow extends StatelessWidget {
     );
   }
 }
+
+/// Test-only "seed demo data" button: build with
+/// `--dart-define=SEED_BUTTON=true` (debug or release). Off in normal builds.
+const bool _seedButtonEnabled = bool.fromEnvironment('SEED_BUTTON');

@@ -6,7 +6,7 @@ DART    := fvm dart
 
 .DEFAULT_GOAL := help
 .PHONY: help setup get gen gen-watch run run-release run-profile install devices \
-	analyze format format-check test test-file check splash icons brand \
+	run-seed analyze format format-check test test-file check splash icons brand \
 	build-apk build-appbundle build-ios clean doctor outdated
 
 help: ## List the commands
@@ -38,6 +38,9 @@ run: ## Debug run (pick a device when asked)
 
 run-release: ## Release run on a real device (pick one when asked)
 	$(FLUTTER) run --release
+
+run-seed: ## Release run with the Settings "seed demo data" test button
+	$(FLUTTER) run --release --dart-define=SEED_BUTTON=true
 
 run-profile: ## Profile run (performance checks)
 	$(FLUTTER) run --profile
