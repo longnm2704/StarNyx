@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -231,7 +232,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 }
 
 /// Floating pill bottom navigation (STX-N006): 68px bar, 16px from the sides
-/// and 24px above the safe area, `navBar` fill with a 20px blur, 1px border.
+/// and 24px above the screen bottom (or the system inset when larger), `navBar` fill with a 20px blur, 1px border.
 /// The active tab is a 52px gold-soft pill with the icon and its label and a
 /// glowing 20×2 indicator on top; the others are 52px icon circles with a
 /// semantics label. One pill slides to the tapped slot (280 ms, off with reduced motion).
@@ -253,10 +254,17 @@ class AppShellBottomNavBar extends StatelessWidget {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final radius = BorderRadius.circular(barRadius);
 
-    return SafeArea(
-      top: false,
+    // Design: 24px above the screen bottom. Over a home indicator / Android
+    // button bar, sit on the larger system inset instead of inset + 24.
+    final bottom = math.max(
+      AppSpacing.navInset.bottom,
+      MediaQuery.viewPaddingOf(context).bottom,
+    );
+    return MediaQuery.removePadding(
+      context: context,
+      removeBottom: true,
       child: Padding(
-        padding: AppSpacing.navInset,
+        padding: AppSpacing.navInset.copyWith(bottom: bottom),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
