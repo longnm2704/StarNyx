@@ -13,6 +13,7 @@ import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
 import 'package:starnyx/features/settings/presentation/delete_all_flow.dart';
+import 'package:starnyx/features/settings/presentation/storage_summary.dart';
 import 'package:starnyx/features/settings/presentation/pages/about_page.dart';
 import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
 
@@ -596,10 +597,6 @@ class _StorageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final habits = stats?.habitCount ?? 0;
-    final checkins = stats?.completionCount ?? 0;
-    final journal = stats?.journalCount ?? 0;
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -622,13 +619,7 @@ class _StorageRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'settings.storage_summary'.tr(
-                    namedArgs: <String, String>{
-                      'habits': '$habits',
-                      'checkins': '$checkins',
-                      'journal': '$journal',
-                    },
-                  ),
+                  storageSummaryText(stats),
                   textAlign: TextAlign.end,
                   style: textTheme.bodyLarge?.copyWith(
                     color: AppColors.textPrimary,

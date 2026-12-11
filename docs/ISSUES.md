@@ -1321,7 +1321,7 @@ Tick `[x]` when an issue is done.
     - No overflow and no clipped text at 320 px width, 2.0 text scale, in vi / en / ja, with large values (9 999 sao, 999 ghi chép).
     - Widget test at 320×568 and text scale 2.0: no `RenderFlex` overflow; the summary is fully visible.
 
-- [ ] **STX-F007**: Storage analysis shows raw placeholders `{habits} thói quen {checkins} sao {journal} ghi chép`
+- [x] **STX-F007**: Storage analysis shows raw placeholders `{habits} thói quen {checkins} sao {journal} ghi chép`
   - _Must-have · kind:bug · depends on: —_
   - Files: `backup_page.dart` (`_StorageSummaryRow`, ~L675), all `assets/translations/*.json`
   - Root cause:

@@ -15,6 +15,7 @@ import 'package:starnyx/domain/entities/storage_stats.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
+import 'package:starnyx/features/settings/presentation/storage_summary.dart';
 
 /// How the backup screen replaced local data; it pops with this.
 enum BackupOutcome { imported }
@@ -565,17 +566,11 @@ class _StorageSummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final habits = stats?.habitCount ?? 0;
-    final checkins = stats?.completionCount ?? 0;
-    final journal = stats?.journalCount ?? 0;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'settings.storage_summary'.tr(
-            args: <String>['$habits', '$checkins', '$journal'],
-          ),
+          storageSummaryText(stats),
           style: textTheme.bodySmall?.copyWith(
             color: AppColors.textPrimary,
             fontSize: 13,

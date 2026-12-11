@@ -207,7 +207,18 @@
     "about_subtitle": "Mission and privacy",
     "privacy_title": "All data stays on device.",
     "privacy_body": "No account, no tracking, nothing sent anywhere.",
-    "storage_summary": "{habits} habits · {checkins} stars · {journal} notes",
+    "storage_habits_count": {
+      "one": "{} habit",
+      "other": "{} habits"
+    },
+    "storage_checkins_count": {
+      "one": "{} star",
+      "other": "{} stars"
+    },
+    "storage_journal_count": {
+      "one": "{} note",
+      "other": "{} notes"
+    },
     "files_section": "Files & Transfer",
     "import_confirm_title": "Replace current data?",
     "import_confirm_message": "Importing replaces every habit, check-in and journal note on this device with the contents of the backup.",

@@ -207,7 +207,18 @@
     "about_subtitle": "Sứ mệnh và quyền riêng tư",
     "privacy_title": "Mọi dữ liệu nằm trên máy.",
     "privacy_body": "Không tài khoản, không theo dõi, không gửi đi đâu.",
-    "storage_summary": "{habits} thói quen · {checkins} sao · {journal} ghi chép",
+    "storage_habits_count": {
+      "one": "{} thói quen",
+      "other": "{} thói quen"
+    },
+    "storage_checkins_count": {
+      "one": "{} sao",
+      "other": "{} sao"
+    },
+    "storage_journal_count": {
+      "one": "{} ghi chép",
+      "other": "{} ghi chép"
+    },
     "files_section": "Tệp tin & Xuất nhập",
     "import_confirm_title": "Thay thế dữ liệu hiện tại?",
     "import_confirm_message": "Nhập bản sao lưu sẽ thay thế mọi thói quen, lượt thắp sáng và ghi chú trên thiết bị này bằng nội dung trong tệp.",
