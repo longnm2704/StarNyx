@@ -44,8 +44,9 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
   String _sharedTime = '21:30';
   bool _saving = false;
 
-  Future<void> _pickTime(OnboardingTemplate template) async {
-    final current = _parse(_times[template.id]!);
+  /// Opens the time picker on [current]; null when cancelled.
+  Future<String?> _askTime(String current) async {
+    final minutes = _parse(current);
     final now = DateTime.now();
     final picked = await showStarnyxCupertinoDateTimePicker(
       context: context,
@@ -54,14 +55,22 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
         now.year,
         now.month,
         now.day,
-        current ~/ 60,
-        current % 60,
+        minutes ~/ 60,
+        minutes % 60,
       ),
     );
-    if (picked == null || !mounted) return;
-    setState(
-      () => _times[template.id] = _format(picked.hour * 60 + picked.minute),
-    );
+    if (picked == null || !mounted) return null;
+    return _format(picked.hour * 60 + picked.minute);
+  }
+
+  Future<void> _pickTime(OnboardingTemplate template) async {
+    final picked = await _askTime(_times[template.id]!);
+    if (picked != null) setState(() => _times[template.id] = picked);
+  }
+
+  Future<void> _pickShared() async {
+    final picked = await _askTime(_sharedTime);
+    if (picked != null) setState(() => _sharedTime = picked);
   }
 
   void _shiftShared(int minutes) {
@@ -206,6 +215,7 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
                       onEarlier: () => _shiftShared(-15),
                       onLater: () => _shiftShared(15),
                       onApply: _applyShared,
+                      onPick: _pickShared,
                     ),
                   ],
                 ),
@@ -226,24 +236,12 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
                       onPressed: _saving ? null : _start,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const AppIcon(
-                          icon: HugeIconsStrokeRounded
-                              .strokeRoundedSlidersHorizontal,
-                          color: AppColors.textTertiary,
-                          size: 14,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Flexible(
-                          child: Text(
-                            'onboarding.reminder.footer'.tr(),
-                            textAlign: TextAlign.center,
-                            style: textTheme.labelSmall,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'onboarding.reminder.footer'.tr(),
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textTertiary,
+                      ),
                     ),
                   ],
                 ),
@@ -352,12 +350,14 @@ class _SharedTimeCard extends StatelessWidget {
     required this.onEarlier,
     required this.onLater,
     required this.onApply,
+    required this.onPick,
   });
 
   final String time;
   final VoidCallback onEarlier;
   final VoidCallback onLater;
   final VoidCallback onApply;
+  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -422,16 +422,33 @@ class _SharedTimeCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      time,
-                      key: const Key('onboarding-shared-time'),
-                      style: textTheme.headlineLarge?.copyWith(
-                        fontSize: AppFonts.heroTimeSize,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        fontFeatures: AppFonts.tabularFigures,
+                  child: Semantics(
+                    button: true,
+                    label: 'onboarding.reminder.edit_time'.tr(),
+                    child: InkWell(
+                      key: const Key('onboarding-shared-time-edit'),
+                      onTap: onPick,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              time,
+                              key: const Key('onboarding-shared-time'),
+                              style: textTheme.headlineLarge?.copyWith(
+                                fontSize: AppFonts.heroTimeSize,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                                fontFeatures: AppFonts.tabularFigures,
+                                decoration: TextDecoration.underline,
+                                decorationStyle: TextDecorationStyle.dashed,
+                                decorationColor: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

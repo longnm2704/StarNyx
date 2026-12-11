@@ -118,6 +118,56 @@ void main() {
     expect(find.text('Reminder: 22:15 Evening'), findsOneWidget);
   });
 
+  testWidgets('tapping the shared time opens the picker; Done sets it', (
+    tester,
+  ) async {
+    await render(tester);
+
+    await tapVisible(
+      tester,
+      find.byKey(const Key('onboarding-shared-time-edit')),
+    );
+    expect(find.byType(CupertinoDatePicker), findsOneWidget);
+    await tester.drag(
+      find.byType(CupertinoPicker).first,
+      const Offset(0, -100),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CupertinoDatePicker), findsNothing);
+    final label = tester
+        .widget<Text>(find.byKey(const Key('onboarding-shared-time')))
+        .data;
+    expect(label, isNot('21:30'));
+    // Still nudgeable by the quarter-hour buttons.
+    await tapVisible(tester, find.byKey(const Key('onboarding-shared-later')));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('onboarding-shared-time'))).data,
+      isNot(label),
+    );
+  });
+
+  testWidgets('dismissing the shared picker changes nothing', (tester) async {
+    await render(tester);
+
+    await tapVisible(
+      tester,
+      find.byKey(const Key('onboarding-shared-time-edit')),
+    );
+    await tester.drag(
+      find.byType(CupertinoPicker).first,
+      const Offset(0, -100),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(400, 5));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CupertinoDatePicker), findsNothing);
+    expect(find.text('21:30'), findsOneWidget);
+  });
+
   testWidgets('continue hands localized drafts with edited times', (
     tester,
   ) async {

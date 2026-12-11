@@ -1263,7 +1263,7 @@ Tick `[x]` when an issue is done.
     - While habits are being saved (`_saving` on the reminder page), back and swipe stay blocked (`PopScope(canPop: !_saving)`, unchanged).
     - Tests: the `onboarding-back` finders are removed or replaced by `tester.pageBack()` / a simulated system back. Add a widget test that "Bỏ qua" is right-aligned (its right edge ≈ screen width − `pageHorizontal`) on steps 1, 2 and 3.
 
-- [ ] **STX-F003**: Reminder step (3): skip alignment, footer icon, tap the time to open the Cupertino picker
+- [x] **STX-F003**: Reminder step (3): skip alignment, footer icon, tap the time to open the Cupertino picker
   - _Must-have · kind:feature · depends on: STX-F002_
   - Files: `onboarding_reminder_page.dart` (footer ~L218–250; shared time card ~L395–470), `starnyx_form/presentation/widgets/starnyx_cupertino_picker.dart`
   - Acceptance criteria:
