@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
@@ -12,6 +13,7 @@ import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
+import 'package:starnyx/features/settings/presentation/debug_seed.dart';
 import 'package:starnyx/features/settings/presentation/delete_all_flow.dart';
 import 'package:starnyx/features/settings/presentation/storage_summary.dart';
 import 'package:starnyx/features/settings/presentation/widgets/language_sheet.dart';
@@ -101,6 +103,24 @@ class _SettingsPageState extends State<SettingsPage> {
     if (outcome != null) widget.onDataReplaced?.call();
   }
 
+  Future<void> _seedDemoData() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.showSnackBar(
+      const SnackBar(content: Text('Đang tạo dữ liệu mẫu…')),
+    );
+    await seedDemoData();
+    if (!mounted) return;
+    _bloc
+      ..add(const SettingsSummaryRequested())
+      ..add(const SettingsStorageRequested());
+    widget.onDataReplaced?.call();
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Đã tạo 7 thói quen và 24 ghi chép mẫu.')),
+      );
+  }
+
   Future<void> _onRemindersChanged(bool enabled) async {
     // Permission is asked when reminders are turned on, never at launch.
     if (enabled) await requestReminderPermission(context);
@@ -166,6 +186,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _push((onBack) => BackupPage(onBack: onBack)),
                 onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
                 onDeleteAllTap: () => confirmAndDeleteAllData(context),
+                onSeedTap: kDebugMode ? _seedDemoData : null,
               ),
             ),
           ),
@@ -185,6 +206,7 @@ class _SettingsContent extends StatelessWidget {
     required this.onImportTap,
     required this.onAboutTap,
     required this.onDeleteAllTap,
+    this.onSeedTap,
   });
 
   final SettingsState state;
@@ -195,6 +217,9 @@ class _SettingsContent extends StatelessWidget {
   final VoidCallback onImportTap;
   final VoidCallback onAboutTap;
   final VoidCallback onDeleteAllTap;
+
+  /// Debug builds only: fills the app with demo data.
+  final VoidCallback? onSeedTap;
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +322,15 @@ class _SettingsContent extends StatelessWidget {
             ),
           ],
         ),
+        if (onSeedTap != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.lg),
+          OutlinedButton.icon(
+            key: const Key('settings-debug-seed'),
+            onPressed: onSeedTap,
+            icon: const Icon(Icons.science_outlined),
+            label: const Text('TEST · Tạo dữ liệu mẫu'),
+          ),
+        ],
       ],
     );
   }
