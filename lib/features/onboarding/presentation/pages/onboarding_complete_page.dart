@@ -42,83 +42,109 @@ class OnboardingCompletePage extends StatelessWidget {
               constraints: const BoxConstraints(
                 maxWidth: AppLayout.contentMaxWidth,
               ),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageHorizontal,
-                  AppSpacing.xxs,
-                  AppSpacing.pageHorizontal,
-                  AppSpacing.lg,
-                ),
+              child: Column(
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.xxs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceLevel1,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                            border: Border.all(color: AppColors.borderSubtle),
-                          ),
-                          child: OnboardingDotLabel(
-                            child: Text(
-                              'onboarding.complete.overline'.tr(),
-                              style: textTheme.labelMedium?.copyWith(
-                                color: AppColors.primary,
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.xxs,
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.sm,
+                      ),
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.xxs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceLevel1,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.pill,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.borderSubtle,
+                                  ),
+                                ),
+                                child: OnboardingDotLabel(
+                                  child: Text(
+                                    'onboarding.complete.overline'.tr(),
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
                               ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Center(
+                          child: ExcludeSemantics(
+                            child: ZodiacWheel(
+                              size: 200,
+                              highlighted: habits.isEmpty
+                                  ? 'pisces'
+                                  : habits.first.icon,
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Center(
-                    child: ExcludeSemantics(
-                      child: ZodiacWheel(
-                        size: 200,
-                        highlighted: habits.isEmpty
-                            ? 'pisces'
-                            : habits.first.icon,
-                      ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text.rich(
+                          TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: 'onboarding.complete.title_lead'.tr(),
+                              ),
+                              TextSpan(
+                                text: 'onboarding.complete.title_emphasis'.tr(),
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                          style: textTheme.displayMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'onboarding.complete.subtitle'.tr(),
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        _CommitmentCard(habits: habits),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        TextSpan(text: 'onboarding.complete.title_lead'.tr()),
-                        TextSpan(
-                          text: 'onboarding.complete.title_emphasis'.tr(),
-                          style: const TextStyle(color: AppColors.primary),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.sm,
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.sm,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppPrimaryButton(
+                          key: const Key('onboarding-complete-done'),
+                          label: 'onboarding.complete.cta'.tr(),
+                          onPressed: onDone,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'onboarding.complete.footer'.tr(),
+                          textAlign: TextAlign.center,
+                          style: textTheme.labelSmall,
                         ),
                       ],
                     ),
-                    textAlign: TextAlign.center,
-                    style: textTheme.displayMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'onboarding.complete.subtitle'.tr(),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _CommitmentCard(habits: habits),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppPrimaryButton(
-                    key: const Key('onboarding-complete-done'),
-                    label: 'onboarding.complete.cta'.tr(),
-                    onPressed: onDone,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'onboarding.complete.footer'.tr(),
-                    textAlign: TextAlign.center,
-                    style: textTheme.labelSmall,
                   ),
                 ],
               ),

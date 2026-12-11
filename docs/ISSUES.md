@@ -1277,7 +1277,7 @@ Tick `[x]` when an issue is done.
     - Picker minute interval matches the stepper step (or 1 min if the stepper uses 1). The picked value round-trips through `_parse`/format without drift.
     - Widget tests: tapping the shared time opens the picker; picking 21:30 updates the label; the per-habit row still opens its own picker.
 
-- [ ] **STX-F004**: Completion page: pin the "Vào màn hình chính" button to the bottom
+- [x] **STX-F004**: Completion page: pin the "Vào màn hình chính" button to the bottom
   - _Must-have · kind:polish · depends on: —_
   - Files: `lib/features/onboarding/presentation/pages/onboarding_complete_page.dart` (CTA at ~L112 currently inside the `ListView` at ~L45)
   - Acceptance criteria:

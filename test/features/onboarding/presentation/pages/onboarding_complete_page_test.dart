@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/app/theme/app_theme.dart';
+import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/domain/entities/starnyx.dart';
 import 'package:starnyx/features/onboarding/presentation/pages/onboarding_complete_page.dart';
 
@@ -46,7 +47,11 @@ void main() {
     done = 0;
   });
 
-  Future<void> render(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> render(
+    WidgetTester tester, {
+    double textScale = 1,
+    List<StarNyx>? override,
+  }) async {
     await tester.pumpWidget(
       EasyLocalization(
         supportedLocales: const <Locale>[Locale('en')],
@@ -66,7 +71,10 @@ void main() {
               ).copyWith(textScaler: TextScaler.linear(textScale)),
               child: child!,
             ),
-            home: OnboardingCompletePage(habits: habits, onDone: () => done++),
+            home: OnboardingCompletePage(
+              habits: override ?? habits,
+              onDone: () => done++,
+            ),
           ),
         ),
       ),
@@ -100,6 +108,36 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(done, 2);
+  });
+
+  testWidgets('CTA is pinned to the bottom; the 5th habit scrolls into view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final five = <StarNyx>[
+      for (var i = 0; i < 5; i++) habits[i % 2].copyWith(title: 'Habit $i'),
+    ];
+    await render(tester, override: five);
+
+    final cta = find.byKey(const Key('onboarding-complete-done'));
+    // The footer note sits under the CTA, so the bottom padding is below it.
+    expect(
+      tester
+          .getBottomLeft(
+            find.text('Every setting can be adjusted any time in Settings'),
+          )
+          .dy,
+      568 - AppSpacing.sm,
+    );
+    final last = find.text('Habit 4');
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(last).dy,
+      lessThanOrEqualTo(tester.getTopLeft(cta).dy),
+    );
   });
 
   testWidgets('fits 320px at 2.0 text scale', (tester) async {
