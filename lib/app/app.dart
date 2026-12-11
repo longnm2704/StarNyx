@@ -23,6 +23,16 @@ class StarNyxApp extends StatelessWidget {
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
       onGenerateTitle: (BuildContext context) => 'app.title'.tr(),
+      builder: fixedTextBuilder,
     );
   }
 }
+
+/// STX-F012: one type size for the whole app; the OS font size and bold-text
+/// settings are ignored so layouts always match the design.
+Widget fixedTextBuilder(BuildContext context, Widget? child) => MediaQuery(
+  data: MediaQuery.of(
+    context,
+  ).copyWith(textScaler: TextScaler.noScaling, boldText: false),
+  child: child!,
+);

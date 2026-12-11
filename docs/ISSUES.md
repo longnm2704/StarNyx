@@ -1426,3 +1426,11 @@ Tick `[x]` when an issue is done.
     - Fix it once in `AppPageHeader`: the centered title is laid out against the **full row width**, using `NavigationToolbar(centerMiddle: true)` or a `Stack` with the title `Center`ed and the leading/trailing slots on top. Its max width is `rowWidth − 2 × max(leadingWidth, trailingWidth)` so it never runs under the buttons; ellipsize past that.
     - All `centerTitle` users (journal detail, journal editor, habit form) get symmetric outer padding `AppSpacing.page` (F010). The title's center x equals the screen center ±1 px.
     - Widget test for `AppPageHeader`: with 1 leading and 2 trailing buttons, `tester.getCenter(title).dx == screenWidth / 2`. Same for 1/1 and 1/0.
+
+- [x] **STX-F012**: Fixed font size for the whole app (ignore the OS font settings)
+  - _Must-have · kind:feature · depends on: —_
+  - User feedback: "cố định font chữ cho toàn app, không cho chỉnh font theo hệ thống máy".
+  - Font families are already bundled (Space Grotesk, Inter in `pubspec.yaml`), so the system font is never used. The remaining OS influence is the font size (text scale) and iOS/Android bold text.
+  - Done: `MaterialApp.builder: fixedTextBuilder` in `lib/app/app.dart` overrides `MediaQuery` with `textScaler: TextScaler.noScaling` and `boldText: false`.
+  - Test: `test/app/fixed_text_builder_test.dart` sets the platform text scale to 2.0 and expects `TextScaler.noScaling`.
+  - Trade-off: users with large system text get the design size. Overflow checks at text scale 2.0 in other issues no longer apply; 320×568 at scale 1.0 still does.
