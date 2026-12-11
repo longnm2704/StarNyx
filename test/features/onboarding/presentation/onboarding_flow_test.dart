@@ -64,6 +64,7 @@ void main() {
     );
     expect(find.byType(ZodiacWheel), findsOneWidget);
     expect(find.text('No account'), findsOneWidget);
+    expect(find.text('No tracking'), findsNothing);
     expect(find.text('Start your first constellation'), findsOneWidget);
     expect(find.text('Restore data'), findsOneWidget);
   });

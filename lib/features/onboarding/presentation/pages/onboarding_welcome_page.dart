@@ -103,7 +103,6 @@ class OnboardingWelcomePage extends StatelessWidget {
                                 for (final key in const <String>[
                                   'onboarding.welcome.chip_offline',
                                   'onboarding.welcome.chip_no_account',
-                                  'onboarding.welcome.chip_no_tracking',
                                 ])
                                   _Chip(label: key.tr()),
                               ],

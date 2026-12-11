@@ -1240,7 +1240,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic F-A - Onboarding
 
-- [ ] **STX-F001**: Welcome (step 1): remove the "Không theo dõi" chip
+- [x] **STX-F001**: Welcome (step 1): remove the "Không theo dõi" chip
   - _Must-have · kind:polish · depends on: —_
   - Files: `lib/features/onboarding/presentation/pages/onboarding_welcome_page.dart` (chip list at ~L104), `assets/translations/{vi,en,ja}.json`
   - Acceptance criteria:
