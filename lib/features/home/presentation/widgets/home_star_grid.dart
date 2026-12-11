@@ -44,6 +44,9 @@ class HomeStarGrid extends StatefulWidget {
 
   static const double gap = 4;
 
+  /// Taller than [gap] so the year fills the Home screen down to the CTA.
+  static const double rowGap = 6;
+
   @override
   State<HomeStarGrid> createState() => _HomeStarGridState();
 }
@@ -110,7 +113,7 @@ class _HomeStarGridState extends State<HomeStarGrid>
                     (homeGridColumnCount - 1) * HomeStarGrid.gap) /
                 homeGridColumnCount,
           );
-          final height = rows * cell + (rows - 1) * HomeStarGrid.gap;
+          final height = rows * cell + (rows - 1) * HomeStarGrid.rowGap;
 
           return SizedBox(
             key: ValueKey<String>('home-star-grid-day-count-${model.dayCount}'),
@@ -132,7 +135,7 @@ class _HomeStarGridState extends State<HomeStarGrid>
                           (i % homeGridColumnCount) * (cell + HomeStarGrid.gap),
                       top:
                           (i ~/ homeGridColumnCount) *
-                          (cell + HomeStarGrid.gap),
+                          (cell + HomeStarGrid.rowGap),
                       width: cell,
                       height: cell,
                       child: _CellTarget(
@@ -274,7 +277,7 @@ class _GridPainter extends CustomPainter {
 
   Offset _center(int i) => Offset(
     (i % homeGridColumnCount) * (cell + HomeStarGrid.gap) + cell / 2,
-    (i ~/ homeGridColumnCount) * (cell + HomeStarGrid.gap) + cell / 2,
+    (i ~/ homeGridColumnCount) * (cell + HomeStarGrid.rowGap) + cell / 2,
   );
 
   @override
