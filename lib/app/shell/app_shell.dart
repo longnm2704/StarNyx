@@ -297,13 +297,29 @@ class AppShellBottomNavBar extends StatelessWidget {
                 ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    const inactiveW = 52.0;
+                    // 320px phones: slimmer idle slots so the active label still fits.
+                    final inactiveW = constraints.maxWidth < 300 ? 48.0 : 52.0;
                     final count = AppShellTab.values.length;
+                    // The active slot hugs its label (design: 116 for "Bầu
+                    // trời", 134 for "Tổng quan"), capped so the other three
+                    // keep their 52px slots.
+                    final labelPainter = TextPainter(
+                      text: TextSpan(
+                        text: AppShellTab.values[currentIndex].labelKey.tr(),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontFamily: AppFonts.headline,
+                        ),
+                      ),
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      maxLines: 1,
+                    )..layout();
                     final activeW =
-                        (constraints.maxWidth - inactiveW * (count - 1)).clamp(
-                          inactiveW,
-                          120.0,
-                        );
+                        (_labelInset + labelPainter.width + AppSpacing.roomy)
+                            .clamp(
+                              inactiveW,
+                              constraints.maxWidth - inactiveW * (count - 1),
+                            );
                     final gap =
                         (constraints.maxWidth -
                             inactiveW * (count - 1) -
@@ -443,7 +459,10 @@ class _Destination extends StatelessWidget {
             Positioned.fill(
               child: ClipRect(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: _labelInset, right: AppSpacing.roomy),
+                  padding: const EdgeInsets.only(
+                    left: _labelInset,
+                    right: AppSpacing.roomy,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: AnimatedOpacity(

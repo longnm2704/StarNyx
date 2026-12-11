@@ -116,9 +116,9 @@ class OnboardingWelcomePage extends StatelessWidget {
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
+                        AppSpacing.pageHorizontal,
                         AppSpacing.xs,
-                        AppSpacing.lg,
+                        AppSpacing.pageHorizontal,
                         AppSpacing.md,
                       ),
                       child: Column(

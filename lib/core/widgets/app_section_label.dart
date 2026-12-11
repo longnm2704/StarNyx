@@ -15,13 +15,9 @@ class AppSectionLabel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
   });
 
-  /// Inset used when the label sits directly above an [AppCard].
-  static const aboveCard = EdgeInsets.fromLTRB(
-    AppSpacing.xxs,
-    0,
-    AppSpacing.xxs,
-    AppSpacing.xs,
-  );
+  /// Inset used when the label sits directly above an [AppCard]. The design
+  /// aligns the label with the card edge (no horizontal inset).
+  static const aboveCard = EdgeInsets.only(bottom: AppSpacing.xs);
 
   final String text;
   final Color color;

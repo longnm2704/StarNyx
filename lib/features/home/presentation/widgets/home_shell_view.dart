@@ -172,7 +172,7 @@ class HomeShellView extends StatelessWidget {
                               : onJumpToTodayPressed,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.loose),
+                      const SizedBox(height: AppSpacing.headerToContent),
                       Padding(
                         padding: sidePadding,
                         child: Container(

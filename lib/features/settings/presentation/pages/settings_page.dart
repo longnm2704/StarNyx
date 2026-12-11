@@ -225,7 +225,7 @@ class _SettingsContent extends StatelessWidget {
             letterSpacing: -0.8,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.headerToContent),
 
         // Privacy card
         _PrivacyCard(),

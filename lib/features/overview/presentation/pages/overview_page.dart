@@ -129,28 +129,29 @@ class _OverviewHeader extends StatelessWidget {
         AppSpacing.pageHorizontal,
         0,
       ),
-      child: Row(
+      // Wrap: the range control keeps its full labels and drops below the
+      // title on narrow screens instead of truncating to "T...".
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: AppSpacing.sm,
         children: <Widget>[
-          Expanded(
-            child: Text(
-              'overview.title'.tr(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.displaySmall,
-            ),
+          Text(
+            'overview.title'.tr(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.displaySmall,
           ),
           if (range != null && onRangeChanged != null)
-            Flexible(
-              child: AppSegmentedControl<OverviewRange>(
-                key: const Key('overview-range'),
-                segments: <OverviewRange, String>{
-                  OverviewRange.week: 'overview.range_week'.tr(),
-                  OverviewRange.month: 'overview.range_month'.tr(),
-                  OverviewRange.year: 'overview.range_year'.tr(),
-                },
-                selected: range,
-                onChanged: onRangeChanged,
-              ),
+            AppSegmentedControl<OverviewRange>(
+              key: const Key('overview-range'),
+              segments: <OverviewRange, String>{
+                OverviewRange.week: 'overview.range_week'.tr(),
+                OverviewRange.month: 'overview.range_month'.tr(),
+                OverviewRange.year: 'overview.range_year'.tr(),
+              },
+              selected: range,
+              onChanged: onRangeChanged,
             ),
         ],
       ),
@@ -519,7 +520,7 @@ class _OverviewContent extends StatelessWidget {
           range: state.range,
           onRangeChanged: (range) => bloc.add(OverviewRangeChanged(range)),
         ),
-        const SizedBox(height: AppSpacing.roomy),
+        const SizedBox(height: AppSpacing.headerToContent),
         Padding(
           padding: side,
           child: _RingCard(stats: stats),
@@ -625,7 +626,7 @@ class _OverviewEmptyView extends StatelessWidget {
       ),
       children: <Widget>[
         const _OverviewHeader(),
-        const SizedBox(height: AppSpacing.roomy),
+        const SizedBox(height: AppSpacing.headerToContent),
         Padding(
           padding: side,
           // ExcludeSemantics: the ghost is decoration, the text below explains.

@@ -107,14 +107,15 @@ class _AboutPageState extends State<AboutPage> {
                       ),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       child: ExcludeSemantics(
-                        child: const ZodiacWheel(size: 148),
+                        // Design: 148px box whose ring is ~107px wide.
+                        child: const ZodiacWheel(size: 116),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   'app.title'.tr(),
                   textAlign: TextAlign.center,
@@ -162,7 +163,8 @@ class _AboutPageState extends State<AboutPage> {
                 child: Text(
                   'settings.about_made_with'.tr(),
                   textAlign: TextAlign.center,
-                  style: textTheme.labelSmall?.copyWith(
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
                     color: AppColors.textTertiary,
                   ),
                 ),

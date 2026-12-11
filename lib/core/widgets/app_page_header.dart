@@ -78,8 +78,11 @@ class AppPageHeader extends StatelessWidget {
         Row(
           children: <Widget>[
             back,
-            const Spacer(),
-            if (trailing != null) Flexible(child: trailing!),
+            // Spacer + Flexible would split the free space and leave the
+            // trailing action floating mid-row.
+            Expanded(
+              child: Align(alignment: Alignment.centerRight, child: trailing),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),

@@ -96,7 +96,7 @@ class HomeEmptyView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.loose),
+                  const SizedBox(height: AppSpacing.headerToContent),
                   Padding(
                     padding: side,
                     child: Container(

@@ -181,8 +181,10 @@ class _BackupPageState extends State<BackupPage> {
               Text(
                 'settings.backup_footer'.tr(),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                // Regular 12px (labelSmall is the 600-weight tracked overline).
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.textTertiary,
+                  fontSize: 12,
                   height: 1.5,
                 ),
               ),

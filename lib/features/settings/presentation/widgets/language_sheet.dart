@@ -475,7 +475,15 @@ class _LanguageTile extends StatelessWidget {
     final flag = ClipOval(
       child: option == null
           ? const SizedBox.square(dimension: 40)
-          : Image.asset(option.flag, width: 40, height: 40, fit: BoxFit.cover),
+          // The PNGs keep the disc in the middle 60% of a transparent canvas;
+          // scale it up so the flag fills the 40px circle (and its ring).
+          : SizedBox.square(
+              dimension: 40,
+              child: Transform.scale(
+                scale: 512 / 308,
+                child: Image.asset(option.flag, fit: BoxFit.cover),
+              ),
+            ),
     );
     return Semantics(
       button: true,
@@ -497,8 +505,12 @@ class _LanguageTile extends StatelessWidget {
               AppSpacing.sm,
             ),
             decoration: BoxDecoration(
+              // Opaque: a translucent fill would show the box shadow through.
               color: selected
-                  ? AppColors.primary.withValues(alpha: 0.10)
+                  ? Color.alphaBlend(
+                      AppColors.primary.withValues(alpha: 0.10),
+                      const Color(0xFF11173A),
+                    )
                   : const Color(0xFF11173A),
               borderRadius: BorderRadius.circular(AppRadius.group),
               border: Border.all(

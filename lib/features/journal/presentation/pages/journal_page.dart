@@ -213,7 +213,7 @@ class _JournalPageState extends State<JournalPage> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.pageHorizontal,
-                      AppSpacing.xs,
+                      AppSpacing.headerToContent,
                       AppSpacing.pageHorizontal,
                       0,
                     ),
@@ -233,7 +233,7 @@ class _JournalPageState extends State<JournalPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.pageHorizontal,
-                      AppSpacing.md,
+                      AppSpacing.headerToContent,
                       AppSpacing.pageHorizontal,
                       0,
                     ),
@@ -392,7 +392,7 @@ class _JournalHeader extends StatelessWidget {
         AppSpacing.pageHorizontal,
         AppSpacing.pageTop,
         AppSpacing.pageHorizontal,
-        AppSpacing.xs,
+        0,
       ),
       child: Row(
         children: <Widget>[
@@ -552,13 +552,19 @@ class JournalEntryCard extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 Text(
-                  '${entry.date.day}',
+                  entry.date.day.toString().padLeft(2, '0'),
                   style: theme.textTheme.headlineSmall?.copyWith(height: 1),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  DateFormat.MMM(locale).format(entry.date).toUpperCase(),
+                  // intl's vi MMM is "Tháng 12", too wide for this column;
+                  // the design shows "THG 12".
+                  DateFormat.MMM(locale)
+                      .format(entry.date)
+                      .replaceFirst('Tháng', 'Thg')
+                      .toUpperCase(),
                   maxLines: 1,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.labelMedium?.copyWith(fontSize: 11),
                 ),
               ],

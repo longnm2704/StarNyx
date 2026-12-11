@@ -85,6 +85,8 @@ Future<T?> showAppCustomSheet<T>({
     isScrollControlled: true,
     sheetAnimationStyle: appSheetAnimation(context),
     useSafeArea: true,
+    // The shell draws its own 36x4 handle; the theme's would be a second one.
+    showDragHandle: false,
     useRootNavigator: useRootNavigator,
     backgroundColor: fill,
     barrierColor: Colors.black.withValues(alpha: scrim),

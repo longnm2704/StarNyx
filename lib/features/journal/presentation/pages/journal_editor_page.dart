@@ -373,13 +373,6 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                     onTap: _pickSleep,
                                     child: Row(
                                       children: <Widget>[
-                                        const AppIcon(
-                                          icon: HugeIconsStrokeRounded
-                                              .strokeRoundedMoon02,
-                                          size: 16,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        const SizedBox(width: AppSpacing.xs),
                                         Expanded(
                                           child: Text(
                                             'journal.sleep_title'.tr(),
@@ -387,7 +380,8 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                             overflow: TextOverflow.ellipsis,
                                             style: theme.textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: AppColors.textPrimary,
+                                                  color:
+                                                      AppColors.textSecondary,
                                                 ),
                                           ),
                                         ),
@@ -399,6 +393,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                                 ),
                                           style: theme.textTheme.bodyMedium
                                               ?.copyWith(
+                                                color: AppColors.textPrimary,
                                                 fontFeatures:
                                                     AppFonts.tabularFigures,
                                               ),
@@ -447,6 +442,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                             JournalEntry.maxTagLength,
                                           ),
                                         ],
+                                        textAlign: TextAlign.center,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: AppColors.textPrimary,
@@ -456,7 +452,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                                               '+ ${'journal.tags_title'.tr()}',
                                           filled: false,
                                           isDense: true,
-                                          constraints: null,
+                                          constraints: const BoxConstraints(),
                                           border: InputBorder.none,
                                           enabledBorder: InputBorder.none,
                                           focusedBorder: InputBorder.none,
@@ -696,7 +692,10 @@ class _MetaButton extends StatelessWidget {
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xs,
         ),
-        child: Align(alignment: Alignment.centerLeft, child: child),
+        child: Align(
+          alignment: dashed ? Alignment.center : Alignment.centerLeft,
+          child: child,
+        ),
       ),
     );
     if (dashed) {
@@ -705,9 +704,13 @@ class _MetaButton extends StatelessWidget {
         child: body,
       );
     }
+    // Design: transparent fill, 1px border.
     return Material(
-      color: AppColors.surfaceLevel2,
-      borderRadius: radius,
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: InkWell(borderRadius: radius, onTap: onTap, child: body),
     );
   }

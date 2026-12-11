@@ -9,7 +9,7 @@ library;
 //
 // Skipped unless VISUAL is set, so the normal suite stays fast.
 //
-// Configs: base 390x844 @1.0 text, small 320x568 @1.0, scaled 390x844 @2.0.
+// Configs: base 390x844 and small 320x568 (the app ignores system text scale).
 // A Flutter exception raised while a screen renders (e.g. RenderFlex
 // overflow) is appended to `<out>/exceptions.txt` instead of failing.
 
@@ -37,7 +37,6 @@ import 'package:starnyx/core/widgets/core_widgets.dart';
 import 'package:starnyx/data/db/app_database.dart' show AppDatabase;
 import 'package:starnyx/domain/entities/domain_entities.dart';
 import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/features/habits/presentation/pages/habit_list_page.dart';
 import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
 import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
 import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
@@ -47,7 +46,6 @@ typedef _Cfg = ({String name, Size size, double scale});
 const List<_Cfg> _configs = <_Cfg>[
   (name: 'base', size: Size(390, 844), scale: 1),
   (name: 'small', size: Size(320, 568), scale: 1),
-  (name: 'scaled', size: Size(390, 844), scale: 2),
 ];
 
 final String _outRoot =
@@ -147,6 +145,13 @@ class _Harness {
     });
     tester.view.physicalSize = cfg.size * 2;
     tester.view.devicePixelRatio = 2;
+    // Status bar / home indicator insets in physical px: iPhone 14-like for
+    // 390x844, iPhone SE-like (no home indicator) for the small config.
+    final inset = cfg.size.height > 700
+        ? const FakeViewPadding(top: 94, bottom: 68)
+        : const FakeViewPadding(top: 40);
+    tester.view.padding = inset;
+    tester.view.viewPadding = inset;
     tester.platformDispatcher.textScaleFactorTestValue = cfg.scale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -172,7 +177,11 @@ class _Harness {
     if (seed) await tester.runAsync(h._seed);
     await tester.pumpWidget(
       EasyLocalization(
-        supportedLocales: const <Locale>[Locale('en'), Locale('vi')],
+        supportedLocales: const <Locale>[
+          Locale('en'),
+          Locale('vi'),
+          Locale('ja'),
+        ],
         fallbackLocale: const Locale('en'),
         startLocale: const Locale('vi'),
         path: 'assets/translations',
@@ -302,6 +311,16 @@ class _Harness {
   Future<void> tap(Finder f, {int ms = 500}) async {
     expect(f, findsWidgets, reason: 'missing $f');
     await t.ensureVisible(f.first);
+    // ensureVisible can park the target under the floating nav: nudge it up.
+    final y = t.getCenter(f.first).dy;
+    if (!f.first.toString().contains('bottom-nav') &&
+        y > cfg.size.height - 120) {
+      await t.drag(
+        find.byType(Scrollable).hitTestable().first,
+        const Offset(0, -220),
+      );
+      await settle(ms: 300);
+    }
     await t.tap(f.first, warnIfMissed: false);
     await settle(ms: ms);
   }
@@ -376,8 +395,14 @@ class _Harness {
     await back();
     await tapKey('settings-about-row', ms: 800);
     await shot('16_about');
-    await tapKey('about-back-button');
-    await tapKey('settings-backup-row', ms: 900);
+    await back();
+    for (var i = 0; i < 3; i++) {
+      await settle(ms: 500);
+      await tapKey('settings-backup-row', ms: 900);
+      if (find.byKey(const Key('backup-export-button')).evaluate().isNotEmpty) {
+        break;
+      }
+    }
     await shot('17_backup');
     await tapKey('backup-export-button', ms: 800);
     await shot('18_backup_export_sheet');
