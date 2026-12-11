@@ -48,7 +48,9 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _ownsBloc = widget.bloc == null;
     _bloc = widget.bloc ?? serviceLocator<SettingsBloc>();
-    _bloc.add(const SettingsSummaryRequested());
+    _bloc
+      ..add(const SettingsSummaryRequested())
+      ..add(const SettingsStorageRequested());
     _loadVersion();
   }
 
@@ -63,7 +65,9 @@ class _SettingsPageState extends State<SettingsPage> {
   void didUpdateWidget(covariant SettingsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.reloadToken != oldWidget.reloadToken) {
-      _bloc.add(const SettingsSummaryRequested());
+      _bloc
+        ..add(const SettingsSummaryRequested())
+        ..add(const SettingsStorageRequested());
     }
   }
 
@@ -90,7 +94,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
     if (!mounted) return;
-    _bloc.add(const SettingsSummaryRequested());
+    _bloc
+      ..add(const SettingsSummaryRequested())
+      ..add(const SettingsStorageRequested());
     if (outcome != null) widget.onDataReplaced?.call();
   }
 
@@ -607,29 +613,26 @@ class _StorageRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Flexible(
-                child: Text(
-                  'settings.storage_summary_title'.tr(),
-                  style: textTheme.bodyLarge,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  storageSummaryText(stats),
-                  textAlign: TextAlign.end,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontFeatures: AppFonts.tabularFigures,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            'settings.storage_summary_title'.tr(),
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: 2),
+          // Wraps at the "·" separators only; the number and its unit are
+          // joined by a non-breaking space in the translations.
+          Text(
+            storageSummaryText(stats),
+            softWrap: true,
+            style: textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              color: AppColors.textPrimary,
+              fontFeatures: AppFonts.tabularFigures,
+            ),
+          ),
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(

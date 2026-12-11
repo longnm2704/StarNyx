@@ -101,8 +101,8 @@ void main() {
       loadStorageStats: () async => const StorageStats(
         bytes: 0,
         habitCount: 1,
-        completionCount: 0,
-        journalCount: 0,
+        completionCount: 9999,
+        journalCount: 999,
       ),
     );
   });
@@ -158,6 +158,32 @@ void main() {
     verify(() => setReminders.call(false)).called(1);
   });
 
+  for (final (code, expected) in <(String, String)>[
+    ('vi', '1 thói quen · 9999 sao · 999 ghi chép'),
+    ('en', '1 habit · 9999 stars · 999 notes'),
+    ('ja', '1習慣 · 9999星 · 999メモ'),
+  ]) {
+    testWidgets('storage row shows the full summary at 320pt 2x ($code)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await _render(tester, makeBloc(), locale: code);
+      final summary = find.byWidgetPredicate(
+        (w) => w is Text && w.data?.replaceAll('\u00A0', ' ') == expected,
+        description: expected,
+      );
+      await tester.scrollUntilVisible(summary, 200);
+
+      expect(summary, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   group('delete all', () {
     Future<void> openDelete(WidgetTester tester) async {
       final row = find.byKey(const Key('settings-delete-all-row'));
@@ -206,6 +232,7 @@ Future<void> _render(
   WidgetTester tester,
   SettingsBloc bloc, {
   VoidCallback? onDataReplaced,
+  String locale = 'vi',
 }) async {
   addTearDown(bloc.close);
   await tester.pumpWidget(
@@ -216,7 +243,7 @@ Future<void> _render(
         Locale('ja'),
       ],
       fallbackLocale: const Locale('vi'),
-      startLocale: const Locale('vi'),
+      startLocale: Locale(locale),
       path: 'assets/translations',
       useOnlyLangCode: true,
       child: Builder(

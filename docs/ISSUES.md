@@ -1307,7 +1307,7 @@ Tick `[x]` when an issue is done.
       - cancel at either step deletes nothing;
       - confirming both steps calls the use case once and triggers `onDataReplaced`.
 
-- [ ] **STX-F006**: Storage row in Settings wraps; it needs room for the full text
+- [x] **STX-F006**: Storage row in Settings wraps; it needs room for the full text
   - _Must-have · kind:bug · depends on: —_
   - Files: `settings_page.dart` (storage row ~L590–630)
   - Root cause:
