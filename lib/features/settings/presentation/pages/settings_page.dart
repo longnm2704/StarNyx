@@ -186,7 +186,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _push((onBack) => BackupPage(onBack: onBack)),
                 onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
                 onDeleteAllTap: () => confirmAndDeleteAllData(context),
-                onSeedTap: !kDebugMode ? _seedDemoData : null,
+                onSeedTap: kDebugMode ? _seedDemoData : null,
               ),
             ),
           ),
