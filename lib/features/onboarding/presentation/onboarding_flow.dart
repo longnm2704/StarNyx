@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/onboarding/domain/create_onboarding_habits.dart';
-import 'package:starnyx/features/onboarding/domain/onboarding_template.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_complete_page.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_reminder_page.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_template_picker_page.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_welcome_page.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/onboarding/domain/create_onboarding_habits.dart';
+import 'package:zodia/features/onboarding/domain/onboarding_template.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_complete_page.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_reminder_page.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_template_picker_page.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_welcome_page.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/pages/backup_page.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
 
 /// First-run onboarding: welcome (U020) → template picker (U021) → reminder
 /// setup (U022) → completion (U023).
@@ -63,8 +63,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   Future<void> _createHabits(List<OnboardingHabitDraft> drafts) async {
     final habits = await createOnboardingHabits(
       drafts,
-      create: serviceLocator<CreateStarNyxUseCase>(),
-      delete: serviceLocator<DeleteStarNyxUseCase>(),
+      create: serviceLocator<CreateHabitUseCase>(),
+      delete: serviceLocator<DeleteHabitUseCase>(),
       sync: serviceLocator<SyncNotificationsUseCase>(),
     );
     // The reminder step blocks back while saving; still never push onto a
@@ -84,8 +84,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Future<void> _createCustomHabit() async {
-    final result = await StarnyxFormPage.open(_navigatorKey.currentContext!);
-    if (result?.savedStarnyx != null) widget.onFinished();
+    final result = await HabitFormPage.open(_navigatorKey.currentContext!);
+    if (result?.savedHabit != null) widget.onFinished();
   }
 
   // Only an import finishes onboarding.

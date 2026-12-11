@@ -1,26 +1,26 @@
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/domain/entities/habit.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:starnyx/core/constants/app_colors.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/core/utils/reminder_time_utils.dart';
+import 'package:zodia/core/constants/app_colors.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/core/utils/reminder_time_utils.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'notification_service.dart';
 
-// Monochrome status-bar glyph (res/drawable/ic_stat_starnyx.xml); Android
+// Monochrome status-bar glyph (res/drawable/ic_stat_zodia.xml); Android
 // renders a full-color launcher icon as a white square there.
-const String _smallIcon = 'ic_stat_starnyx';
-const String _channelId = 'starnyx.daily.reminder';
+const String _smallIcon = 'ic_stat_zodia';
+const String _channelId = 'habit.daily.reminder';
 const String _channelName = 'Zodia Daily Reminder';
-const String _channelDescription = 'Daily reminders for active StarNyx habits.';
+const String _channelDescription = 'Daily reminders for your habits.';
 
-int _notificationIdFor(String starnyxId) {
+int _notificationIdFor(String habitId) {
   const int fnvPrime = 0x01000193;
   var hash = 0x811C9DC5;
 
-  for (final codeUnit in starnyxId.codeUnits) {
+  for (final codeUnit in habitId.codeUnits) {
     hash ^= codeUnit;
     hash = (hash * fnvPrime) & 0x7fffffff;
   }
@@ -104,12 +104,12 @@ class LocalNotificationService implements NotificationService {
   Future<bool> hasPermission() => _client.arePermissionsGranted();
 
   @override
-  Future<void> createReminder(StarNyx starnyx) async {
-    final reminderTime = starnyx.reminderTime;
-    if (!starnyx.reminderEnabled || reminderTime == null) {
+  Future<void> createReminder(Habit habit) async {
+    final reminderTime = habit.reminderTime;
+    if (!habit.reminderEnabled || reminderTime == null) {
       _logger.debug(
         'LocalNotificationService',
-        'create skipped id=${starnyx.id} reminderEnabled=${starnyx.reminderEnabled}',
+        'create skipped id=${habit.id} reminderEnabled=${habit.reminderEnabled}',
       );
       return;
     }
@@ -117,7 +117,7 @@ class LocalNotificationService implements NotificationService {
     // starts showing as soon as the user allows notifications.
     _logger.debug(
       'LocalNotificationService',
-      'create begin id=${starnyx.id} reminderTime=$reminderTime',
+      'create begin id=${habit.id} reminderTime=$reminderTime',
     );
     await _configureLocalTimeZone();
 
@@ -128,13 +128,13 @@ class LocalNotificationService implements NotificationService {
     if (parsed == null) {
       _logger.debug(
         'LocalNotificationService',
-        'create skipped invalid reminderTime id=${starnyx.id} reminderTime=$reminderTime',
+        'create skipped invalid reminderTime id=${habit.id} reminderTime=$reminderTime',
       );
       return;
     }
 
     final scheduledAt = _nextDailySchedule(parsed);
-    final notificationId = _notificationIdFor(starnyx.id);
+    final notificationId = _notificationIdFor(habit.id);
     final details = const NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -150,10 +150,10 @@ class LocalNotificationService implements NotificationService {
 
     await _client.zonedSchedule(
       id: notificationId,
-      title: starnyx.title,
+      title: habit.title,
       body: _tr(
         'home.reminder_body',
-        namedArgs: <String, dynamic>{'title': starnyx.title},
+        namedArgs: <String, dynamic>{'title': habit.title},
       ),
       scheduledDate: scheduledAt,
       details: details,
@@ -162,31 +162,28 @@ class LocalNotificationService implements NotificationService {
     );
     _logger.debug(
       'LocalNotificationService',
-      'create success id=${starnyx.id} notificationId=$notificationId '
+      'create success id=${habit.id} notificationId=$notificationId '
           'scheduledAt=$scheduledAt location=${scheduledAt.location.name}',
     );
   }
 
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {
-    _logger.debug('LocalNotificationService', 'update begin id=${starnyx.id}');
-    await cancelReminder(starnyx.id);
-    await createReminder(starnyx);
-    _logger.debug(
-      'LocalNotificationService',
-      'update success id=${starnyx.id}',
-    );
+  Future<void> updateReminder(Habit habit) async {
+    _logger.debug('LocalNotificationService', 'update begin id=${habit.id}');
+    await cancelReminder(habit.id);
+    await createReminder(habit);
+    _logger.debug('LocalNotificationService', 'update success id=${habit.id}');
   }
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {
-    final notificationId = _notificationIdFor(starnyxId);
+  Future<void> cancelReminder(String habitId) async {
+    final notificationId = _notificationIdFor(habitId);
     _logger.debug(
       'LocalNotificationService',
-      'cancel begin id=$starnyxId notificationId=$notificationId',
+      'cancel begin id=$habitId notificationId=$notificationId',
     );
     await _client.cancel(notificationId);
-    _logger.debug('LocalNotificationService', 'cancel success id=$starnyxId');
+    _logger.debug('LocalNotificationService', 'cancel success id=$habitId');
   }
 
   @override

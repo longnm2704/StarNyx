@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/onboarding/presentation/widgets/onboarding_widgets.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/onboarding/presentation/widgets/onboarding_widgets.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Onboarding completion (`hoan_tat_onboarding`): recaps the habits that
 /// STX-U022 just created. [onDone] lands on the Habits tab without lighting
@@ -19,7 +19,7 @@ class OnboardingCompletePage extends StatelessWidget {
     super.key,
   });
 
-  final List<StarNyx> habits;
+  final List<Habit> habits;
 
   /// Enters the app. Back / system back do the same: the habits are already
   /// saved, so there is nothing to undo here.
@@ -161,7 +161,7 @@ class OnboardingCompletePage extends StatelessWidget {
 class _CommitmentCard extends StatelessWidget {
   const _CommitmentCard({required this.habits});
 
-  final List<StarNyx> habits;
+  final List<Habit> habits;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +196,7 @@ class _CommitmentCard extends StatelessWidget {
                       children: <Widget>[
                         AppIcon(
                           icon: HabitSymbols.iconFor(habit.icon),
-                          color: starnyxColorFromHex(habit.color),
+                          color: habitColorFromHex(habit.color),
                           size: 20,
                           strokeWidth: 2,
                         ),

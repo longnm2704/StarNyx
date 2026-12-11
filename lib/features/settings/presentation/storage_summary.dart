@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
+import 'package:zodia/domain/entities/storage_stats.dart';
 
 /// "4 thói quen · 812 sao · 46 ghi chép", with en plurals. Shared by Settings
 /// and Backup so the two cannot drift apart.

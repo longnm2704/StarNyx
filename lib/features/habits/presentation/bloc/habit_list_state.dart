@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/habit.dart';
 
 enum HabitListStatus { initial, loading, success, failure }
 
@@ -17,7 +17,7 @@ typedef HabitWeek = ({int streak, List<bool> days});
 class HabitListState extends Equatable {
   const HabitListState({
     this.status = HabitListStatus.initial,
-    this.habits = const <StarNyx>[],
+    this.habits = const <Habit>[],
     this.activeHabitId,
     this.completedTodayCount = 0,
     this.selectionStatus = AsyncStatus.idle,
@@ -28,7 +28,7 @@ class HabitListState extends Equatable {
   });
 
   final HabitListStatus status;
-  final List<StarNyx> habits;
+  final List<Habit> habits;
   final String? activeHabitId;
   final int completedTodayCount;
   final AsyncStatus selectionStatus;
@@ -41,7 +41,7 @@ class HabitListState extends Equatable {
 
   bool get isEmpty => status == HabitListStatus.success && habits.isEmpty;
 
-  StarNyx? get activeHabit {
+  Habit? get activeHabit {
     if (habits.isEmpty) {
       return null;
     }
@@ -53,7 +53,7 @@ class HabitListState extends Equatable {
 
   HabitListState copyWith({
     HabitListStatus? status,
-    List<StarNyx>? habits,
+    List<Habit>? habits,
     Object? activeHabitId = _unset,
     int? completedTodayCount,
     AsyncStatus? selectionStatus,

@@ -1,4 +1,4 @@
-import 'package:starnyx/core/constants/enums.dart';
+import 'package:zodia/core/constants/enums.dart';
 
 sealed class OverviewEvent {
   const OverviewEvent();

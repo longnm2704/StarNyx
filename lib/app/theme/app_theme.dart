@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
-// Central theme entrypoint for the StarNyx Obsidian Lumina visual baseline.
+// Central theme entrypoint for the Zodia Nocturne visual baseline.
 abstract final class AppTheme {
   /// Cupertino pickers (time, date, wheel): mono digits with tabular figures
   /// so values don't jitter while scrolling.

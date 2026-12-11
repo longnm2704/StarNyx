@@ -50,7 +50,7 @@
     "checkin_lit_date": "Đã thắp ngày {}",
     "journal_semantics": "Viết nhật ký cho ngày này"
   },
-  "starnyx_form": {
+  "habit_form": {
     "create_sheet_title": "Thói quen mới",
     "edit_sheet_title": "Sửa thói quen",
     "title_label": "Tiêu đề",

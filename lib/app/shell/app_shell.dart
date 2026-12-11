@@ -5,16 +5,16 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/app/router/app_routes.dart';
-import 'package:starnyx/app/shell/tab_transition_stack.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/home/presentation/pages/home_page.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_page.dart';
-import 'package:starnyx/features/overview/presentation/pages/overview_page.dart';
-import 'package:starnyx/features/settings/presentation/pages/settings_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
+import 'package:zodia/app/router/app_routes.dart';
+import 'package:zodia/app/shell/tab_transition_stack.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/date_utils.dart' as core_date_utils;
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/home/presentation/pages/home_page.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_page.dart';
+import 'package:zodia/features/overview/presentation/pages/overview_page.dart';
+import 'package:zodia/features/settings/presentation/pages/settings_page.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
 
 /// Stable ids for the four primary destinations hosted by [AppShell].
 enum AppShellTab { sky, overview, journal, settings }
@@ -136,7 +136,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   Future<void> _openCreateHabit() async {
     if (!context.isTopRoute) return;
-    final result = await StarnyxFormPage.open(context);
+    final result = await HabitFormPage.open(context);
     if (!mounted || result == null || !result.hasChanges) {
       return;
     }

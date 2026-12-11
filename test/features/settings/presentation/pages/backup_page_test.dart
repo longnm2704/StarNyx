@@ -7,15 +7,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
-import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
-import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_event.dart';
+import 'package:zodia/features/settings/presentation/pages/backup_page.dart';
+import 'package:zodia/features/settings/presentation/widgets/backup_sheets.dart';
 
 class _MockExport extends Mock implements ExportDataUseCase {}
 
@@ -23,11 +23,11 @@ class _MockImport extends Mock implements ImportDataUseCase {}
 
 class _MockSync extends Mock implements SyncNotificationsUseCase {}
 
-class _MockLoadAll extends Mock implements LoadStarnyxsUseCase {}
+class _MockLoadAll extends Mock implements LoadHabitsUseCase {}
 
-class _MockLoadActive extends Mock implements LoadActiveStarNyxUseCase {}
+class _MockLoadActive extends Mock implements LoadActiveHabitUseCase {}
 
-class _MockStats extends Mock implements LoadStarNyxProgressStatsUseCase {}
+class _MockStats extends Mock implements LoadHabitProgressStatsUseCase {}
 
 class _MockSetReminders extends Mock implements SetAllRemindersEnabledUseCase {}
 
@@ -57,9 +57,9 @@ void main() {
       exportDataUseCase: export,
       importDataUseCase: _MockImport(),
       syncNotificationsUseCase: _MockSync(),
-      loadStarnyxsUseCase: _MockLoadAll(),
-      loadActiveStarNyxUseCase: _MockLoadActive(),
-      loadStarNyxProgressStatsUseCase: _MockStats(),
+      loadHabitsUseCase: _MockLoadAll(),
+      loadActiveHabitUseCase: _MockLoadActive(),
+      loadHabitProgressStatsUseCase: _MockStats(),
       setAllRemindersEnabledUseCase: _MockSetReminders(),
       deleteAllDataUseCase: deleteAll,
       loadStorageStats: () async => const StorageStats(
@@ -176,7 +176,7 @@ void main() {
       unawaited(
         showBackupImportSheet(
           context,
-          fileName: 'starnyx_backup.starnyxbak',
+          fileName: 'habit_backup.zodiabak',
           encrypted: encrypted,
           decode: decode,
         ).then((value) => result = value),
@@ -202,7 +202,7 @@ void main() {
         },
       );
 
-      expect(find.text('starnyx_backup.starnyxbak'), findsOneWidget);
+      expect(find.text('habit_backup.zodiabak'), findsOneWidget);
       expect(find.text('Encrypted'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('backup-import-passphrase-field')),
@@ -268,8 +268,8 @@ void main() {
       when(() => import.call(any())).thenAnswer((_) async {});
       when(sync.rebuildAllFromLocalData).thenAnswer((_) async {});
       when(loadAll.call).thenAnswer(
-        (_) async => <StarNyx>[
-          StarNyx(
+        (_) async => <Habit>[
+          Habit(
             id: 'h1',
             title: 'Hydrate',
             description: null,
@@ -286,9 +286,9 @@ void main() {
         exportDataUseCase: export,
         importDataUseCase: import,
         syncNotificationsUseCase: sync,
-        loadStarnyxsUseCase: loadAll,
-        loadActiveStarNyxUseCase: _MockLoadActive(),
-        loadStarNyxProgressStatsUseCase: _MockStats(),
+        loadHabitsUseCase: loadAll,
+        loadActiveHabitUseCase: _MockLoadActive(),
+        loadHabitProgressStatsUseCase: _MockStats(),
         setAllRemindersEnabledUseCase: _MockSetReminders(),
         deleteAllDataUseCase: deleteAll,
         loadStorageStats: () async => const StorageStats(
@@ -377,13 +377,13 @@ class _DenyingNotificationService implements NotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<void> createReminder(StarNyx starnyx) async {}
+  Future<void> createReminder(Habit habit) async {}
 
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {}
+  Future<void> updateReminder(Habit habit) async {}
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {}
+  Future<void> cancelReminder(String habitId) async {}
 
   @override
   Future<void> cancelAllReminders() async {}

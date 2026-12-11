@@ -3,20 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/app_root.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/app/shell/app_shell.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/repositories/starnyx_repository.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
+import 'package:zodia/app/app_root.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/app/shell/app_shell.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/repositories/habit_repository.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/onboarding/presentation/onboarding_flow.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late _FakeStarNyxRepository repository;
+  late _FakeHabitRepository repository;
   late OnboardingPreferences onboarding;
   late SharedPreferences preferences;
 
@@ -25,11 +25,11 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
     preferences = await SharedPreferences.getInstance();
-    repository = _FakeStarNyxRepository();
+    repository = _FakeHabitRepository();
     onboarding = OnboardingPreferences(preferences);
     serviceLocator
       ..registerSingleton<OnboardingPreferences>(onboarding)
-      ..registerSingleton<LoadStarnyxsUseCase>(LoadStarnyxsUseCase(repository));
+      ..registerSingleton<LoadHabitsUseCase>(LoadHabitsUseCase(repository));
   });
 
   tearDown(serviceLocator.reset);
@@ -90,13 +90,13 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('starnyx-splash')), findsOneWidget);
+    expect(find.byKey(const Key('zodia-splash')), findsOneWidget);
     expect(find.text('Zodia'), findsOneWidget);
     expect(find.byType(OnboardingFlow), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('starnyx-splash')), findsNothing);
+    expect(find.byKey(const Key('zodia-splash')), findsNothing);
     expect(find.byType(OnboardingFlow), findsOneWidget);
   });
 
@@ -160,7 +160,7 @@ void main() {
       () => DeleteAllDataUseCase(
         () async => repository.items.clear(),
         SyncNotificationsUseCase(_FakeNotificationService(), repository),
-        ActiveStarnyxColorCache(preferences),
+        ActiveHabitColorCache(preferences),
         onboarding,
       ).call(),
     );
@@ -172,7 +172,7 @@ void main() {
   });
 }
 
-StarNyx _habit() => StarNyx(
+Habit _habit() => Habit(
   id: 'a',
   title: 'Water',
   description: null,
@@ -184,12 +184,12 @@ StarNyx _habit() => StarNyx(
   updatedAt: DateTime(2026, 11, 1),
 );
 
-class _FakeStarNyxRepository implements StarNyxRepository {
-  final items = <StarNyx>[];
+class _FakeHabitRepository implements HabitRepository {
+  final items = <Habit>[];
   bool failNextRead = false;
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     if (failNextRead) {
       failNextRead = false;
       throw StateError('db');

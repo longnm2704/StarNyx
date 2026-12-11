@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
 /// Asks before leaving a screen with unsaved edits. True means discard.
 Future<bool> confirmDiscardChanges(BuildContext context) async {

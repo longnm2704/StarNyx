@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/app_icon.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/app_icon.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
 
 /// Icon, accent and label for each [JournalMood]; shared by the journal list,
 /// the editor and the journal detail screen.

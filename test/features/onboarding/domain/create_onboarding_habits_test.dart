@@ -1,20 +1,20 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/data/repositories/data_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/onboarding/domain/create_onboarding_habits.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/data/repositories/data_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/onboarding/domain/create_onboarding_habits.dart';
 import 'package:uuid/uuid.dart';
 
 void main() {
   late AppDatabase database;
-  late DriftStarNyxRepository repository;
+  late DriftHabitRepository repository;
   late _FakeNotificationService notifications;
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
-    repository = DriftStarNyxRepository(database);
+    repository = DriftHabitRepository(database);
     notifications = _FakeNotificationService();
   });
   tearDown(() => database.close());
@@ -40,8 +40,8 @@ void main() {
 
   Future<List<Object>> run() => createOnboardingHabits(
     drafts,
-    create: CreateStarNyxUseCase(repository, const Uuid()),
-    delete: DeleteStarNyxUseCase(
+    create: CreateHabitUseCase(repository, const Uuid()),
+    delete: DeleteHabitUseCase(
       repository,
       DriftAppSettingsRepository(database),
     ),
@@ -51,7 +51,7 @@ void main() {
   test('creates every draft; reminders only where enabled', () async {
     await run();
 
-    final saved = await repository.getAllStarnyxs();
+    final saved = await repository.getAllHabits();
     expect(saved.map((s) => s.title), <String>['Water', 'Sleep']);
     expect(saved.map((s) => s.reminderTime), <String?>['06:45', null]);
     expect(saved.map((s) => s.reminderEnabled), <bool>[true, false]);
@@ -65,7 +65,7 @@ void main() {
 
     await expectLater(run(), throwsA(isA<StateError>()));
 
-    expect(await repository.getAllStarnyxs(), isEmpty);
+    expect(await repository.getAllHabits(), isEmpty);
   });
 }
 
@@ -75,20 +75,20 @@ class _FakeNotificationService implements NotificationService {
   int? failOnCall;
 
   @override
-  Future<void> updateReminder(starnyx) async {
+  Future<void> updateReminder(habit) async {
     if (scheduled.length + 1 == failOnCall) throw StateError('boom');
-    scheduled.add(starnyx.id);
+    scheduled.add(habit.id);
   }
 
   bool failCancel = false;
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {
+  Future<void> cancelReminder(String habitId) async {
     if (failCancel) {
       failCancel = false;
       throw StateError('boom');
     }
-    cancelled.add(starnyxId);
+    cancelled.add(habitId);
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 void main() {
   test('page transitions: iOS Cupertino, Android predictive back', () {
@@ -54,7 +54,7 @@ void main() {
         home: const Scaffold(
           body: Center(
             child: Text(
-              'StarNyx Obsidian Lumina smoke test with a fairly long line of text',
+              'Zodia Nocturne smoke test with a fairly long line of text',
             ),
           ),
         ),

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:starnyx/core/utils/glyph_path.dart';
+import 'package:zodia/core/utils/glyph_path.dart';
 
 /// A Hugeicons stroke glyph painted from its cached [glyphPath], with an
 /// optional glow that follows the glyph shape (CSS `drop-shadow`). Use it for

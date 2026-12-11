@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/domain/entities/habit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/features/home/presentation/widgets/active_starnyx_home_view.dart';
+import 'package:zodia/features/home/presentation/widgets/active_habit_home_view.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +16,7 @@ void main() {
   testWidgets('active habit view renders the habit shell and forwards taps', (
     tester,
   ) async {
-    final starnyx = StarNyx(
+    final habit = Habit(
       id: '1',
       title: 'Hydrate',
       description: 'Drink water',
@@ -35,8 +35,8 @@ void main() {
 
     await tester.pumpWidget(
       _buildLocalizedApp(
-        ActiveStarnyxHomeView(
-          activeStarnyx: starnyx,
+        ActiveHabitHomeView(
+          activeHabit: habit,
           selectedDate: DateTime(2026, 4, 18),
           todayDate: DateTime(2026, 4, 19),
           viewedYear: 2026,

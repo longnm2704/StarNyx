@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
 /// Year header: the 44px year with prev/next buttons, then
 /// `{sign} · {N} stars lit · {N} days left`. The "Today" chip shows only

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
 /// Onboarding step 1/3: welcome with the zodiac wheel (STX-N016).
 class OnboardingWelcomePage extends StatelessWidget {

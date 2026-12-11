@@ -50,7 +50,7 @@
     "checkin_lit_date": "{}は灯った",
     "journal_semantics": "この日の日記を書く"
   },
-  "starnyx_form": {
+  "habit_form": {
     "create_sheet_title": "新しい習慣",
     "edit_sheet_title": "習慣を編集",
     "title_label": "タイトル",

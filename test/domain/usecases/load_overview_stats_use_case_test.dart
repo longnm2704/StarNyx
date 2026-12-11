@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/load_overview_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/load_overview_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
 
 void main() {
-  late _InMemoryStarNyxRepository starnyxRepository;
+  late _InMemoryHabitRepository habitRepository;
   late _InMemoryCompletionRepository completionRepository;
   late LoadOverviewStatsUseCase useCase;
 
   setUp(() {
-    starnyxRepository = _InMemoryStarNyxRepository();
+    habitRepository = _InMemoryHabitRepository();
     completionRepository = _InMemoryCompletionRepository();
     useCase = LoadOverviewStatsUseCase(
-      LoadStarnyxsUseCase(starnyxRepository),
+      LoadHabitsUseCase(habitRepository),
       completionRepository,
-      LoadStarNyxProgressStatsUseCase(starnyxRepository, completionRepository),
+      LoadHabitProgressStatsUseCase(habitRepository, completionRepository),
     );
   });
 
@@ -44,13 +44,13 @@ void main() {
   });
 
   test('aggregates one habit and narrows totals by range', () async {
-    await starnyxRepository.saveStarnyx(
+    await habitRepository.saveHabit(
       _habit(id: 'habit-1', title: 'Hydrate', startDate: DateTime(2026, 4, 1)),
     );
     for (final day in <int>[17, 18, 19]) {
       await completionRepository.saveCompletion(
         Completion(
-          starnyxId: 'habit-1',
+          habitId: 'habit-1',
           date: DateTime(2026, 4, day),
           completed: true,
         ),
@@ -103,12 +103,12 @@ void main() {
   });
 
   test('week is the calendar week Monday-Sunday, crossing the year', () async {
-    await starnyxRepository.saveStarnyx(
+    await habitRepository.saveHabit(
       _habit(id: 'habit-1', title: 'Hydrate', startDate: DateTime(2025, 12, 1)),
     );
     await completionRepository.saveCompletion(
       Completion(
-        starnyxId: 'habit-1',
+        habitId: 'habit-1',
         date: DateTime(2025, 12, 30),
         completed: true,
       ),
@@ -136,10 +136,10 @@ void main() {
   });
 
   test('sums multiple habits with different start dates', () async {
-    await starnyxRepository.saveStarnyx(
+    await habitRepository.saveHabit(
       _habit(id: 'habit-1', title: 'Hydrate', startDate: DateTime(2026, 4, 1)),
     );
-    await starnyxRepository.saveStarnyx(
+    await habitRepository.saveHabit(
       _habit(
         id: 'habit-2',
         title: 'Read',
@@ -152,7 +152,7 @@ void main() {
       DateTime(2026, 4, 11),
     ]) {
       await completionRepository.saveCompletion(
-        Completion(starnyxId: 'habit-1', date: date, completed: true),
+        Completion(habitId: 'habit-1', date: date, completed: true),
       );
     }
     for (final date in <DateTime>[
@@ -161,7 +161,7 @@ void main() {
       DateTime(2026, 4, 20),
     ]) {
       await completionRepository.saveCompletion(
-        Completion(starnyxId: 'habit-2', date: date, completed: true),
+        Completion(habitId: 'habit-2', date: date, completed: true),
       );
     }
 
@@ -192,7 +192,7 @@ void main() {
   });
 
   test('keeps year boundaries separate for stats and windows', () async {
-    await starnyxRepository.saveStarnyx(
+    await habitRepository.saveHabit(
       _habit(
         id: 'habit-1',
         title: 'Hydrate',
@@ -206,7 +206,7 @@ void main() {
       DateTime(2026, 1, 2),
     ]) {
       await completionRepository.saveCompletion(
-        Completion(starnyxId: 'habit-1', date: date, completed: true),
+        Completion(habitId: 'habit-1', date: date, completed: true),
       );
     }
 
@@ -267,13 +267,13 @@ void main() {
   });
 }
 
-StarNyx _habit({
+Habit _habit({
   required String id,
   required String title,
   required DateTime startDate,
   String icon = 'star',
 }) {
-  return StarNyx(
+  return Habit(
     id: id,
     title: title,
     description: null,
@@ -287,32 +287,32 @@ StarNyx _habit({
   );
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  final Map<String, StarNyx> _items = <String, StarNyx>{};
+class _InMemoryHabitRepository implements HabitRepository {
+  final Map<String, Habit> _items = <String, Habit>{};
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     return _items.values.toList(growable: false);
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => _items[id];
+  Future<Habit?> getHabitById(String id) async => _items[id];
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
-    _items[starnyx.id] = starnyx;
+  Future<void> saveHabit(Habit habit) async {
+    _items[habit.id] = habit;
   }
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() {
+  Stream<List<Habit>> watchAllHabits() {
     throw UnimplementedError();
   }
 }
@@ -322,43 +322,43 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    _items.remove(_key(starnyxId, date));
+    _items.remove(_key(habitId, date));
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
-    _items.removeWhere((key, value) => value.starnyxId == starnyxId);
+  Future<void> deleteCompletionsForHabit(String habitId) async {
+    _items.removeWhere((key, value) => value.habitId == habitId);
   }
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    return _items[_key(starnyxId, date)];
+    return _items[_key(habitId, date)];
   }
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async {
     return _items.values
-        .where((item) => item.starnyxId == starnyxId)
+        .where((item) => item.habitId == habitId)
         .toList(growable: false);
   }
 
   @override
   Future<void> saveCompletion(Completion completion) async {
-    _items[_key(completion.starnyxId, completion.date)] = completion;
+    _items[_key(completion.habitId, completion.date)] = completion;
   }
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) {
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) {
     throw UnimplementedError();
   }
 }
 
-String _key(String starnyxId, DateTime date) {
-  return '$starnyxId:${date.toIso8601String()}';
+String _key(String habitId, DateTime date) {
+  return '$habitId:${date.toIso8601String()}';
 }

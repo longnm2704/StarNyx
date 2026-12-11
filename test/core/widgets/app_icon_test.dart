@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/widgets/app_icon.dart';
+import 'package:zodia/core/widgets/app_icon.dart';
 
 void main() {
   testWidgets('AppIcon renders the given glyph at the requested size', (

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/utils/json_validation_utils.dart';
+import 'package:zodia/core/utils/json_validation_utils.dart';
 
 // Covers import payload validation before database writes happen.
 void main() {
@@ -7,7 +7,7 @@ void main() {
     test('accepts a valid import payload', () {
       final result = JsonValidationUtils.validateImportJson(<String, dynamic>{
         'schemaVersion': 1,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'stx-1',
             'title': 'Read',
@@ -22,20 +22,20 @@ void main() {
         ],
         'completions': <Map<String, dynamic>>[
           <String, dynamic>{
-            'starnyxId': 'stx-1',
+            'habitId': 'stx-1',
             'date': '2026-04-10',
             'completed': true,
           },
         ],
         'journalEntries': <Map<String, dynamic>>[
           <String, dynamic>{
-            'starnyxId': 'stx-1',
+            'habitId': 'stx-1',
             'date': '2026-04-10',
             'content': 'Nice day',
           },
         ],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': 'stx-1',
+          'lastSelectedHabitId': 'stx-1',
           'updatedAt': '2026-04-10T00:00:00.000Z',
         },
       });
@@ -47,7 +47,7 @@ void main() {
     test('rejects invalid payload structure', () {
       final result = JsonValidationUtils.validateImportJson(<String, dynamic>{
         'schemaVersion': 2,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'stx-1',
             'title': '',
@@ -60,20 +60,20 @@ void main() {
         ],
         'completions': <Map<String, dynamic>>[
           <String, dynamic>{
-            'starnyxId': 'missing-id',
+            'habitId': 'missing-id',
             'date': '2026-04-10',
             'completed': true,
           },
         ],
         'journalEntries': <Map<String, dynamic>>[
           <String, dynamic>{
-            'starnyxId': 'missing-id',
+            'habitId': 'missing-id',
             'date': '2026-04-10',
             'content': 'entry',
           },
         ],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': 'missing-id',
+          'lastSelectedHabitId': 'missing-id',
           'updatedAt': 'bad-iso',
         },
       });
@@ -85,7 +85,7 @@ void main() {
     test('requires reminderTime when reminderEnabled is true', () {
       final result = JsonValidationUtils.validateImportJson(<String, dynamic>{
         'schemaVersion': 1,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'stx-1',
             'title': 'Read',
@@ -101,7 +101,7 @@ void main() {
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': null,
+          'lastSelectedHabitId': null,
           'updatedAt': '2026-04-10T00:00:00.000Z',
         },
       });
@@ -110,7 +110,7 @@ void main() {
       expect(
         result.errors,
         contains(
-          'starnyxs[0].reminderTime is required when reminderEnabled is true.',
+          'habits[0].reminderTime is required when reminderEnabled is true.',
         ),
       );
     });
@@ -118,7 +118,7 @@ void main() {
     test('rejects reminderTime when reminderEnabled is false', () {
       final result = JsonValidationUtils.validateImportJson(<String, dynamic>{
         'schemaVersion': 1,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'stx-1',
             'title': 'Read',
@@ -134,7 +134,7 @@ void main() {
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': null,
+          'lastSelectedHabitId': null,
           'updatedAt': '2026-04-10T00:00:00.000Z',
         },
       });
@@ -143,7 +143,7 @@ void main() {
       expect(
         result.errors,
         contains(
-          'starnyxs[0].reminderTime must be null when reminderEnabled is false.',
+          'habits[0].reminderTime must be null when reminderEnabled is false.',
         ),
       );
     });

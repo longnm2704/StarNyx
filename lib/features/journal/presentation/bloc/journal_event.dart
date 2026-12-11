@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
 
 sealed class JournalEvent extends Equatable {
   const JournalEvent();
@@ -9,12 +9,12 @@ sealed class JournalEvent extends Equatable {
 }
 
 class JournalStarted extends JournalEvent {
-  const JournalStarted(this.starnyxId);
+  const JournalStarted(this.habitId);
 
-  final String starnyxId;
+  final String habitId;
 
   @override
-  List<Object?> get props => <Object?>[starnyxId];
+  List<Object?> get props => <Object?>[habitId];
 }
 
 class JournalDraftChanged extends JournalEvent {

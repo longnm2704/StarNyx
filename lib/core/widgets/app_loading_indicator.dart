@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 // Shared loading widget: centered page/section spinner, or [small] for an
 // 18px spinner inside a button.

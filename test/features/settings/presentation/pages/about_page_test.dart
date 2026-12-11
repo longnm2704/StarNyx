@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/features/settings/presentation/pages/about_page.dart';
+import 'package:zodia/features/settings/presentation/pages/about_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +14,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PackageInfo.setMockInitialValues(
       appName: 'Zodia',
-      packageName: 'app.starnyx',
+      packageName: 'app.habit',
       version: '1.2.3',
       buildNumber: '45',
       buildSignature: '',

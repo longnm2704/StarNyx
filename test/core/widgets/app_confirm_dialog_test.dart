@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/app_confirm_dialog.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/app_confirm_dialog.dart';
 
 void main() {
   bool? result;

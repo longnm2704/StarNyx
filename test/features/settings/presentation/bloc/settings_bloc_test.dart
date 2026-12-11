@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_event.dart';
 
 void main() {
-  late _InMemoryStarNyxRepository starNyxRepository;
+  late _InMemoryHabitRepository habitRepository;
   late _InMemoryCompletionRepository completionRepository;
   late _InMemoryJournalEntryRepository journalEntryRepository;
   late _InMemoryAppSettingsRepository appSettingsRepository;
@@ -22,53 +22,53 @@ void main() {
   late int clearCalls;
 
   setUp(() async {
-    starNyxRepository = _InMemoryStarNyxRepository();
+    habitRepository = _InMemoryHabitRepository();
     completionRepository = _InMemoryCompletionRepository();
     journalEntryRepository = _InMemoryJournalEntryRepository();
     appSettingsRepository = _InMemoryAppSettingsRepository();
     notificationService = _FakeNotificationService();
     backupFileCodec = BackupFileCodec();
     tempDirectory = await Directory.systemTemp.createTemp(
-      'starnyx-settings-bloc-test-',
+      'habit-settings-bloc-test-',
     );
 
     final exportUseCase = ExportDataUseCase(
-      starNyxRepository,
+      habitRepository,
       completionRepository,
       journalEntryRepository,
       appSettingsRepository,
     );
     final importUseCase = ImportDataUseCase(
-      starNyxRepository,
+      habitRepository,
       completionRepository,
       journalEntryRepository,
       appSettingsRepository,
     );
     final syncUseCase = SyncNotificationsUseCase(
       notificationService,
-      starNyxRepository,
+      habitRepository,
     );
 
     clearCalls = 0;
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await SharedPreferences.getInstance();
-    final colorCache = ActiveStarnyxColorCache(preferences);
+    final colorCache = ActiveHabitColorCache(preferences);
 
     bloc = SettingsBloc(
       exportDataUseCase: exportUseCase,
       importDataUseCase: importUseCase,
       syncNotificationsUseCase: syncUseCase,
-      loadStarnyxsUseCase: LoadStarnyxsUseCase(starNyxRepository),
-      loadActiveStarNyxUseCase: LoadActiveStarNyxUseCase(
-        starNyxRepository,
+      loadHabitsUseCase: LoadHabitsUseCase(habitRepository),
+      loadActiveHabitUseCase: LoadActiveHabitUseCase(
+        habitRepository,
         appSettingsRepository,
       ),
-      loadStarNyxProgressStatsUseCase: LoadStarNyxProgressStatsUseCase(
-        starNyxRepository,
+      loadHabitProgressStatsUseCase: LoadHabitProgressStatsUseCase(
+        habitRepository,
         completionRepository,
       ),
       setAllRemindersEnabledUseCase: SetAllRemindersEnabledUseCase(
-        starNyxRepository,
+        habitRepository,
         syncUseCase,
       ),
       deleteAllDataUseCase: DeleteAllDataUseCase(
@@ -114,9 +114,9 @@ void main() {
     expect(bloc.state.storage?.habitCount, 0);
   });
 
-  test('export success writes an encrypted starnyxbak file', () async {
-    await starNyxRepository.saveStarnyx(
-      StarNyx(
+  test('export success writes an encrypted zodiabak file', () async {
+    await habitRepository.saveHabit(
+      Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -138,7 +138,7 @@ void main() {
 
     final exportedPath = bloc.state.exportedFilePath;
     expect(bloc.state.exportStatus, AsyncStatus.success);
-    expect(exportedPath, endsWith('.starnyxbak'));
+    expect(exportedPath, endsWith('.zodiabak'));
 
     final fileText = await File(exportedPath!).readAsString();
     final decoded = await backupFileCodec.decodeText(
@@ -157,7 +157,7 @@ void main() {
     while (bloc.state.exportStatus == AsyncStatus.inProgress) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
-    final stale = File('${tempDirectory.path}/starnyx_backup_old.starnyxbak');
+    final stale = File('${tempDirectory.path}/zodia_backup_old.zodiabak');
     await stale.writeAsString('{}');
 
     bloc.add(const SettingsExportRequested());
@@ -171,8 +171,8 @@ void main() {
   });
 
   test('a failed reminders toggle is reported', () async {
-    await starNyxRepository.saveStarnyx(
-      StarNyx(
+    await habitRepository.saveHabit(
+      Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -184,7 +184,7 @@ void main() {
         updatedAt: DateTime(2026, 4, 2, 9),
       ),
     );
-    starNyxRepository.saveError = StateError('db');
+    habitRepository.saveError = StateError('db');
 
     bloc.add(const SettingsRemindersToggled(false));
     await pumpEventQueue();
@@ -197,7 +197,7 @@ void main() {
     bloc.add(
       SettingsImportRequested(<String, dynamic>{
         'schemaVersion': 1,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'habit-1',
             'title': 'Hydrate',
@@ -213,7 +213,7 @@ void main() {
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': 'habit-1',
+          'lastSelectedHabitId': 'habit-1',
           'updatedAt': '2026-04-10T08:30:00.000',
         },
       }),
@@ -231,11 +231,11 @@ void main() {
     bloc.add(
       SettingsImportRequested(<String, dynamic>{
         'schemaVersion': 2,
-        'starnyxs': <Map<String, dynamic>>[],
+        'habits': <Map<String, dynamic>>[],
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': null,
+          'lastSelectedHabitId': null,
           'updatedAt': '2026-04-10T08:30:00.000',
         },
       }),
@@ -249,8 +249,8 @@ void main() {
   });
 
   test('export failure reports failure', () async {
-    starNyxRepository.getAllError = StateError(
-      'sqlite read failed at /Users/dev/private/starnyx.db',
+    habitRepository.getAllError = StateError(
+      'sqlite read failed at /Users/dev/private/habit.db',
     );
 
     bloc.add(const SettingsExportRequested());
@@ -264,11 +264,11 @@ void main() {
     bloc.add(
       SettingsImportRequested(<String, dynamic>{
         'schemaVersion': 2,
-        'starnyxs': <Map<String, dynamic>>[],
+        'habits': <Map<String, dynamic>>[],
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': null,
+          'lastSelectedHabitId': null,
           'updatedAt': '2026-04-10T08:30:00.000',
         },
       }),
@@ -280,14 +280,14 @@ void main() {
   });
 
   test('import storage failure reports failure', () async {
-    starNyxRepository.saveError = StateError(
-      'insert failed for /Users/dev/private/starnyx.db',
+    habitRepository.saveError = StateError(
+      'insert failed for /Users/dev/private/habit.db',
     );
 
     bloc.add(
       SettingsImportRequested(<String, dynamic>{
         'schemaVersion': 1,
-        'starnyxs': <Map<String, dynamic>>[
+        'habits': <Map<String, dynamic>>[
           <String, dynamic>{
             'id': 'habit-1',
             'title': 'Hydrate',
@@ -303,7 +303,7 @@ void main() {
         'completions': <Map<String, dynamic>>[],
         'journalEntries': <Map<String, dynamic>>[],
         'appSettings': <String, dynamic>{
-          'lastSelectedStarnyxId': null,
+          'lastSelectedHabitId': null,
           'updatedAt': '2026-04-10T08:30:00.000',
         },
       }),
@@ -329,15 +329,15 @@ class _FakeNotificationService implements NotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<void> createReminder(StarNyx starnyx) async {
-    createdReminderIds.add(starnyx.id);
+  Future<void> createReminder(Habit habit) async {
+    createdReminderIds.add(habit.id);
   }
 
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {}
+  Future<void> updateReminder(Habit habit) async {}
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {}
+  Future<void> cancelReminder(String habitId) async {}
 
   @override
   Future<void> cancelAllReminders() async {
@@ -350,18 +350,18 @@ class _FakeNotificationService implements NotificationService {
   ) {}
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  final Map<String, StarNyx> _items = <String, StarNyx>{};
+class _InMemoryHabitRepository implements HabitRepository {
+  final Map<String, Habit> _items = <String, Habit>{};
   Object? getAllError;
   Object? saveError;
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     final error = getAllError;
     if (error != null) {
       throw error;
@@ -372,23 +372,23 @@ class _InMemoryStarNyxRepository implements StarNyxRepository {
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => _items[id];
+  Future<Habit?> getHabitById(String id) async => _items[id];
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
+  Future<void> saveHabit(Habit habit) async {
     final error = saveError;
     if (error != null) {
       throw error;
     }
-    _items[starnyx.id] = starnyx;
+    _items[habit.id] = habit;
   }
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() async* {
-    yield await getAllStarnyxs();
+  Stream<List<Habit>> watchAllHabits() async* {
+    yield await getAllHabits();
   }
 }
 
@@ -397,40 +397,40 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    _items.remove(_key(starnyxId, date));
+    _items.remove(_key(habitId, date));
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
-    _items.removeWhere((_, value) => value.starnyxId == starnyxId);
+  Future<void> deleteCompletionsForHabit(String habitId) async {
+    _items.removeWhere((_, value) => value.habitId == habitId);
   }
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    return _items[_key(starnyxId, date)];
+    return _items[_key(habitId, date)];
   }
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async {
     return _items.values
-        .where((item) => item.starnyxId == starnyxId)
+        .where((item) => item.habitId == habitId)
         .toList(growable: false);
   }
 
   @override
   Future<void> saveCompletion(Completion completion) async {
-    _items[_key(completion.starnyxId, completion.date)] = completion;
+    _items[_key(completion.habitId, completion.date)] = completion;
   }
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) async* {
-    yield await getCompletionsForStarnyx(starnyxId);
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) async* {
+    yield await getCompletionsForHabit(habitId);
   }
 }
 
@@ -438,8 +438,8 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
   final List<JournalEntry> _entries = <JournalEntry>[];
 
   @override
-  Future<void> deleteJournalEntriesForStarnyx(String starnyxId) async {
-    _entries.removeWhere((item) => item.starnyxId == starnyxId);
+  Future<void> deleteJournalEntriesForHabit(String habitId) async {
+    _entries.removeWhere((item) => item.habitId == habitId);
   }
 
   @override
@@ -449,20 +449,18 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
 
   @override
   Future<List<JournalEntry>> getJournalEntriesForDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
     return _entries
-        .where((item) => item.starnyxId == starnyxId && item.date == date)
+        .where((item) => item.habitId == habitId && item.date == date)
         .toList(growable: false);
   }
 
   @override
-  Future<List<JournalEntry>> getJournalEntriesForStarnyx(
-    String starnyxId,
-  ) async {
+  Future<List<JournalEntry>> getJournalEntriesForHabit(String habitId) async {
     return _entries
-        .where((item) => item.starnyxId == starnyxId)
+        .where((item) => item.habitId == habitId)
         .toList(growable: false);
   }
 
@@ -478,10 +476,10 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
   }
 
   @override
-  Stream<List<JournalEntry>> watchJournalEntriesForStarnyx(
-    String starnyxId,
+  Stream<List<JournalEntry>> watchJournalEntriesForHabit(
+    String habitId,
   ) async* {
-    yield await getJournalEntriesForStarnyx(starnyxId);
+    yield await getJournalEntriesForHabit(habitId);
   }
 }
 
@@ -502,6 +500,6 @@ class _InMemoryAppSettingsRepository implements AppSettingsRepository {
   }
 }
 
-String _key(String starnyxId, DateTime date) {
-  return '$starnyxId:${date.toIso8601String()}';
+String _key(String habitId, DateTime date) {
+  return '$habitId:${date.toIso8601String()}';
 }

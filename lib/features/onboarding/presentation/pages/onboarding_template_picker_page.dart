@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/onboarding/domain/onboarding_template.dart';
-import 'package:starnyx/features/onboarding/presentation/widgets/onboarding_widgets.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/onboarding/domain/onboarding_template.dart';
+import 'package:zodia/features/onboarding/presentation/widgets/onboarding_widgets.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Onboarding step 2/3: pick 1–3 starter habits (`chon_thoi_quen_mau`).
 ///
@@ -183,7 +183,7 @@ class _TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final accent = starnyxColorFromHex(template.colorHex);
+    final accent = habitColorFromHex(template.colorHex);
 
     return Semantics(
       selected: selected,

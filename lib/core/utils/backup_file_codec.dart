@@ -3,13 +3,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
+import 'package:zodia/core/services/app_log_service.dart';
 
-const String backupFileExtension = 'starnyxbak';
+const String backupFileExtension = 'zodiabak';
 const String backupExportFilePrefix = 'zodia_backup_';
-
-/// Exports made before the Zodia rename; still cleaned up.
-const String _legacyBackupExportFilePrefix = 'starnyx_backup_';
 
 /// Backups may be unencrypted: deletes earlier exports left in [tempDir]
 /// (by a previous export or a previous session). Never throws; failures are
@@ -21,9 +18,7 @@ Future<void> deleteStaleBackupExports(
   try {
     await for (final entity in tempDir.list()) {
       final name = entity.uri.pathSegments.last;
-      if (entity is File &&
-          (name.startsWith(backupExportFilePrefix) ||
-              name.startsWith(_legacyBackupExportFilePrefix))) {
+      if (entity is File && name.startsWith(backupExportFilePrefix)) {
         await entity.delete();
       }
     }
@@ -37,7 +32,7 @@ Future<void> deleteStaleBackupExports(
   }
 }
 
-const String backupFileFormat = 'starnyx-backup';
+const String backupFileFormat = 'zodia-backup';
 const int backupFileVersion = 1;
 
 class BackupFileCodec {

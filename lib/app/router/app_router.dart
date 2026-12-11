@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/app/router/app_routes.dart';
-import 'package:starnyx/app/app_root.dart';
-import 'package:starnyx/app/shell/app_shell.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/features/habits/presentation/pages/habit_list_page.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/app/router/app_routes.dart';
+import 'package:zodia/app/app_root.dart';
+import 'package:zodia/app/shell/app_shell.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/features/habits/presentation/pages/habit_list_page.dart';
 
 export 'app_routes.dart';
 
@@ -34,8 +34,7 @@ class AppRouter {
     return MaterialPageRoute<void>(
       builder: (_) => AppRoot(
         initialTab: appShellTabForRoute(settings.name),
-        initialAccentColor: serviceLocator<ActiveStarnyxColorCache>()
-            .readColor(),
+        initialAccentColor: serviceLocator<ActiveHabitColorCache>().readColor(),
       ),
       settings: settings,
     );

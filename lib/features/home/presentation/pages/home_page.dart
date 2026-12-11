@@ -3,25 +3,25 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/habit.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_bloc.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_editor_page.dart';
-import 'package:starnyx/domain/usecases/toggle_completion_use_case.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_event.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_state.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/save_habit_order_use_case.dart';
+import 'package:zodia/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_event.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_editor_page.dart';
+import 'package:zodia/domain/usecases/toggle_completion_use_case.dart';
+import 'package:zodia/features/home/presentation/bloc/home_event.dart';
+import 'package:zodia/features/home/presentation/bloc/home_state.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/select_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 import 'home_body_builder.dart';
 
@@ -31,39 +31,38 @@ import 'home_body_builder.dart';
 class HomePage extends StatefulWidget {
   HomePage({
     super.key,
-    LoadStarnyxsUseCase? loadStarnyxsUseCase,
-    LoadActiveStarNyxUseCase? loadActiveStarNyxUseCase,
-    SelectActiveStarNyxUseCase? selectActiveStarNyxUseCase,
-    LoadStarNyxProgressStatsUseCase? loadStarNyxProgressStatsUseCase,
-    LoadStarNyxCompletionDatesForYearUseCase?
-    loadStarNyxCompletionDatesForYearUseCase,
+    LoadHabitsUseCase? loadHabitsUseCase,
+    LoadActiveHabitUseCase? loadActiveHabitUseCase,
+    SelectActiveHabitUseCase? selectActiveHabitUseCase,
+    LoadHabitProgressStatsUseCase? loadHabitProgressStatsUseCase,
+    LoadHabitCompletionDatesForYearUseCase?
+    loadHabitCompletionDatesForYearUseCase,
     ToggleCompletionUseCase? toggleCompletionUseCase,
-    SaveStarNyxOrderUseCase? saveStarNyxOrderUseCase,
+    SaveHabitOrderUseCase? saveHabitOrderUseCase,
     FutureOr<void> Function()? onCreatePressed,
     VoidCallback? onSettingsPressed,
     VoidCallback? onHabitListPressed,
     Color? initialAccentColor,
     int reloadToken = 0,
-  }) : _loadStarnyxsUseCase =
-           loadStarnyxsUseCase ?? serviceLocator<LoadStarnyxsUseCase>(),
-       _loadActiveStarNyxUseCase =
-           loadActiveStarNyxUseCase ??
-           serviceLocator<LoadActiveStarNyxUseCase>(),
-       _selectActiveStarNyxUseCase =
-           selectActiveStarNyxUseCase ??
-           serviceLocator<SelectActiveStarNyxUseCase>(),
-       _loadStarNyxProgressStatsUseCase =
-           loadStarNyxProgressStatsUseCase ??
-           serviceLocator<LoadStarNyxProgressStatsUseCase>(),
-       _loadStarNyxCompletionDatesForYearUseCase =
-           loadStarNyxCompletionDatesForYearUseCase ??
-           serviceLocator<LoadStarNyxCompletionDatesForYearUseCase>(),
+  }) : _loadHabitsUseCase =
+           loadHabitsUseCase ?? serviceLocator<LoadHabitsUseCase>(),
+       _loadActiveHabitUseCase =
+           loadActiveHabitUseCase ?? serviceLocator<LoadActiveHabitUseCase>(),
+       _selectActiveHabitUseCase =
+           selectActiveHabitUseCase ??
+           serviceLocator<SelectActiveHabitUseCase>(),
+       _loadHabitProgressStatsUseCase =
+           loadHabitProgressStatsUseCase ??
+           serviceLocator<LoadHabitProgressStatsUseCase>(),
+       _loadHabitCompletionDatesForYearUseCase =
+           loadHabitCompletionDatesForYearUseCase ??
+           serviceLocator<LoadHabitCompletionDatesForYearUseCase>(),
        _toggleCompletionUseCase =
            toggleCompletionUseCase ?? serviceLocator<ToggleCompletionUseCase>(),
-       _saveStarNyxOrderUseCase =
-           saveStarNyxOrderUseCase ??
-           (serviceLocator.isRegistered<SaveStarNyxOrderUseCase>()
-               ? serviceLocator<SaveStarNyxOrderUseCase>()
+       _saveHabitOrderUseCase =
+           saveHabitOrderUseCase ??
+           (serviceLocator.isRegistered<SaveHabitOrderUseCase>()
+               ? serviceLocator<SaveHabitOrderUseCase>()
                : null),
        _onCreatePressed = onCreatePressed,
        _onSettingsPressed = onSettingsPressed,
@@ -71,14 +70,14 @@ class HomePage extends StatefulWidget {
        _initialAccentColor = initialAccentColor,
        _reloadToken = reloadToken;
 
-  final LoadStarnyxsUseCase _loadStarnyxsUseCase;
-  final LoadActiveStarNyxUseCase _loadActiveStarNyxUseCase;
-  final SelectActiveStarNyxUseCase _selectActiveStarNyxUseCase;
-  final LoadStarNyxProgressStatsUseCase _loadStarNyxProgressStatsUseCase;
-  final LoadStarNyxCompletionDatesForYearUseCase
-  _loadStarNyxCompletionDatesForYearUseCase;
+  final LoadHabitsUseCase _loadHabitsUseCase;
+  final LoadActiveHabitUseCase _loadActiveHabitUseCase;
+  final SelectActiveHabitUseCase _selectActiveHabitUseCase;
+  final LoadHabitProgressStatsUseCase _loadHabitProgressStatsUseCase;
+  final LoadHabitCompletionDatesForYearUseCase
+  _loadHabitCompletionDatesForYearUseCase;
   final ToggleCompletionUseCase _toggleCompletionUseCase;
-  final SaveStarNyxOrderUseCase? _saveStarNyxOrderUseCase;
+  final SaveHabitOrderUseCase? _saveHabitOrderUseCase;
   final FutureOr<void> Function()? _onCreatePressed;
   final VoidCallback? _onSettingsPressed;
   final VoidCallback? _onHabitListPressed;
@@ -102,14 +101,14 @@ class _HomePageState extends State<HomePage> {
     _lastActiveAccentColor = widget._initialAccentColor;
     _lastSavedAccentColor = widget._initialAccentColor;
     _homeBloc = HomeBloc(
-      loadStarnyxsUseCase: widget._loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: widget._loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: widget._selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: widget._loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          widget._loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: widget._loadHabitsUseCase,
+      loadActiveHabitUseCase: widget._loadActiveHabitUseCase,
+      selectActiveHabitUseCase: widget._selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: widget._loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          widget._loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: widget._toggleCompletionUseCase,
-      saveStarNyxOrderUseCase: widget._saveStarNyxOrderUseCase,
+      saveHabitOrderUseCase: widget._saveHabitOrderUseCase,
     )..add(const HomeLoadRequested());
   }
 
@@ -129,28 +128,28 @@ class _HomePageState extends State<HomePage> {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  /// Returns the active [StarNyx] from [state], or `null` when unavailable.
+  /// Returns the active [Habit] from [state], or `null` when unavailable.
   /// Single source of truth — used by both accent-color resolution and
   /// the create bottom-sheet so the look-up logic is never duplicated.
-  StarNyx? _resolveActiveStarnyx(HomeState state) {
-    if (state.activeStarnyxId == null || state.starnyxs.isEmpty) return null;
-    return state.starnyxs.firstWhere(
-      (s) => s.id == state.activeStarnyxId,
-      orElse: () => state.starnyxs.first,
+  Habit? _resolveActiveHabit(HomeState state) {
+    if (state.activeHabitId == null || state.habits.isEmpty) return null;
+    return state.habits.firstWhere(
+      (s) => s.id == state.activeHabitId,
+      orElse: () => state.habits.first,
     );
   }
 
   Color? _resolveActiveAccentColor(HomeState state) {
-    final starnyx = _resolveActiveStarnyx(state);
-    if (starnyx == null) return null;
-    return starnyxColorFromHex(starnyx.color);
+    final habit = _resolveActiveHabit(state);
+    if (habit == null) return null;
+    return habitColorFromHex(habit.color);
   }
 
   void _cacheActiveAccentColor(Color color) {
     if (_lastSavedAccentColor == color) return;
     _lastSavedAccentColor = color;
-    if (serviceLocator.isRegistered<ActiveStarnyxColorCache>()) {
-      unawaited(serviceLocator<ActiveStarnyxColorCache>().saveColor(color));
+    if (serviceLocator.isRegistered<ActiveHabitColorCache>()) {
+      unawaited(serviceLocator<ActiveHabitColorCache>().saveColor(color));
     }
   }
 
@@ -166,16 +165,16 @@ class _HomePageState extends State<HomePage> {
 
   /// Opens the journal editor for the selected day of the active habit.
   Future<void> _onJournalPressed(HomeState state) async {
-    final habitId = state.activeStarnyxId ?? state.starnyxs.first.id;
+    final habitId = state.activeHabitId ?? state.habits.first.id;
     final bloc = serviceLocator<JournalBloc>()..add(JournalStarted(habitId));
     try {
       await JournalEditorPage.open(
         context,
         bloc: bloc,
         date: state.selectedDate,
-        habit: state.starnyxs.firstWhere(
+        habit: state.habits.firstWhere(
           (h) => h.id == habitId,
-          orElse: () => state.starnyxs.first,
+          orElse: () => state.habits.first,
         ),
       );
     } finally {
@@ -193,14 +192,14 @@ class _HomePageState extends State<HomePage> {
         body: BlocConsumer<HomeBloc, HomeState>(
           // Fire the listener when:
           //   • feedback counters increment (selection / completion events), or
-          //   • the active starnyx identity changes (accent colour may differ).
+          //   • the active habit identity changes (accent colour may differ).
           listenWhen: (HomeState previous, HomeState current) =>
               previous.selectionFeedbackCount !=
                   current.selectionFeedbackCount ||
               previous.completionFeedbackCount !=
                   current.completionFeedbackCount ||
-              previous.activeStarnyxId != current.activeStarnyxId ||
-              previous.starnyxs != current.starnyxs,
+              previous.activeHabitId != current.activeHabitId ||
+              previous.habits != current.habits,
           listener: _onStateChange,
           builder: (BuildContext context, HomeState state) {
             // Pure build — no side-effects. Accent colour is maintained by the
@@ -242,12 +241,12 @@ class _HomePageState extends State<HomePage> {
       _lastActiveAccentColor = resolvedColor;
       _cacheActiveAccentColor(resolvedColor);
     } else if (state.status == HomeStatus.success &&
-        state.starnyxs.isEmpty &&
+        state.habits.isEmpty &&
         _lastSavedAccentColor != null) {
       // No habits left: the nav goes back to gold.
       _lastSavedAccentColor = null;
-      if (serviceLocator.isRegistered<ActiveStarnyxColorCache>()) {
-        unawaited(serviceLocator<ActiveStarnyxColorCache>().clear());
+      if (serviceLocator.isRegistered<ActiveHabitColorCache>()) {
+        unawaited(serviceLocator<ActiveHabitColorCache>().clear());
       }
     }
 
@@ -261,7 +260,7 @@ class _HomePageState extends State<HomePage> {
               : SnackBarAction(
                   label: 'home.retry'.tr(),
                   onPressed: () => _homeBloc.add(
-                    HomeActiveStarnyxSelected(state.lastSelectionRequestedId!),
+                    HomeActiveHabitSelected(state.lastSelectionRequestedId!),
                   ),
                 ),
         ),

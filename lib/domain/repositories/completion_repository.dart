@@ -1,16 +1,16 @@
-import 'package:starnyx/domain/entities/completion.dart';
+import 'package:zodia/domain/entities/completion.dart';
 
 // Contract for reading and writing daily completion records.
 abstract interface class CompletionRepository {
-  // Stats and history screens need all completions for one StarNyx.
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId);
+  // Stats and history screens need all completions for one Habit.
+  Future<List<Completion>> getCompletionsForHabit(String habitId);
 
   // Watchers keep streak and completion-rate UI in sync.
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId);
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId);
 
   // Toggle flows need to inspect one date without loading everything first.
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   });
 
@@ -19,10 +19,10 @@ abstract interface class CompletionRepository {
 
   // Targeted delete is used when a completion is cleared or undone.
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   });
 
-  // Bulk delete helps imports and StarNyx deletion clean up related data.
-  Future<void> deleteCompletionsForStarnyx(String starnyxId);
+  // Bulk delete helps imports and Habit deletion clean up related data.
+  Future<void> deleteCompletionsForHabit(String habitId);
 }

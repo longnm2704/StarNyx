@@ -1,4 +1,4 @@
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/domain/entities/habit.dart';
 
 /// Contract for habit reminder notifications.
 abstract class NotificationService {
@@ -14,14 +14,14 @@ abstract class NotificationService {
   /// Whether notifications are currently allowed, without prompting.
   Future<bool> hasPermission();
 
-  /// Creates a reminder notification schedule for one StarNyx.
-  Future<void> createReminder(StarNyx starnyx);
+  /// Creates a reminder notification schedule for one Habit.
+  Future<void> createReminder(Habit habit);
 
   /// Updates an existing reminder by replacing any existing schedule.
-  Future<void> updateReminder(StarNyx starnyx);
+  Future<void> updateReminder(Habit habit);
 
-  /// Cancels a reminder schedule for one StarNyx.
-  Future<void> cancelReminder(String starnyxId);
+  /// Cancels a reminder schedule for one Habit.
+  Future<void> cancelReminder(String habitId);
 
   /// Cancels all reminder schedules managed by this app.
   Future<void> cancelAllReminders();

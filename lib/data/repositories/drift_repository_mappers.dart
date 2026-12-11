@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/data/db/app_database.dart' as db;
-import 'package:starnyx/domain/entities/domain_entities.dart' as domain;
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/data/db/app_database.dart' as db;
+import 'package:zodia/domain/entities/domain_entities.dart' as domain;
 
 // Shared date formatter for date-only keys stored in SQLite and JSON.
 String dateKeyFromDateTime(DateTime value) {
@@ -18,10 +18,10 @@ DateTime dateTimeFromDateKey(String value) {
   return DateUtils.dateOnly(DateTime.parse(value));
 }
 
-// Maps Drift StarNyx rows into domain objects.
-extension DriftStarNyxMapper on db.StarNyx {
-  domain.StarNyx toDomain() {
-    return domain.StarNyx(
+// Maps Drift Habit rows into domain objects.
+extension DriftHabitMapper on db.Habit {
+  domain.Habit toDomain() {
+    return domain.Habit(
       id: id,
       title: title,
       description: description,
@@ -41,7 +41,7 @@ extension DriftStarNyxMapper on db.StarNyx {
 extension DriftCompletionMapper on db.Completion {
   domain.Completion toDomain() {
     return domain.Completion(
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: dateTimeFromDateKey(date),
       completed: completed,
     );
@@ -53,7 +53,7 @@ extension DriftJournalEntryMapper on db.JournalEntry {
   domain.JournalEntry toDomain() {
     return domain.JournalEntry(
       id: id,
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: dateTimeFromDateKey(date),
       content: content,
       createdAt: createdAt,
@@ -84,7 +84,7 @@ List<String> decodeJournalTags(String? raw) {
 extension DriftAppSettingMapper on db.AppSetting {
   domain.AppSettings toDomain() {
     return domain.AppSettings(
-      lastSelectedStarnyxId: lastSelectedStarnyxId,
+      lastSelectedHabitId: lastSelectedHabitId,
       updatedAt: updatedAt,
     );
   }

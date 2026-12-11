@@ -7,54 +7,52 @@ class CompletionsDao extends DatabaseAccessor<AppDatabase>
   CompletionsDao(super.db);
 
   // Stats calculations expect completion dates in ascending order.
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) {
     return (select(completions)
-          ..where((table) => table.starnyxId.equals(starnyxId))
+          ..where((table) => table.habitId.equals(habitId))
           ..orderBy([(table) => OrderingTerm.asc(table.date)]))
         .get();
   }
 
   // Watchers let the home screen refresh streaks and rates automatically.
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) {
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) {
     return (select(completions)
-          ..where((table) => table.starnyxId.equals(starnyxId))
+          ..where((table) => table.habitId.equals(habitId))
           ..orderBy([(table) => OrderingTerm.asc(table.date)]))
         .watch();
   }
 
   // Toggle flows often need to inspect one completion record for one date.
   Future<Completion?> getCompletion({
-    required String starnyxId,
+    required String habitId,
     required String date,
   }) {
     return (select(completions)..where(
-          (table) =>
-              table.starnyxId.equals(starnyxId) & table.date.equals(date),
+          (table) => table.habitId.equals(habitId) & table.date.equals(date),
         ))
         .getSingleOrNull();
   }
 
-  // Composite key upsert keeps one completion record per StarNyx per day.
+  // Composite key upsert keeps one completion record per Habit per day.
   Future<void> upsertCompletion(CompletionsCompanion companion) {
     return into(completions).insertOnConflictUpdate(companion);
   }
 
   // Targeted deletes are used when undoing or editing a single date.
   Future<int> deleteCompletion({
-    required String starnyxId,
+    required String habitId,
     required String date,
   }) {
     return (delete(completions)..where(
-          (table) =>
-              table.starnyxId.equals(starnyxId) & table.date.equals(date),
+          (table) => table.habitId.equals(habitId) & table.date.equals(date),
         ))
         .go();
   }
 
   // Bulk cleanup is useful for import replacement and habit deletion flows.
-  Future<int> deleteCompletionsForStarnyx(String starnyxId) {
+  Future<int> deleteCompletionsForHabit(String habitId) {
     return (delete(
       completions,
-    )..where((table) => table.starnyxId.equals(starnyxId))).go();
+    )..where((table) => table.habitId.equals(habitId))).go();
   }
 }

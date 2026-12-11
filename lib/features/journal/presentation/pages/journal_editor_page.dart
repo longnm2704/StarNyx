@@ -4,18 +4,18 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/app/confirm_discard.dart';
+import 'package:zodia/app/confirm_discard.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/domain/usecases/save_journal_entry_use_case.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_state.dart';
-import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/usecases/save_journal_entry_use_case.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_event.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_state.dart';
+import 'package:zodia/features/journal/presentation/widgets/journal_metadata.dart';
 
 /// Full-screen journal editor.
 ///
@@ -37,7 +37,7 @@ class JournalEditorPage extends StatefulWidget {
   final JournalEntry? entry;
 
   /// Shown in the context line (sign glyph and title) when known.
-  final StarNyx? habit;
+  final Habit? habit;
 
   /// Day a new entry is saved for (create mode); null means today.
   final DateTime? date;
@@ -51,7 +51,7 @@ class JournalEditorPage extends StatefulWidget {
     required JournalBloc bloc,
     JournalEntry? entry,
     DateTime? date,
-    StarNyx? habit,
+    Habit? habit,
     String? hint,
   }) {
     return Navigator.of(context).push<bool>(
@@ -256,7 +256,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                         final enabled =
                             !busy &&
                             _controller.text.trim().isNotEmpty &&
-                            (_isEdit || state.hasStarnyx);
+                            (_isEdit || state.hasHabit);
                         return TextButton(
                           key: const Key('journal-editor-save'),
                           onPressed: enabled ? _onSavePressed : null,
@@ -517,7 +517,7 @@ class _MetaSection extends StatelessWidget {
 class _ContextLine extends StatelessWidget {
   const _ContextLine({required this.habit, required this.date});
 
-  final StarNyx? habit;
+  final Habit? habit;
   final DateTime date;
 
   @override
@@ -533,7 +533,7 @@ class _ContextLine extends StatelessWidget {
         if (habit != null) ...<Widget>[
           AppGlyph(
             icon: HabitSymbols.iconFor(habit.icon),
-            color: starnyxColorFromHex(habit.color),
+            color: habitColorFromHex(habit.color),
             size: 14,
             strokeWidth: 2.2,
             glow: 3,

@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/usecases/count_habits_completed_on_date_use_case.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
-import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/usecases/count_habits_completed_on_date_use_case.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/save_habit_order_use_case.dart';
+import 'package:zodia/domain/usecases/select_active_habit_use_case.dart';
 
 import 'habit_list_event.dart';
 import 'habit_list_state.dart';
@@ -18,22 +18,22 @@ import 'habit_list_state.dart';
 /// persisting a new display order.
 class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
   HabitListBloc({
-    required LoadStarnyxsUseCase loadStarnyxsUseCase,
-    required LoadActiveStarNyxUseCase loadActiveStarNyxUseCase,
-    required SelectActiveStarNyxUseCase selectActiveStarNyxUseCase,
-    required SaveStarNyxOrderUseCase saveStarNyxOrderUseCase,
+    required LoadHabitsUseCase loadHabitsUseCase,
+    required LoadActiveHabitUseCase loadActiveHabitUseCase,
+    required SelectActiveHabitUseCase selectActiveHabitUseCase,
+    required SaveHabitOrderUseCase saveHabitOrderUseCase,
     required CountHabitsCompletedOnDateUseCase
     countHabitsCompletedOnDateUseCase,
-    LoadStarNyxProgressStatsUseCase? loadProgressStatsUseCase,
-    LoadStarNyxCompletionDatesForYearUseCase? loadCompletionDatesUseCase,
+    LoadHabitProgressStatsUseCase? loadProgressStatsUseCase,
+    LoadHabitCompletionDatesForYearUseCase? loadCompletionDatesUseCase,
     AppLogService logger = const NoOpAppLogService(),
     DateTime Function()? nowBuilder,
   }) : _loadProgressStatsUseCase = loadProgressStatsUseCase,
        _loadCompletionDatesUseCase = loadCompletionDatesUseCase,
-       _loadStarnyxsUseCase = loadStarnyxsUseCase,
-       _loadActiveStarNyxUseCase = loadActiveStarNyxUseCase,
-       _selectActiveStarNyxUseCase = selectActiveStarNyxUseCase,
-       _saveStarNyxOrderUseCase = saveStarNyxOrderUseCase,
+       _loadHabitsUseCase = loadHabitsUseCase,
+       _loadActiveHabitUseCase = loadActiveHabitUseCase,
+       _selectActiveHabitUseCase = selectActiveHabitUseCase,
+       _saveHabitOrderUseCase = saveHabitOrderUseCase,
        _countHabitsCompletedOnDateUseCase = countHabitsCompletedOnDateUseCase,
        _logger = logger,
        _nowBuilder = nowBuilder ?? DateTime.now,
@@ -44,13 +44,13 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     on<HabitListOrderChanged>(_onOrderChanged);
   }
 
-  final LoadStarnyxsUseCase _loadStarnyxsUseCase;
-  final LoadActiveStarNyxUseCase _loadActiveStarNyxUseCase;
-  final SelectActiveStarNyxUseCase _selectActiveStarNyxUseCase;
-  final SaveStarNyxOrderUseCase _saveStarNyxOrderUseCase;
+  final LoadHabitsUseCase _loadHabitsUseCase;
+  final LoadActiveHabitUseCase _loadActiveHabitUseCase;
+  final SelectActiveHabitUseCase _selectActiveHabitUseCase;
+  final SaveHabitOrderUseCase _saveHabitOrderUseCase;
   final CountHabitsCompletedOnDateUseCase _countHabitsCompletedOnDateUseCase;
-  final LoadStarNyxProgressStatsUseCase? _loadProgressStatsUseCase;
-  final LoadStarNyxCompletionDatesForYearUseCase? _loadCompletionDatesUseCase;
+  final LoadHabitProgressStatsUseCase? _loadProgressStatsUseCase;
+  final LoadHabitCompletionDatesForYearUseCase? _loadCompletionDatesUseCase;
   final AppLogService _logger;
   final DateTime Function() _nowBuilder;
 
@@ -62,10 +62,10 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     final today = DateUtils.nowDate(_nowBuilder());
 
     try {
-      final habits = await _loadStarnyxsUseCase();
-      final active = await _loadActiveStarNyxUseCase(now: today);
+      final habits = await _loadHabitsUseCase();
+      final active = await _loadActiveHabitUseCase(now: today);
       final completedTodayCount = await _countHabitsCompletedOnDateUseCase(
-        starnyxIds: habits.map((habit) => habit.id).toList(growable: false),
+        habitIds: habits.map((habit) => habit.id).toList(growable: false),
         date: today,
       );
       final habitWeeks = <String, HabitWeek>{
@@ -98,7 +98,7 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
       emit(
         state.copyWith(
           status: HabitListStatus.failure,
-          habits: const <StarNyx>[],
+          habits: const <Habit>[],
           activeHabitId: null,
           completedTodayCount: 0,
         ),
@@ -114,14 +114,14 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     if (loadStats == null || loadDates == null) return null;
     try {
       final stats = await loadStats(
-        starnyxId: id,
+        habitId: id,
         year: today.year,
         today: today,
       );
       final weekStart = DateUtils.addDays(today, -6);
       final lit = <DateTime>{
         for (final year in <int>{weekStart.year, today.year})
-          for (final date in await loadDates(starnyxId: id, year: year))
+          for (final date in await loadDates(habitId: id, year: year))
             DateUtils.dateOnly(date),
       };
       return (
@@ -161,7 +161,7 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     emit(state.copyWith(selectionStatus: AsyncStatus.inProgress));
 
     try {
-      await _selectActiveStarNyxUseCase(
+      await _selectActiveHabitUseCase(
         event.id,
         now: DateUtils.nowDate(_nowBuilder()),
       );
@@ -198,10 +198,10 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     HabitListOrderChanged event,
     Emitter<HabitListState> emit,
   ) async {
-    final habitsById = <String, StarNyx>{
+    final habitsById = <String, Habit>{
       for (final habit in state.habits) habit.id: habit,
     };
-    final reordered = <StarNyx>[
+    final reordered = <Habit>[
       for (final id in event.orderedIds)
         if (habitsById[id] != null) habitsById[id]!,
     ];
@@ -211,7 +211,7 @@ class HabitListBloc extends Bloc<HabitListEvent, HabitListState> {
     );
 
     try {
-      await _saveStarNyxOrderUseCase(event.orderedIds);
+      await _saveHabitOrderUseCase(event.orderedIds);
       if (emit.isDone) {
         return;
       }

@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_event.dart';
 
 /// Two separate confirmations (the first explains, the second commits), then
 /// asks the [SettingsBloc] above [context] to delete everything. Returns true

@@ -1,4 +1,4 @@
-# StarNyx project commands. Flutter is pinned by .fvmrc, so everything goes
+# Zodia project commands. Flutter is pinned by .fvmrc, so everything goes
 # through fvm. Run `make` (or `make help`) for the list.
 
 FLUTTER := fvm flutter
@@ -71,15 +71,15 @@ check: format-check analyze test ## Format check + analyze + tests (before a com
 
 brand: ## Re-export the brand PNGs from assets/brand/*.svg (needs `brew install librsvg`)
 	cd assets/brand && \
-	rsvg-convert -w 1024 -h 1024 starnyx_wheel.svg -o icon_1024.png && \
+	rsvg-convert -w 1024 -h 1024 zodia_wheel.svg -o icon_1024.png && \
 	rsvg-convert -w 1024 -h 1024 icon_background.svg -o icon_background_1024.png && \
 	rsvg-convert -w 1024 -h 1024 icon_foreground.svg -o icon_foreground_1024.png && \
-	rsvg-convert -w 1024 -h 1024 starnyx_mark_mono.svg -o icon_monochrome_1024.png && \
+	rsvg-convert -w 1024 -h 1024 zodia_mark_mono.svg -o icon_monochrome_1024.png && \
 	rsvg-convert -w 1040 -h 1040 splash_wheel.svg -o splash_wheel.png && \
 	rsvg-convert -w 1152 -h 1152 splash_android12.svg -o splash_android12.png && \
-	rsvg-convert -w 180 -h 180 starnyx_wheel.svg -o preview/icon_180.png && \
-	rsvg-convert -w 60 -h 60 starnyx_wheel.svg -o preview/icon_60.png && \
-	rsvg-convert -w 40 -h 40 starnyx_wheel.svg -o preview/icon_40.png
+	rsvg-convert -w 180 -h 180 zodia_wheel.svg -o preview/icon_180.png && \
+	rsvg-convert -w 60 -h 60 zodia_wheel.svg -o preview/icon_60.png && \
+	rsvg-convert -w 40 -h 40 zodia_wheel.svg -o preview/icon_40.png
 
 icons: ## Regenerate launcher icons (flutter_launcher_icons.yaml)
 	$(DART) run flutter_launcher_icons

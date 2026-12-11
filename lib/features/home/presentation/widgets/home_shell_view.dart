@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 import 'home_star_grid.dart';
 import 'home_year_summary_row.dart';
@@ -13,8 +13,8 @@ import 'home_year_summary_row.dart';
 export 'home_grid_utils.dart'
     show homeGridColumnCount, homeGridDateForIndex, homeGridDayCountForYear;
 
-Color homeShellAccentColor(String starnyxHex) {
-  return starnyxColorFromHex(starnyxHex);
+Color homeShellAccentColor(String habitHex) {
+  return habitColorFromHex(habitHex);
 }
 
 int homeShellDaysLeftInViewedYear({
@@ -35,7 +35,7 @@ int homeShellDaysLeftInViewedYear({
 /// cards and the check-in CTA with a journal shortcut (STX-N007..N009).
 class HomeShellView extends StatelessWidget {
   const HomeShellView({
-    required this.activeStarnyx,
+    required this.activeHabit,
     required this.selectedDate,
     required this.todayDate,
     required this.viewedYear,
@@ -55,12 +55,12 @@ class HomeShellView extends StatelessWidget {
     super.key,
   });
 
-  final StarNyx activeStarnyx;
+  final Habit activeHabit;
   final DateTime selectedDate;
   final DateTime todayDate;
   final int viewedYear;
   final List<DateTime> completedDatesForViewedYear;
-  final StarNyxProgressStats? progressStats;
+  final HabitProgressStats? progressStats;
   final VoidCallback? onJumpToTodayPressed;
   final ValueChanged<DateTime>? onDateSelected;
   final VoidCallback? onPreviousYearPressed;
@@ -86,7 +86,7 @@ class HomeShellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = homeShellAccentColor(activeStarnyx.color);
+    final accentColor = homeShellAccentColor(activeHabit.color);
     final normalizedSelected = DateTime.utc(
       selectedDate.year,
       selectedDate.month,
@@ -97,10 +97,10 @@ class HomeShellView extends StatelessWidget {
           DateTime.utc(completed.year, completed.month, completed.day) ==
           normalizedSelected,
     );
-    final symbol = activeStarnyx.icon;
+    final symbol = activeHabit.icon;
     final signName = HabitSymbols.isZodiac(symbol)
-        ? 'starnyx_form.zodiac.$symbol'.tr()
-        : activeStarnyx.title;
+        ? 'habit_form.zodiac.$symbol'.tr()
+        : activeHabit.title;
     const sidePadding = EdgeInsets.symmetric(
       horizontal: AppSpacing.pageHorizontal,
     );
@@ -139,7 +139,7 @@ class HomeShellView extends StatelessWidget {
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: _HabitPill(
-                                  habit: activeStarnyx,
+                                  habit: activeHabit,
                                   color: accentColor,
                                   onPressed: onSearchPressed,
                                 ),
@@ -186,7 +186,7 @@ class HomeShellView extends StatelessWidget {
                             viewedYear: viewedYear,
                             selectedDate: selectedDate,
                             todayDate: todayDate,
-                            startDate: activeStarnyx.startDate,
+                            startDate: activeHabit.startDate,
                             completedDatesForViewedYear:
                                 completedDatesForViewedYear,
                             accentColor: accentColor,
@@ -278,7 +278,7 @@ class _HabitPill extends StatelessWidget {
     required this.onPressed,
   });
 
-  final StarNyx habit;
+  final Habit habit;
   final Color color;
   final VoidCallback? onPressed;
 
@@ -353,7 +353,7 @@ class _HabitPill extends StatelessWidget {
 class _StatCards extends StatelessWidget {
   const _StatCards({required this.stats});
 
-  final StarNyxProgressStats? stats;
+  final HabitProgressStats? stats;
 
   @override
   Widget build(BuildContext context) {
@@ -442,7 +442,7 @@ class _CheckInRow extends StatelessWidget {
     };
     // onPrimary text must reach 4.5:1 on the habit color; colors that fail
     // fall back to an outline button with primary text.
-    final readable = starnyxContrastRatio(AppColors.onPrimary, color) >= 4.5;
+    final readable = habitContrastRatio(AppColors.onPrimary, color) >= 4.5;
     final variant = isLit || !readable
         ? AppPrimaryButtonVariant.outline
         : AppPrimaryButtonVariant.primary;

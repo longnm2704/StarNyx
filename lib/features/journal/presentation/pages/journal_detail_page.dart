@@ -2,19 +2,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/streak_utils.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/repositories/completion_repository.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_state.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_editor_page.dart';
-import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/streak_utils.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/repositories/completion_repository.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_event.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_state.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_editor_page.dart';
+import 'package:zodia/features/journal/presentation/widgets/journal_metadata.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// First line written as a quote (`> text`, `“text”` or `"text"`), or null.
 String? journalPullQuote(String content) {
@@ -44,14 +44,14 @@ class JournalDetailPage extends StatefulWidget {
   });
 
   final JournalEntry entry;
-  final StarNyx habit;
+  final Habit habit;
   final CompletionRepository? completionRepository;
 
   static Future<void> open(
     BuildContext context, {
     required JournalBloc bloc,
     required JournalEntry entry,
-    required StarNyx habit,
+    required Habit habit,
     CompletionRepository? completionRepository,
   }) {
     return Navigator.of(context).push<void>(
@@ -79,7 +79,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
   Future<(int, int)> _loadStats() async {
     final repository =
         widget.completionRepository ?? serviceLocator<CompletionRepository>();
-    final days = (await repository.getCompletionsForStarnyx(
+    final days = (await repository.getCompletionsForHabit(
       widget.habit.id,
     )).where((c) => c.completed).map((c) => DateUtils.dateOnly(c.date)).toSet();
     final entryDay = DateUtils.dateOnly(widget.entry.date);
@@ -254,7 +254,7 @@ class _MetaRow extends StatelessWidget {
     required this.stats,
   });
 
-  final StarNyx habit;
+  final Habit habit;
   final JournalEntry entry;
   final Future<(int, int)> stats;
 
@@ -276,7 +276,7 @@ class _MetaRow extends StatelessWidget {
             _Pill(
               icon: HabitSymbols.iconFor(habit.icon),
               label: habitLabel,
-              color: starnyxColorFromHex(habit.color),
+              color: habitColorFromHex(habit.color),
             ),
             FutureBuilder<(int, int)>(
               future: stats,
@@ -466,7 +466,7 @@ class _ContentCard extends StatelessWidget {
   const _ContentCard({required this.entry, required this.habit});
 
   final JournalEntry entry;
-  final StarNyx habit;
+  final Habit habit;
 
   @override
   Widget build(BuildContext context) {

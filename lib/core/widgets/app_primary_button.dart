@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 import 'app_icon.dart';
 import 'app_loading_indicator.dart';

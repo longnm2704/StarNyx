@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/onboarding/presentation/onboarding_flow.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

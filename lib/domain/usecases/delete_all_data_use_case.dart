@@ -1,5 +1,5 @@
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/usecases/sync_notifications_use_case.dart';
 
 /// Wipes all local data in one transaction (wired to `AppDatabase.clearAll`).
 typedef ClearLocalData = Future<void> Function();
@@ -18,7 +18,7 @@ class DeleteAllDataUseCase {
 
   final ClearLocalData _clearLocalData;
   final SyncNotificationsUseCase _syncNotificationsUseCase;
-  final ActiveStarnyxColorCache _colorCache;
+  final ActiveHabitColorCache _colorCache;
   final OnboardingPreferences _onboarding;
   final AppLogService _logger;
 

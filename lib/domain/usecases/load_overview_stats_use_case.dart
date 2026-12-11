@@ -1,28 +1,28 @@
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/domain/entities/overview_stats.dart';
-import 'package:starnyx/domain/repositories/completion_repository.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/domain/entities/overview_stats.dart';
+import 'package:zodia/domain/repositories/completion_repository.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
 
 /// Aggregates every habit into one Overview snapshot.
 ///
-/// Yearly per-habit numbers come from [LoadStarNyxProgressStatsUseCase] so the
+/// Yearly per-habit numbers come from [LoadHabitProgressStatsUseCase] so the
 /// streak rules stay in one place. The selected [range] narrows the aggregate
 /// totals, the heatmap window and each habit's `*InRange` counts; streaks stay
 /// yearly.
 class LoadOverviewStatsUseCase {
   const LoadOverviewStatsUseCase(
-    this._loadStarnyxsUseCase,
+    this._loadHabitsUseCase,
     this._completionRepository,
-    this._loadStarNyxProgressStatsUseCase, {
+    this._loadHabitProgressStatsUseCase, {
     AppLogService logger = const NoOpAppLogService(),
   }) : _logger = logger;
 
-  final LoadStarnyxsUseCase _loadStarnyxsUseCase;
+  final LoadHabitsUseCase _loadHabitsUseCase;
   final CompletionRepository _completionRepository;
-  final LoadStarNyxProgressStatsUseCase _loadStarNyxProgressStatsUseCase;
+  final LoadHabitProgressStatsUseCase _loadHabitProgressStatsUseCase;
   final AppLogService _logger;
 
   Future<OverviewStats> call({
@@ -37,7 +37,7 @@ class LoadOverviewStatsUseCase {
       'load begin year=$year range=$range today=$normalizedToday',
     );
 
-    final habits = await _loadStarnyxsUseCase();
+    final habits = await _loadHabitsUseCase();
     if (habits.isEmpty) {
       _logger.debug('LoadOverviewStatsUseCase', 'load success: no habits');
       return OverviewStats.empty(
@@ -57,8 +57,8 @@ class LoadOverviewStatsUseCase {
     var bestLongestStreak = 0;
 
     for (final habit in habits) {
-      final yearlyStats = await _loadStarNyxProgressStatsUseCase(
-        starnyxId: habit.id,
+      final yearlyStats = await _loadHabitProgressStatsUseCase(
+        habitId: habit.id,
         year: year,
         today: normalizedToday,
       );
@@ -87,8 +87,9 @@ class LoadOverviewStatsUseCase {
           validInRange += 1;
         }
 
-        final completions = await _completionRepository
-            .getCompletionsForStarnyx(habit.id);
+        final completions = await _completionRepository.getCompletionsForHabit(
+          habit.id,
+        );
         final completedDates = completions
             .where((completion) => completion.completed)
             .map((completion) => DateUtils.dateOnly(completion.date))

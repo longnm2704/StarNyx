@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 /// 36px pill filter chip. Selected: `textPrimary` fill with canvas text;
 /// unselected: transparent with a 1px `borderStrong`. Vertical padding keeps

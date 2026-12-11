@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/domain/usecases/load_overview_stats_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/domain/usecases/load_overview_stats_use_case.dart';
 
 import 'overview_event.dart';
 import 'overview_state.dart';

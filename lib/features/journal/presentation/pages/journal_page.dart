@@ -2,21 +2,21 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_event.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_state.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_detail_page.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_editor_page.dart';
-import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_event.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_state.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_detail_page.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_editor_page.dart';
+import 'package:zodia/features/journal/presentation/widgets/journal_metadata.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Full-screen Journal tab.
 ///
@@ -26,17 +26,17 @@ import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_
 class JournalPage extends StatefulWidget {
   const JournalPage({
     this.bloc,
-    this.loadActiveStarNyxUseCase,
-    this.loadStarnyxsUseCase,
+    this.loadActiveHabitUseCase,
+    this.loadHabitsUseCase,
     this.reloadToken = 0,
     super.key,
   });
 
   final JournalBloc? bloc;
-  final LoadActiveStarNyxUseCase? loadActiveStarNyxUseCase;
+  final LoadActiveHabitUseCase? loadActiveHabitUseCase;
 
   /// Feeds the habit chips; without it (or with one habit) no chips show.
-  final LoadStarnyxsUseCase? loadStarnyxsUseCase;
+  final LoadHabitsUseCase? loadHabitsUseCase;
   final int reloadToken;
 
   @override
@@ -46,12 +46,12 @@ class JournalPage extends StatefulWidget {
 class _JournalPageState extends State<JournalPage> {
   late final JournalBloc _bloc;
   late final bool _ownsBloc;
-  late final LoadActiveStarNyxUseCase _loadActive;
-  late final LoadStarnyxsUseCase? _loadHabits;
+  late final LoadActiveHabitUseCase _loadActive;
+  late final LoadHabitsUseCase? _loadHabits;
   final TextEditingController _searchController = TextEditingController();
 
-  StarNyx? _habit;
-  List<StarNyx> _habits = const <StarNyx>[];
+  Habit? _habit;
+  List<Habit> _habits = const <Habit>[];
   bool _resolving = true;
 
   /// Reading the active habit failed (not the same as "no habits").
@@ -64,12 +64,12 @@ class _JournalPageState extends State<JournalPage> {
     _ownsBloc = widget.bloc == null;
     _bloc = widget.bloc ?? serviceLocator<JournalBloc>();
     _loadActive =
-        widget.loadActiveStarNyxUseCase ??
-        serviceLocator<LoadActiveStarNyxUseCase>();
+        widget.loadActiveHabitUseCase ??
+        serviceLocator<LoadActiveHabitUseCase>();
     _loadHabits =
-        widget.loadStarnyxsUseCase ??
-        (serviceLocator.isRegistered<LoadStarnyxsUseCase>()
-            ? serviceLocator<LoadStarnyxsUseCase>()
+        widget.loadHabitsUseCase ??
+        (serviceLocator.isRegistered<LoadHabitsUseCase>()
+            ? serviceLocator<LoadHabitsUseCase>()
             : null);
     _resolveHabit();
   }
@@ -92,11 +92,11 @@ class _JournalPageState extends State<JournalPage> {
   }
 
   Future<void> _resolveHabit() async {
-    StarNyx? habit;
+    Habit? habit;
     var habits = _habits;
     try {
       habit = await _loadActive();
-      habits = await _loadHabits?.call() ?? const <StarNyx>[];
+      habits = await _loadHabits?.call() ?? const <Habit>[];
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -114,14 +114,14 @@ class _JournalPageState extends State<JournalPage> {
       _resolving = false;
       _loadFailed = false;
     });
-    if (habit != null && (changed || _bloc.state.starnyxId != habit.id)) {
+    if (habit != null && (changed || _bloc.state.habitId != habit.id)) {
       _bloc.add(JournalStarted(habit.id));
     }
   }
 
   Future<void> _createHabit() async {
     if (!context.isTopRoute) return;
-    final result = await StarnyxFormPage.open(context);
+    final result = await HabitFormPage.open(context);
     if (mounted && (result?.hasChanges ?? false)) await _resolveHabit();
   }
 
@@ -133,7 +133,7 @@ class _JournalPageState extends State<JournalPage> {
   }
 
   /// Shows another habit's entries (the chips); the active habit is kept.
-  void _showHabit(StarNyx habit) {
+  void _showHabit(Habit habit) {
     if (habit.id == _habit?.id) return;
     setState(() => _habit = habit);
     _bloc.add(JournalStarted(habit.id));
@@ -320,7 +320,7 @@ class _JournalPageState extends State<JournalPage> {
           );
         }
 
-        final accent = starnyxColorFromHex(habit.color);
+        final accent = habitColorFromHex(habit.color);
         return ListView.separated(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontal,
@@ -524,7 +524,7 @@ class JournalEntryCard extends StatelessWidget {
   static const int collapsedMaxLines = 4;
 
   final JournalEntry entry;
-  final StarNyx habit;
+  final Habit habit;
   final Color accentColor;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;

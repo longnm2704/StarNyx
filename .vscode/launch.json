@@ -6,18 +6,18 @@
     "configurations": [
     
         {
-            "name": "StarNyx",
+            "name": "Zodia",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "StarNyx (profile mode)",
+            "name": "Zodia (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "StarNyx (release mode)",
+            "name": "Zodia (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

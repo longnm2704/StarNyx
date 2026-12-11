@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_year_summary_row.dart';
+import 'package:zodia/features/home/presentation/widgets/home_year_summary_row.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1452,3 +1452,18 @@ Tick `[x]` when an issue is done.
   - User decision: the app is called **Zodia** (zodiac theme); StarNyx no longer fits.
   - Done: `app.title` and every user-facing "StarNyx" in vi/en/ja (habit-level errors now say "habit"/"thói quen"/"習慣"); iOS `CFBundleDisplayName`/`CFBundleName`; Android `android:label`; notification channel name; language-sheet preview; export file prefix `zodia_backup_` (old `starnyx_backup_` temp files still cleaned up); README title; brand SVG aria-labels.
   - Kept on purpose: Dart package `starnyx`, bundle id / application id, class names, the backup format `starnyx-backup` and extension `.starnyxbak` (old backups keep importing), drift schema.
+
+- [x] **STX-F015**: Full rename in code: package `zodia`, entity `Habit`
+  - _Must-have · kind:chore · depends on: STX-F014_
+  - User decision: the app ships next year, so old data does not need to survive; rename everything, class names included.
+  - Done:
+    - Dart package `starnyx` → `zodia` (all imports); `StarNyxApp` → `ZodiaApp`, `StarnyxSplash` → `ZodiaSplash`.
+    - Entity `StarNyx` → `Habit` everywhere (`HabitRepository`, `habitId`, `lib/features/habit_form/`, use cases, tests, translation group `habit_form`).
+    - Bundle id / applicationId / Android namespace → `com.longnm.zodia` (Kotlin dir moved).
+    - Fresh database `zodia.sqlite`, table `habits`, column `habit_id`, schema version reset to 1 (old migrations and their test removed).
+    - Backup format `zodia-backup`, extension `.zodiabak`, export prefix `zodia_backup_`; SharedPreferences keys renamed.
+    - Brand files `zodia_wheel.svg`, `zodia_mark_mono.svg`, notification icon `ic_stat_zodia`; Makefile, brand README, LICENSE, VS Code launch names.
+    - Android: core library desugaring enabled (flutter_local_notifications 21 requires it; the debug APK did not build before).
+  - Kept: `docs/` history (issue texts, spec file names), the `STX-` issue ids, the repo folder name.
+  - Checks: analyze clean, 350 tests, `flutter build apk --debug` and `flutter build ios --debug --no-codesign` both succeed.
+  - After pulling: run `make gen` (drift code is regenerated), uninstall the old app from test devices (new bundle id = a second app), and on iOS let Xcode create the provisioning profile for `com.longnm.zodia`.

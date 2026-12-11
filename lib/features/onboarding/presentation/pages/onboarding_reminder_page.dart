@@ -1,15 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/app/reminder_permission.dart';
+import 'package:zodia/app/reminder_permission.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/onboarding/domain/create_onboarding_habits.dart';
-import 'package:starnyx/features/onboarding/domain/onboarding_template.dart';
-import 'package:starnyx/features/onboarding/presentation/widgets/onboarding_widgets.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_cupertino_picker.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/onboarding/domain/create_onboarding_habits.dart';
+import 'package:zodia/features/onboarding/domain/onboarding_template.dart';
+import 'package:zodia/features/onboarding/presentation/widgets/onboarding_widgets.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_cupertino_picker.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Onboarding step 3/3: reminder setup (`thiet_lap_nhac_nho`).
 ///
@@ -48,7 +48,7 @@ class _OnboardingReminderPageState extends State<OnboardingReminderPage> {
   Future<String?> _askTime(String current) async {
     final minutes = _parse(current);
     final now = DateTime.now();
-    final picked = await showStarnyxCupertinoDateTimePicker(
+    final picked = await showHabitCupertinoDateTimePicker(
       context: context,
       mode: CupertinoDatePickerMode.time,
       initialDateTime: DateTime(
@@ -289,7 +289,7 @@ class _ReminderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final accent = starnyxColorFromHex(template.colorHex);
+    final accent = habitColorFromHex(template.colorHex);
 
     return Semantics(
       key: Key('onboarding-reminder-${template.id}'),

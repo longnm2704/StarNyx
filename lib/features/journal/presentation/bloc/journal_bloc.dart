@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/domain/usecases/save_journal_entry_use_case.dart';
-import 'package:starnyx/domain/usecases/delete_journal_entry_use_case.dart';
-import 'package:starnyx/domain/usecases/watch_journal_entries_for_starnyx_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/usecases/save_journal_entry_use_case.dart';
+import 'package:zodia/domain/usecases/delete_journal_entry_use_case.dart';
+import 'package:zodia/domain/usecases/watch_journal_entries_for_habit_use_case.dart';
 
 import 'journal_event.dart';
 import 'journal_state.dart';
@@ -15,14 +15,13 @@ import 'journal_state.dart';
 class JournalBloc extends Bloc<JournalEvent, JournalState> {
   JournalBloc({
     required SaveJournalEntryUseCase saveJournalEntryUseCase,
-    required WatchJournalEntriesForStarnyxUseCase
-    watchJournalEntriesForStarnyxUseCase,
+    required WatchJournalEntriesForHabitUseCase
+    watchJournalEntriesForHabitUseCase,
     required DeleteJournalEntryUseCase deleteJournalEntryUseCase,
     AppLogService logger = const NoOpAppLogService(),
     DateTime Function()? nowBuilder,
   }) : _saveJournalEntryUseCase = saveJournalEntryUseCase,
-       _watchJournalEntriesForStarnyxUseCase =
-           watchJournalEntriesForStarnyxUseCase,
+       _watchJournalEntriesForHabitUseCase = watchJournalEntriesForHabitUseCase,
        _deleteJournalEntryUseCase = deleteJournalEntryUseCase,
        _logger = logger,
        _nowBuilder = nowBuilder ?? DateTime.now,
@@ -38,8 +37,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
   }
 
   final SaveJournalEntryUseCase _saveJournalEntryUseCase;
-  final WatchJournalEntriesForStarnyxUseCase
-  _watchJournalEntriesForStarnyxUseCase;
+  final WatchJournalEntriesForHabitUseCase _watchJournalEntriesForHabitUseCase;
   final DeleteJournalEntryUseCase _deleteJournalEntryUseCase;
   final AppLogService _logger;
   final DateTime Function() _nowBuilder;
@@ -50,15 +48,15 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
     JournalStarted event,
     Emitter<JournalState> emit,
   ) async {
-    _logger.debug('JournalBloc', 'start starnyxId=${event.starnyxId}');
+    _logger.debug('JournalBloc', 'start habitId=${event.habitId}');
     await _entriesSubscription?.cancel();
     // A draft belongs to the habit it was typed for: switching habits drops
     // it so it can't be saved to the wrong one.
-    final sameHabit = event.starnyxId == state.starnyxId;
+    final sameHabit = event.habitId == state.habitId;
     emit(
       state.copyWith(
         status: JournalStatus.loading,
-        starnyxId: event.starnyxId,
+        habitId: event.habitId,
         draftContent: sameHabit ? state.draftContent : '',
         saveStatus: AsyncStatus.idle,
         updateStatus: AsyncStatus.idle,
@@ -68,19 +66,19 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
       ),
     );
 
-    _entriesSubscription =
-        _watchJournalEntriesForStarnyxUseCase(event.starnyxId).listen(
+    _entriesSubscription = _watchJournalEntriesForHabitUseCase(event.habitId)
+        .listen(
           (entries) {
             _logger.debug(
               'JournalBloc',
-              'entries update starnyxId=${event.starnyxId} count=${entries.length}',
+              'entries update habitId=${event.habitId} count=${entries.length}',
             );
             add(JournalEntriesChanged(entries));
           },
           onError: (Object error, StackTrace stackTrace) {
             _logger.error(
               'JournalBloc',
-              'subscription failed starnyxId=${event.starnyxId}',
+              'subscription failed habitId=${event.habitId}',
               error: error,
               stackTrace: stackTrace,
             );
@@ -105,9 +103,9 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
     JournalSaveRequested event,
     Emitter<JournalState> emit,
   ) async {
-    final starnyxId = state.starnyxId;
-    if (starnyxId == null) {
-      _logger.debug('JournalBloc', 'save ignored: no starnyxId');
+    final habitId = state.habitId;
+    if (habitId == null) {
+      _logger.debug('JournalBloc', 'save ignored: no habitId');
       return;
     }
     final trimmed = state.draftContent.trim();
@@ -117,7 +115,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
     }
     _logger.debug(
       'JournalBloc',
-      'save begin starnyxId=$starnyxId contentLength=${trimmed.length}',
+      'save begin habitId=$habitId contentLength=${trimmed.length}',
     );
 
     emit(
@@ -131,7 +129,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
 
     try {
       await _saveJournalEntryUseCase(
-        starnyxId: starnyxId,
+        habitId: habitId,
         date: event.date ?? DateUtils.nowDate(_nowBuilder()),
         content: trimmed,
         mood: event.mood,
@@ -139,7 +137,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
         sleepMinutes: event.sleepMinutes,
         tags: event.tags,
       );
-      _logger.debug('JournalBloc', 'save success starnyxId=$starnyxId');
+      _logger.debug('JournalBloc', 'save success habitId=$habitId');
       emit(
         state.copyWith(
           saveStatus: AsyncStatus.success,
@@ -150,7 +148,7 @@ class JournalBloc extends Bloc<JournalEvent, JournalState> {
     } catch (error, stackTrace) {
       _logger.error(
         'JournalBloc',
-        'save failed starnyxId=$starnyxId',
+        'save failed habitId=$habitId',
         error: error,
         stackTrace: stackTrace,
       );

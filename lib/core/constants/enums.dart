@@ -8,17 +8,17 @@ enum UseCaseValidationCode {
   completionEditWindowExpired,
 }
 
-enum StarnyxFormMode { create, edit }
+enum HabitFormMode { create, edit }
 
 enum AsyncStatus { idle, inProgress, success, failure }
 
-enum StarnyxFormTitleError { empty, tooLong }
+enum HabitFormTitleError { empty, tooLong }
 
-enum StarnyxFormDescriptionError { tooLong }
+enum HabitFormDescriptionError { tooLong }
 
-enum StarnyxFormStartDateError { inFuture, tooFarInPast }
+enum HabitFormStartDateError { inFuture, tooFarInPast }
 
-enum StarnyxFormReminderTimeError { missing, invalid }
+enum HabitFormReminderTimeError { missing, invalid }
 
 enum HomeStatus { initial, loading, success, failure }
 

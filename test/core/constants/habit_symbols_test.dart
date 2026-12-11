@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/habit_symbols.dart';
+import 'package:zodia/core/constants/habit_symbols.dart';
 
 void main() {
   test('star is the fallback key for unknown keys', () {

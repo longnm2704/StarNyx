@@ -1,13 +1,13 @@
-# StarNyx Brand Assets
+# Zodia Brand Assets
 
-This directory contains the master brand assets for StarNyx Nocturne redesign.
+This directory contains the master brand assets for Zodia Nocturne redesign.
 
 ## Source Files
 
 | File | Description |
 |------|-------------|
-| `starnyx_wheel.svg` | Master mark (1024×1024): zodiac wheel with gradient background |
-| `starnyx_mark_mono.svg` | Simplified mark (1024×1024): ring + dot + sparkle, white on transparent (scaled 0.89 to fit 640px circle) |
+| `zodia_wheel.svg` | Master mark (1024×1024): zodiac wheel with gradient background |
+| `zodia_mark_mono.svg` | Simplified mark (1024×1024): ring + dot + sparkle, white on transparent (scaled 0.89 to fit 640px circle) |
 | `icon_background.svg` | Adaptive icon background (1024×1024): gradient + 5 stars only, no wheel |
 | `icon_foreground.svg` | Foreground for adaptive icon (wheel scaled to ≤640px circle, scale 0.745) |
 | `splash_wheel.svg` | Native splash wheel (1040×1040 transparent, wheel at 4× of 260pt) |
@@ -30,7 +30,7 @@ All PNGs are generated from SVGs using `rsvg-convert` (librsvg). Install with `b
 
 ```bash
 # Master icon (opaque, gradient background + mark)
-rsvg-convert -w 1024 -h 1024 starnyx_wheel.svg -o icon_1024.png
+rsvg-convert -w 1024 -h 1024 zodia_wheel.svg -o icon_1024.png
 
 # Adaptive background (gradient + stars only, NO wheel)
 rsvg-convert -w 1024 -h 1024 icon_background.svg -o icon_background_1024.png
@@ -39,7 +39,7 @@ rsvg-convert -w 1024 -h 1024 icon_background.svg -o icon_background_1024.png
 rsvg-convert -w 1024 -h 1024 icon_foreground.svg -o icon_foreground_1024.png
 
 # Monochrome / themed icon (simplified mark, scaled 0.89 to fit 640px circle)
-rsvg-convert -w 1024 -h 1024 starnyx_mark_mono.svg -o icon_monochrome_1024.png
+rsvg-convert -w 1024 -h 1024 zodia_mark_mono.svg -o icon_monochrome_1024.png
 
 # Native splash wheel (1040×1040 = 4× 260pt)
 rsvg-convert -w 1040 -h 1040 splash_wheel.svg -o splash_wheel.png
@@ -48,14 +48,14 @@ rsvg-convert -w 1040 -h 1040 splash_wheel.svg -o splash_wheel.png
 rsvg-convert -w 1152 -h 1152 splash_android12.svg -o splash_android12.png
 
 # Visual check previews
-rsvg-convert -w 180 -h 180 starnyx_wheel.svg -o preview/icon_180.png
-rsvg-convert -w 60 -h 60 starnyx_wheel.svg -o preview/icon_60.png
-rsvg-convert -w 40 -h 40 starnyx_wheel.svg -o preview/icon_40.png
+rsvg-convert -w 180 -h 180 zodia_wheel.svg -o preview/icon_180.png
+rsvg-convert -w 60 -h 60 zodia_wheel.svg -o preview/icon_60.png
+rsvg-convert -w 40 -h 40 zodia_wheel.svg -o preview/icon_40.png
 ```
 
 ## Design Specifications
 
-### The Mark (starnyx_wheel.svg)
+### The Mark (zodia_wheel.svg)
 - 1024×1024 box
 - Background: radial gradient `#1D2350` (center, 40% from top) → `#070A17` with 5 faint stars `#EEF0FA` @ 55%
 - Center: 4-point gold sparkle (`#F4C46A`, ≈276px tip-to-tip) on gold @ 10% disc r=140, soft gold radial glow r=200
@@ -70,7 +70,7 @@ rsvg-convert -w 40 -h 40 starnyx_wheel.svg -o preview/icon_40.png
 - 5 faint stars `#EEF0FA` @ 55% opacity
 - NO wheel elements (rings, glyphs, sparkle)
 
-### Simplified Mark (starnyx_mark_mono.svg)
+### Simplified Mark (zodia_mark_mono.svg)
 - Ring r=330 (56px stroke)
 - Dot r=64 at 12 o'clock
 - 4-point sparkle

@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/entities/app_settings.dart' as domain;
-import 'package:starnyx/data/repositories/drift_repository_mappers.dart';
-import 'package:starnyx/domain/repositories/app_settings_repository.dart';
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/entities/app_settings.dart' as domain;
+import 'package:zodia/data/repositories/drift_repository_mappers.dart';
+import 'package:zodia/domain/repositories/app_settings_repository.dart';
 
 // Drift-backed implementation of the app settings repository contract.
 class DriftAppSettingsRepository implements AppSettingsRepository {
@@ -22,7 +22,7 @@ class DriftAppSettingsRepository implements AppSettingsRepository {
     final settings = row?.toDomain();
     _logger.debug(
       'DriftAppSettingsRepository',
-      'get success selectedId=${settings?.lastSelectedStarnyxId}',
+      'get success selectedId=${settings?.lastSelectedHabitId}',
     );
     return settings;
   }
@@ -39,12 +39,12 @@ class DriftAppSettingsRepository implements AppSettingsRepository {
   Future<void> saveAppSettings(domain.AppSettings settings) async {
     _logger.debug(
       'DriftAppSettingsRepository',
-      'upsert begin selectedId=${settings.lastSelectedStarnyxId}',
+      'upsert begin selectedId=${settings.lastSelectedHabitId}',
     );
     await _database.appSettingsDao.upsertAppSettings(
       AppSettingsCompanion(
         id: const Value(1),
-        lastSelectedStarnyxId: Value(settings.lastSelectedStarnyxId),
+        lastSelectedHabitId: Value(settings.lastSelectedHabitId),
         updatedAt: Value(settings.updatedAt),
       ),
     );

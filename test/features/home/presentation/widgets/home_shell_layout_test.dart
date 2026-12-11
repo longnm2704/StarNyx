@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_shell_view.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/features/home/presentation/widgets/home_shell_view.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +54,7 @@ void main() {
 
 Widget _view() {
   return HomeShellView(
-    activeStarnyx: StarNyx(
+    activeHabit: Habit(
       id: '1',
       title: 'Hydrate',
       description: 'Drink water',
@@ -69,7 +69,7 @@ Widget _view() {
     todayDate: DateTime(2026, 4, 19),
     viewedYear: 2026,
     completedDatesForViewedYear: <DateTime>[DateTime(2026, 4, 18)],
-    progressStats: const StarNyxProgressStats(
+    progressStats: const HabitProgressStats(
       currentStreak: 1,
       longestStreak: 2,
       totalCompletedCount: 2,

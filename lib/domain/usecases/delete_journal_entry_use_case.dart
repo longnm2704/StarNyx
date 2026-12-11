@@ -1,5 +1,5 @@
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/repositories/journal_entry_repository.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/repositories/journal_entry_repository.dart';
 
 // Deletes one journal entry by its unique ID.
 class DeleteJournalEntryUseCase {

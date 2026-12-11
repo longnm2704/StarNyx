@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/entities/completion.dart' as domain;
-import 'package:starnyx/domain/repositories/completion_repository.dart';
-import 'package:starnyx/data/repositories/drift_repository_mappers.dart';
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/entities/completion.dart' as domain;
+import 'package:zodia/domain/repositories/completion_repository.dart';
+import 'package:zodia/data/repositories/drift_repository_mappers.dart';
 
 // Drift-backed implementation of the completion repository contract.
 class DriftCompletionRepository implements CompletionRepository {
@@ -16,34 +16,27 @@ class DriftCompletionRepository implements CompletionRepository {
   final AppLogService _logger;
 
   @override
-  Future<List<domain.Completion>> getCompletionsForStarnyx(
-    String starnyxId,
-  ) async {
+  Future<List<domain.Completion>> getCompletionsForHabit(String habitId) async {
     _logger.debug(
       'DriftCompletionRepository',
-      'get all begin starnyxId=$starnyxId',
+      'get all begin habitId=$habitId',
     );
-    final rows = await _database.completionsDao.getCompletionsForStarnyx(
-      starnyxId,
-    );
+    final rows = await _database.completionsDao.getCompletionsForHabit(habitId);
     final completions = rows
         .map((row) => row.toDomain())
         .toList(growable: false);
     _logger.debug(
       'DriftCompletionRepository',
-      'get all success starnyxId=$starnyxId count=${completions.length}',
+      'get all success habitId=$habitId count=${completions.length}',
     );
     return completions;
   }
 
   @override
-  Stream<List<domain.Completion>> watchCompletionsForStarnyx(String starnyxId) {
-    _logger.debug(
-      'DriftCompletionRepository',
-      'watch begin starnyxId=$starnyxId',
-    );
+  Stream<List<domain.Completion>> watchCompletionsForHabit(String habitId) {
+    _logger.debug('DriftCompletionRepository', 'watch begin habitId=$habitId');
     return _database.completionsDao
-        .watchCompletionsForStarnyx(starnyxId)
+        .watchCompletionsForHabit(habitId)
         .map(
           (rows) => rows.map((row) => row.toDomain()).toList(growable: false),
         );
@@ -51,22 +44,22 @@ class DriftCompletionRepository implements CompletionRepository {
 
   @override
   Future<domain.Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
     final dateKey = dateKeyFromDateTime(date);
     _logger.debug(
       'DriftCompletionRepository',
-      'get by date begin starnyxId=$starnyxId date=$dateKey',
+      'get by date begin habitId=$habitId date=$dateKey',
     );
     final row = await _database.completionsDao.getCompletion(
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: dateKey,
     );
     final completion = row?.toDomain();
     _logger.debug(
       'DriftCompletionRepository',
-      'get by date success starnyxId=$starnyxId date=$dateKey found=${completion != null}',
+      'get by date success habitId=$habitId date=$dateKey found=${completion != null}',
     );
     return completion;
   }
@@ -76,52 +69,52 @@ class DriftCompletionRepository implements CompletionRepository {
     final dateKey = dateKeyFromDateTime(completion.date);
     _logger.debug(
       'DriftCompletionRepository',
-      'upsert begin starnyxId=${completion.starnyxId} date=$dateKey '
+      'upsert begin habitId=${completion.habitId} date=$dateKey '
           'completed=${completion.completed}',
     );
     await _database.completionsDao.upsertCompletion(
       CompletionsCompanion(
-        starnyxId: Value(completion.starnyxId),
+        habitId: Value(completion.habitId),
         date: Value(dateKey),
         completed: Value(completion.completed),
       ),
     );
     _logger.debug(
       'DriftCompletionRepository',
-      'upsert success starnyxId=${completion.starnyxId} date=$dateKey',
+      'upsert success habitId=${completion.habitId} date=$dateKey',
     );
   }
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
     final dateKey = dateKeyFromDateTime(date);
     _logger.debug(
       'DriftCompletionRepository',
-      'delete by date begin starnyxId=$starnyxId date=$dateKey',
+      'delete by date begin habitId=$habitId date=$dateKey',
     );
     await _database.completionsDao.deleteCompletion(
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: dateKey,
     );
     _logger.debug(
       'DriftCompletionRepository',
-      'delete by date success starnyxId=$starnyxId date=$dateKey',
+      'delete by date success habitId=$habitId date=$dateKey',
     );
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
+  Future<void> deleteCompletionsForHabit(String habitId) async {
     _logger.debug(
       'DriftCompletionRepository',
-      'delete all begin starnyxId=$starnyxId',
+      'delete all begin habitId=$habitId',
     );
-    await _database.completionsDao.deleteCompletionsForStarnyx(starnyxId);
+    await _database.completionsDao.deleteCompletionsForHabit(habitId);
     _logger.debug(
       'DriftCompletionRepository',
-      'delete all success starnyxId=$starnyxId',
+      'delete all success habitId=$habitId',
     );
   }
 }

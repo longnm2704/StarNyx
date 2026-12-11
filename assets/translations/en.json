@@ -50,7 +50,7 @@
     "checkin_lit_date": "Lit on {}",
     "journal_semantics": "Write a journal entry for this day"
   },
-  "starnyx_form": {
+  "habit_form": {
     "create_sheet_title": "New habit",
     "edit_sheet_title": "Edit habit",
     "title_label": "Title",

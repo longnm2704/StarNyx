@@ -1,4 +1,4 @@
-import 'package:starnyx/core/utils/reminder_time_utils.dart';
+import 'package:zodia/core/utils/reminder_time_utils.dart';
 
 // Lightweight validation result used before import touches local data.
 class JsonValidationResult {
@@ -23,29 +23,29 @@ abstract final class JsonValidationUtils {
     final errors = <String>[];
 
     _validateSchemaVersion(json, errors);
-    final starnyxs = _readList(json, 'starnyxs', errors);
+    final habits = _readList(json, 'habits', errors);
     final completions = _readList(json, 'completions', errors);
     final journalEntries = _readList(json, 'journalEntries', errors);
     final appSettings = _readMap(json, 'appSettings', errors);
 
     // Collect ids first so child records can validate references without hitting the database.
-    final knownStarNyxIds = <String>{};
+    final knownHabitIds = <String>{};
 
-    for (var index = 0; index < starnyxs.length; index++) {
-      final entry = _asMap(starnyxs[index], 'starnyxs[$index]', errors);
-      final id = _validateStarNyxEntry(entry, index, errors);
+    for (var index = 0; index < habits.length; index++) {
+      final entry = _asMap(habits[index], 'habits[$index]', errors);
+      final id = _validateHabitEntry(entry, index, errors);
       if (id == null) {
         continue;
       }
 
-      if (!knownStarNyxIds.add(id)) {
-        errors.add('starnyxs[$index].id must be unique.');
+      if (!knownHabitIds.add(id)) {
+        errors.add('habits[$index].id must be unique.');
       }
     }
 
     for (var index = 0; index < completions.length; index++) {
       final entry = _asMap(completions[index], 'completions[$index]', errors);
-      _validateCompletionEntry(entry, index, knownStarNyxIds, errors);
+      _validateCompletionEntry(entry, index, knownHabitIds, errors);
     }
 
     for (var index = 0; index < journalEntries.length; index++) {
@@ -54,10 +54,10 @@ abstract final class JsonValidationUtils {
         'journalEntries[$index]',
         errors,
       );
-      _validateJournalEntry(entry, index, knownStarNyxIds, errors);
+      _validateJournalEntry(entry, index, knownHabitIds, errors);
     }
 
-    _validateAppSettings(appSettings, knownStarNyxIds, errors);
+    _validateAppSettings(appSettings, knownHabitIds, errors);
 
     if (errors.isEmpty) {
       return JsonValidationResult.valid();
@@ -134,73 +134,71 @@ abstract final class JsonValidationUtils {
     return const <String, dynamic>{};
   }
 
-  static String? _validateStarNyxEntry(
+  static String? _validateHabitEntry(
     Map<String, dynamic> entry,
     int index,
     List<String> errors,
   ) {
-    final id = _requireString(entry, 'id', 'starnyxs[$index]', errors);
-    _requireString(entry, 'title', 'starnyxs[$index]', errors);
-    _requireString(entry, 'color', 'starnyxs[$index]', errors);
-    _requireDateString(entry, 'startDate', 'starnyxs[$index]', errors);
+    final id = _requireString(entry, 'id', 'habits[$index]', errors);
+    _requireString(entry, 'title', 'habits[$index]', errors);
+    _requireString(entry, 'color', 'habits[$index]', errors);
+    _requireDateString(entry, 'startDate', 'habits[$index]', errors);
     final reminderEnabled = _requireBool(
       entry,
       'reminderEnabled',
-      'starnyxs[$index]',
+      'habits[$index]',
       errors,
     );
-    _requireIsoDateTime(entry, 'createdAt', 'starnyxs[$index]', errors);
-    _requireIsoDateTime(entry, 'updatedAt', 'starnyxs[$index]', errors);
-    _optionalNullableString(entry, 'description', 'starnyxs[$index]', errors);
+    _requireIsoDateTime(entry, 'createdAt', 'habits[$index]', errors);
+    _requireIsoDateTime(entry, 'updatedAt', 'habits[$index]', errors);
+    _optionalNullableString(entry, 'description', 'habits[$index]', errors);
     final reminderTime = _optionalNullableReminderTime(
       entry,
       'reminderTime',
-      'starnyxs[$index]',
+      'habits[$index]',
       errors,
     );
     _validateReminderConsistency(
       reminderEnabled: reminderEnabled,
       reminderTime: reminderTime,
-      path: 'starnyxs[$index]',
+      path: 'habits[$index]',
       errors: errors,
     );
     // `icon` is optional on import: missing/null falls back to `star`, and an
     // unknown key is kept (fallback happens at read time) without failing.
-    _optionalNullableString(entry, 'icon', 'starnyxs[$index]', errors);
+    _optionalNullableString(entry, 'icon', 'habits[$index]', errors);
     return id;
   }
 
   static void _validateCompletionEntry(
     Map<String, dynamic> entry,
     int index,
-    Set<String> knownStarNyxIds,
+    Set<String> knownHabitIds,
     List<String> errors,
   ) {
-    final starnyxId = _requireString(
+    final habitId = _requireString(
       entry,
-      'starnyxId',
+      'habitId',
       'completions[$index]',
       errors,
     );
     _requireDateString(entry, 'date', 'completions[$index]', errors);
     _requireBool(entry, 'completed', 'completions[$index]', errors);
 
-    if (starnyxId != null && !knownStarNyxIds.contains(starnyxId)) {
-      errors.add(
-        'completions[$index].starnyxId must reference a known StarNyx.',
-      );
+    if (habitId != null && !knownHabitIds.contains(habitId)) {
+      errors.add('completions[$index].habitId must reference a known Habit.');
     }
   }
 
   static void _validateJournalEntry(
     Map<String, dynamic> entry,
     int index,
-    Set<String> knownStarNyxIds,
+    Set<String> knownHabitIds,
     List<String> errors,
   ) {
-    final starnyxId = _requireString(
+    final habitId = _requireString(
       entry,
-      'starnyxId',
+      'habitId',
       'journalEntries[$index]',
       errors,
     );
@@ -210,9 +208,9 @@ abstract final class JsonValidationUtils {
     _optionalIsoDateTime(entry, 'createdAt', 'journalEntries[$index]', errors);
     _validateJournalMetadata(entry, 'journalEntries[$index]', errors);
 
-    if (starnyxId != null && !knownStarNyxIds.contains(starnyxId)) {
+    if (habitId != null && !knownHabitIds.contains(habitId)) {
       errors.add(
-        'journalEntries[$index].starnyxId must reference a known StarNyx.',
+        'journalEntries[$index].habitId must reference a known Habit.',
       );
     }
   }
@@ -258,18 +256,18 @@ abstract final class JsonValidationUtils {
 
   static void _validateAppSettings(
     Map<String, dynamic> appSettings,
-    Set<String> knownStarNyxIds,
+    Set<String> knownHabitIds,
     List<String> errors,
   ) {
-    // `lastSelectedStarnyxId` can be null when no habit is selected yet.
-    final selectedId = appSettings['lastSelectedStarnyxId'];
+    // `lastSelectedHabitId` can be null when no habit is selected yet.
+    final selectedId = appSettings['lastSelectedHabitId'];
     if (selectedId != null && selectedId is! String) {
-      errors.add('appSettings.lastSelectedStarnyxId must be a string or null.');
+      errors.add('appSettings.lastSelectedHabitId must be a string or null.');
     }
 
-    if (selectedId is String && !knownStarNyxIds.contains(selectedId)) {
+    if (selectedId is String && !knownHabitIds.contains(selectedId)) {
       errors.add(
-        'appSettings.lastSelectedStarnyxId must reference a known StarNyx.',
+        'appSettings.lastSelectedHabitId must reference a known Habit.',
       );
     }
 

@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/overview_stats.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_bloc.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_event.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_state.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/date_utils.dart' as core_date_utils;
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/overview_stats.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_bloc.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_event.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_state.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Full-screen Overview tab.
 ///
@@ -451,7 +451,7 @@ class _PerHabitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final accent = starnyxColorFromHex(habit.color);
+    final accent = habitColorFromHex(habit.color);
     final rate = habit.completionRateInRange.clamp(0.0, 1.0);
 
     return Semantics(
@@ -752,7 +752,7 @@ class _OverviewEmptyView extends StatelessWidget {
             ctaKey: const Key('overview-empty-create'),
             onActionPressed: () async {
               if (!context.isTopRoute) return;
-              final result = await StarnyxFormPage.open(context);
+              final result = await HabitFormPage.open(context);
               if (result != null && result.hasChanges && context.mounted) {
                 context.read<OverviewBloc>().add(
                   const OverviewReloadRequested(),

@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
-import 'package:starnyx/domain/usecases/delete_all_data_use_case.dart';
-import 'package:starnyx/domain/usecases/export_data_use_case.dart';
-import 'package:starnyx/domain/usecases/import_data_use_case.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/set_all_reminders_enabled_use_case.dart';
-import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
+import 'package:zodia/domain/entities/storage_stats.dart';
+import 'package:zodia/domain/usecases/delete_all_data_use_case.dart';
+import 'package:zodia/domain/usecases/export_data_use_case.dart';
+import 'package:zodia/domain/usecases/import_data_use_case.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/set_all_reminders_enabled_use_case.dart';
+import 'package:zodia/domain/usecases/sync_notifications_use_case.dart';
 
 import 'settings_event.dart';
 import 'settings_state.dart';
@@ -29,13 +29,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     required ExportDataUseCase exportDataUseCase,
     required ImportDataUseCase importDataUseCase,
     required SyncNotificationsUseCase syncNotificationsUseCase,
-    required LoadStarnyxsUseCase loadStarnyxsUseCase,
-    required LoadActiveStarNyxUseCase loadActiveStarNyxUseCase,
-    required LoadStarNyxProgressStatsUseCase loadStarNyxProgressStatsUseCase,
+    required LoadHabitsUseCase loadHabitsUseCase,
+    required LoadActiveHabitUseCase loadActiveHabitUseCase,
+    required LoadHabitProgressStatsUseCase loadHabitProgressStatsUseCase,
     required SetAllRemindersEnabledUseCase setAllRemindersEnabledUseCase,
     required DeleteAllDataUseCase deleteAllDataUseCase,
     required StorageStatsLoader loadStorageStats,
-    LoadStarNyxCompletionDatesForYearUseCase? loadCompletionDatesForYearUseCase,
+    LoadHabitCompletionDatesForYearUseCase? loadCompletionDatesForYearUseCase,
     Future<bool> Function()? hasNotificationPermission,
     BackupFileCodec? backupFileCodec,
     TempDirectoryProvider? tempDirectoryProvider,
@@ -44,9 +44,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   }) : _exportDataUseCase = exportDataUseCase,
        _importDataUseCase = importDataUseCase,
        _syncNotificationsUseCase = syncNotificationsUseCase,
-       _loadStarnyxsUseCase = loadStarnyxsUseCase,
-       _loadActiveStarNyxUseCase = loadActiveStarNyxUseCase,
-       _loadStarNyxProgressStatsUseCase = loadStarNyxProgressStatsUseCase,
+       _loadHabitsUseCase = loadHabitsUseCase,
+       _loadActiveHabitUseCase = loadActiveHabitUseCase,
+       _loadHabitProgressStatsUseCase = loadHabitProgressStatsUseCase,
        _setAllRemindersEnabledUseCase = setAllRemindersEnabledUseCase,
        _deleteAllDataUseCase = deleteAllDataUseCase,
        _loadStorageStats = loadStorageStats,
@@ -68,13 +68,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final ExportDataUseCase _exportDataUseCase;
   final ImportDataUseCase _importDataUseCase;
   final SyncNotificationsUseCase _syncNotificationsUseCase;
-  final LoadStarnyxsUseCase _loadStarnyxsUseCase;
-  final LoadActiveStarNyxUseCase _loadActiveStarNyxUseCase;
-  final LoadStarNyxProgressStatsUseCase _loadStarNyxProgressStatsUseCase;
+  final LoadHabitsUseCase _loadHabitsUseCase;
+  final LoadActiveHabitUseCase _loadActiveHabitUseCase;
+  final LoadHabitProgressStatsUseCase _loadHabitProgressStatsUseCase;
   final SetAllRemindersEnabledUseCase _setAllRemindersEnabledUseCase;
   final DeleteAllDataUseCase _deleteAllDataUseCase;
   final StorageStatsLoader _loadStorageStats;
-  final LoadStarNyxCompletionDatesForYearUseCase?
+  final LoadHabitCompletionDatesForYearUseCase?
   _loadCompletionDatesForYearUseCase;
   final Future<bool> Function()? _hasNotificationPermission;
   final BackupFileCodec _backupFileCodec;
@@ -168,12 +168,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _emitSummary(Emitter<SettingsState> emit) async {
     final now = _nowProvider();
-    final starnyxs = await _loadStarnyxsUseCase();
-    final active = await _loadActiveStarNyxUseCase(now: now);
+    final habits = await _loadHabitsUseCase();
+    final active = await _loadActiveHabitUseCase(now: now);
     final streak = active == null
         ? 0
-        : (await _loadStarNyxProgressStatsUseCase(
-            starnyxId: active.id,
+        : (await _loadHabitProgressStatsUseCase(
+            habitId: active.id,
             year: now.year,
             today: now,
           )).currentStreak;
@@ -187,7 +187,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     } catch (_) {}
     emit(
       state.copyWith(
-        starnyxs: starnyxs,
+        habits: habits,
         activeHabitTitle: active?.title,
         activeHabit: active,
         recentLit: recentLit,
@@ -199,7 +199,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   // Last 7 days (oldest first), for the language sheet preview only: a
   // failure here must not break the summary.
-  Future<List<bool>> _loadRecentLit(String starnyxId, DateTime now) async {
+  Future<List<bool>> _loadRecentLit(String habitId, DateTime now) async {
     final load = _loadCompletionDatesForYearUseCase;
     if (load == null) return const <bool>[];
     try {
@@ -208,7 +208,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       ];
       final lit = <DateTime>{};
       for (final year in <int>{for (final d in days) d.year}) {
-        lit.addAll(await load(starnyxId: starnyxId, year: year));
+        lit.addAll(await load(habitId: habitId, year: year));
       }
       return <bool>[for (final d in days) lit.contains(d)];
     } catch (_) {
@@ -280,11 +280,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       await _syncNotificationsUseCase.rebuildAllFromLocalData();
       // Fresh habits ride along with success so the backup screen knows
       // whether the imported data needs notification permission.
-      final starnyxs = await _loadStarnyxsUseCase();
+      final habits = await _loadHabitsUseCase();
       _logger.debug('SettingsBloc', 'import success');
-      emit(
-        state.copyWith(importStatus: AsyncStatus.success, starnyxs: starnyxs),
-      );
+      emit(state.copyWith(importStatus: AsyncStatus.success, habits: habits));
     } catch (error, stackTrace) {
       _logger.error(
         'SettingsBloc',

@@ -1,5 +1,5 @@
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
 
 /// A starter habit ready to be saved: copy already localized, reminder
 /// time (`HH:mm`) already chosen on the reminder setup step (STX-U022).
@@ -15,23 +15,23 @@ typedef OnboardingHabitDraft = ({
 });
 
 /// Creates every draft (daily reminder on unless skipped) and schedules it
-/// the same way the habit form does (`CreateStarNyxUseCase` +
-/// `onStarnyxSaved`).
+/// the same way the habit form does (`CreateHabitUseCase` +
+/// `onHabitSaved`).
 ///
 /// All-or-nothing: if any step fails, habits created so far are removed with
 /// [deleteOnboardingHabits] and the error is rethrown.
-Future<List<StarNyx>> createOnboardingHabits(
+Future<List<Habit>> createOnboardingHabits(
   List<OnboardingHabitDraft> drafts, {
-  required CreateStarNyxUseCase create,
-  required DeleteStarNyxUseCase delete,
+  required CreateHabitUseCase create,
+  required DeleteHabitUseCase delete,
   required SyncNotificationsUseCase sync,
   DateTime? now,
 }) async {
-  final created = <StarNyx>[];
+  final created = <Habit>[];
   try {
     for (final draft in drafts) {
       final timestamp = now ?? DateTime.now();
-      final starnyx = await create(
+      final habit = await create(
         title: draft.title,
         description: draft.description,
         color: draft.color,
@@ -41,8 +41,8 @@ Future<List<StarNyx>> createOnboardingHabits(
         reminderTime: draft.reminderTime,
         now: timestamp,
       );
-      created.add(starnyx);
-      await sync.onStarnyxSaved(starnyx);
+      created.add(habit);
+      await sync.onHabitSaved(habit);
     }
     return created;
   } catch (_) {
@@ -54,13 +54,13 @@ Future<List<StarNyx>> createOnboardingHabits(
 /// Best-effort removal of onboarding habits and their reminders (rollback,
 /// or the user backing out of the completion screen).
 Future<void> deleteOnboardingHabits(
-  List<StarNyx> habits, {
-  required DeleteStarNyxUseCase delete,
+  List<Habit> habits, {
+  required DeleteHabitUseCase delete,
   required SyncNotificationsUseCase sync,
 }) async {
   for (final habit in habits) {
     try {
-      await sync.onStarnyxDeleted(habit.id);
+      await sync.onHabitDeleted(habit.id);
     } catch (_) {}
     try {
       await delete(habit.id);

@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/core/constants/enums.dart';
+import 'package:zodia/core/constants/enums.dart';
 
 /// One habit's progress inside the Overview aggregation.
 ///
-/// The yearly fields mirror [StarNyxProgressStats] one-to-one so the Overview
+/// The yearly fields mirror [HabitProgressStats] one-to-one so the Overview
 /// screen can show the same numbers as the Habits tab without recomputing
 /// streak math in presentation code.
 class OverviewHabitStats extends Equatable {

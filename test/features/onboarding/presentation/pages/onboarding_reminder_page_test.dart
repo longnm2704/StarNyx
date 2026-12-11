@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/features/onboarding/domain/create_onboarding_habits.dart';
-import 'package:starnyx/features/onboarding/domain/onboarding_template.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_reminder_page.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/features/onboarding/domain/create_onboarding_habits.dart';
+import 'package:zodia/features/onboarding/domain/onboarding_template.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_reminder_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

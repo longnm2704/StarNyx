@@ -1,13 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/app/shell/app_shell.dart';
-import 'package:starnyx/app/splash/starnyx_splash.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/app/shell/app_shell.dart';
+import 'package:zodia/app/splash/zodia_splash.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/onboarding/presentation/onboarding_flow.dart';
 
 /// Chooses between first-run onboarding and the app shell (STX-U024).
 ///
@@ -56,7 +56,7 @@ class _AppRootState extends State<AppRoot> {
     final completed = _onboarding.completed;
     final bool hasHabits;
     try {
-      hasHabits = (await serviceLocator<LoadStarnyxsUseCase>()()).isNotEmpty;
+      hasHabits = (await serviceLocator<LoadHabitsUseCase>()()).isNotEmpty;
     } catch (error, stackTrace) {
       if (serviceLocator.isRegistered<AppLogService>()) {
         serviceLocator<AppLogService>().error(
@@ -110,7 +110,7 @@ class _AppRootState extends State<AppRoot> {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 250),
       child: switch (_showOnboarding) {
-        null => const StarnyxSplash(),
+        null => const ZodiaSplash(),
         true => OnboardingFlow(onFinished: _finishOnboarding),
         false => AppShell(
           initialTab: widget.initialTab,

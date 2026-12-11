@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_loading_view.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/features/home/presentation/widgets/home_loading_view.dart';
 
 void main() {
   testWidgets(

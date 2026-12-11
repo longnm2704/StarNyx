@@ -1,5 +1,5 @@
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/repositories/completion_repository.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/repositories/completion_repository.dart';
 
 /// Counts how many of the given habits have a completion on [date].
 ///
@@ -16,21 +16,20 @@ class CountHabitsCompletedOnDateUseCase {
   final AppLogService _logger;
 
   Future<int> call({
-    required List<String> starnyxIds,
+    required List<String> habitIds,
     required DateTime date,
   }) async {
-    if (starnyxIds.isEmpty) {
+    if (habitIds.isEmpty) {
       return 0;
     }
 
     _logger.debug(
       'CountHabitsCompletedOnDateUseCase',
-      'count begin date=$date habits=${starnyxIds.length}',
+      'count begin date=$date habits=${habitIds.length}',
     );
     final completions = await Future.wait(
-      starnyxIds.map(
-        (String id) =>
-            _repository.getCompletionByDate(starnyxId: id, date: date),
+      habitIds.map(
+        (String id) => _repository.getCompletionByDate(habitId: id, date: date),
       ),
     );
     final count = completions

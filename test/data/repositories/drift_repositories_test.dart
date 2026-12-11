@@ -1,20 +1,20 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/data/repositories/data_repositories.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart' as domain;
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/data/repositories/data_repositories.dart';
+import 'package:zodia/domain/entities/domain_entities.dart' as domain;
 
 // Verifies Drift repositories map correctly between SQLite rows and domain objects.
 void main() {
   late AppDatabase database;
-  late DriftStarNyxRepository starNyxRepository;
+  late DriftHabitRepository habitRepository;
   late DriftCompletionRepository completionRepository;
   late DriftJournalEntryRepository journalEntryRepository;
   late DriftAppSettingsRepository appSettingsRepository;
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
-    starNyxRepository = DriftStarNyxRepository(database);
+    habitRepository = DriftHabitRepository(database);
     completionRepository = DriftCompletionRepository(database);
     journalEntryRepository = DriftJournalEntryRepository(database);
     appSettingsRepository = DriftAppSettingsRepository(database);
@@ -24,8 +24,8 @@ void main() {
     await database.close();
   });
 
-  test('saves and loads StarNyx domain entities', () async {
-    final entity = domain.StarNyx(
+  test('saves and loads Habit domain entities', () async {
+    final entity = domain.Habit(
       id: 'habit-1',
       title: 'Hydrate',
       description: 'Drink enough water',
@@ -39,32 +39,32 @@ void main() {
       icon: 'flame',
     );
 
-    await starNyxRepository.saveStarnyx(entity);
+    await habitRepository.saveHabit(entity);
 
-    final saved = await starNyxRepository.getStarnyxById('habit-1');
+    final saved = await habitRepository.getHabitById('habit-1');
 
     expect(saved, equals(entity));
   });
 
-  test('loads StarNyx rows by display order and persists reorders', () async {
-    await starNyxRepository.saveStarnyx(
-      _starnyx(
+  test('loads Habit rows by display order and persists reorders', () async {
+    await habitRepository.saveHabit(
+      _habit(
         id: 'middle',
         title: 'Middle',
         updatedAt: DateTime(2026, 4, 2, 9),
         displayOrder: 1,
       ),
     );
-    await starNyxRepository.saveStarnyx(
-      _starnyx(
+    await habitRepository.saveHabit(
+      _habit(
         id: 'first',
         title: 'First',
         updatedAt: DateTime(2026, 4, 1, 9),
         displayOrder: 0,
       ),
     );
-    await starNyxRepository.saveStarnyx(
-      _starnyx(
+    await habitRepository.saveHabit(
+      _habit(
         id: 'last',
         title: 'Last',
         updatedAt: DateTime(2026, 4, 3, 9),
@@ -72,23 +72,19 @@ void main() {
       ),
     );
 
-    var loaded = await starNyxRepository.getAllStarnyxs();
+    var loaded = await habitRepository.getAllHabits();
     expect(loaded.map((item) => item.id), <String>['first', 'middle', 'last']);
 
-    await starNyxRepository.reorderStarnyxs(<String>[
-      'last',
-      'first',
-      'middle',
-    ]);
+    await habitRepository.reorderHabits(<String>['last', 'first', 'middle']);
 
-    loaded = await starNyxRepository.getAllStarnyxs();
+    loaded = await habitRepository.getAllHabits();
     expect(loaded.map((item) => item.id), <String>['last', 'first', 'middle']);
     expect(loaded.map((item) => item.displayOrder), <int>[0, 1, 2]);
   });
 
   test('saves and loads completion domain entities by date', () async {
-    await starNyxRepository.saveStarnyx(
-      domain.StarNyx(
+    await habitRepository.saveHabit(
+      domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -102,7 +98,7 @@ void main() {
     );
 
     final entity = domain.Completion(
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 4, 10),
       completed: true,
     );
@@ -110,7 +106,7 @@ void main() {
     await completionRepository.saveCompletion(entity);
 
     final saved = await completionRepository.getCompletionByDate(
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 4, 10),
     );
 
@@ -118,8 +114,8 @@ void main() {
   });
 
   test('saves and loads journal entry domain entities', () async {
-    await starNyxRepository.saveStarnyx(
-      domain.StarNyx(
+    await habitRepository.saveHabit(
+      domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -134,7 +130,7 @@ void main() {
 
     final entry = domain.JournalEntry(
       id: 0,
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 4, 10),
       content: 'Stayed consistent today.',
       createdAt: DateTime(2026, 4, 10, 10, 0),
@@ -142,7 +138,7 @@ void main() {
 
     await journalEntryRepository.saveJournalEntry(entry);
 
-    final saved = await journalEntryRepository.getJournalEntriesForStarnyx(
+    final saved = await journalEntryRepository.getJournalEntriesForHabit(
       'habit-1',
     );
 
@@ -152,8 +148,8 @@ void main() {
   });
 
   test('updates a journal entry by id keeping createdAt', () async {
-    await starNyxRepository.saveStarnyx(
-      domain.StarNyx(
+    await habitRepository.saveHabit(
+      domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -168,13 +164,13 @@ void main() {
     await journalEntryRepository.saveJournalEntry(
       domain.JournalEntry(
         id: 0,
-        starnyxId: 'habit-1',
+        habitId: 'habit-1',
         date: DateTime(2026, 4, 10),
         content: 'Before',
         createdAt: DateTime(2026, 4, 10, 10, 0),
       ),
     );
-    final saved = (await journalEntryRepository.getJournalEntriesForStarnyx(
+    final saved = (await journalEntryRepository.getJournalEntriesForHabit(
       'habit-1',
     )).single;
 
@@ -182,7 +178,7 @@ void main() {
       saved.copyWith(content: 'After', date: DateTime(2026, 4, 11)),
     );
 
-    final updated = (await journalEntryRepository.getJournalEntriesForStarnyx(
+    final updated = (await journalEntryRepository.getJournalEntriesForHabit(
       'habit-1',
     )).single;
     expect(
@@ -192,8 +188,8 @@ void main() {
   });
 
   test('persists and clears journal metadata through Drift', () async {
-    await starNyxRepository.saveStarnyx(
-      domain.StarNyx(
+    await habitRepository.saveHabit(
+      domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -207,7 +203,7 @@ void main() {
     );
     final entry = domain.JournalEntry(
       id: 9,
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 4, 10),
       content: 'Slept early',
       createdAt: DateTime(2026, 4, 10, 22, 45),
@@ -218,29 +214,29 @@ void main() {
     );
     await journalEntryRepository.saveJournalEntry(entry);
     expect(
-      await journalEntryRepository.getJournalEntriesForStarnyx('habit-1'),
+      await journalEntryRepository.getJournalEntriesForHabit('habit-1'),
       <domain.JournalEntry>[entry],
     );
 
     final cleared = domain.JournalEntry(
       id: 9,
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 4, 10),
       content: 'Slept early',
       createdAt: DateTime(2026, 4, 10, 22, 45),
     );
     await journalEntryRepository.updateJournalEntry(cleared);
     expect(
-      await journalEntryRepository.getJournalEntriesForStarnyx('habit-1'),
+      await journalEntryRepository.getJournalEntriesForHabit('habit-1'),
       <domain.JournalEntry>[cleared],
     );
   });
 
   test(
-    'deleting a StarNyx cascades related completions and journal entries',
+    'deleting a Habit cascades related completions and journal entries',
     () async {
-      await starNyxRepository.saveStarnyx(
-        domain.StarNyx(
+      await habitRepository.saveHabit(
+        domain.Habit(
           id: 'habit-1',
           title: 'Hydrate',
           description: null,
@@ -254,7 +250,7 @@ void main() {
       );
       await completionRepository.saveCompletion(
         domain.Completion(
-          starnyxId: 'habit-1',
+          habitId: 'habit-1',
           date: DateTime(2026, 4, 10),
           completed: true,
         ),
@@ -262,33 +258,33 @@ void main() {
       await journalEntryRepository.saveJournalEntry(
         domain.JournalEntry(
           id: 0,
-          starnyxId: 'habit-1',
+          habitId: 'habit-1',
           date: DateTime(2026, 4, 10),
           content: 'Stayed consistent today.',
           createdAt: DateTime(2026, 4, 10, 10, 0),
         ),
       );
 
-      await starNyxRepository.deleteStarnyxById('habit-1');
+      await habitRepository.deleteHabitById('habit-1');
 
-      expect(await starNyxRepository.getStarnyxById('habit-1'), isNull);
+      expect(await habitRepository.getHabitById('habit-1'), isNull);
       expect(
         await completionRepository.getCompletionByDate(
-          starnyxId: 'habit-1',
+          habitId: 'habit-1',
           date: DateTime(2026, 4, 10),
         ),
         isNull,
       );
       expect(
-        await journalEntryRepository.getJournalEntriesForStarnyx('habit-1'),
+        await journalEntryRepository.getJournalEntriesForHabit('habit-1'),
         isEmpty,
       );
     },
   );
 
   test('saves and loads app settings domain entities', () async {
-    await starNyxRepository.saveStarnyx(
-      domain.StarNyx(
+    await habitRepository.saveHabit(
+      domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -302,7 +298,7 @@ void main() {
     );
 
     final settings = domain.AppSettings(
-      lastSelectedStarnyxId: 'habit-1',
+      lastSelectedHabitId: 'habit-1',
       updatedAt: DateTime(2026, 4, 10, 8, 30),
     );
 
@@ -314,14 +310,14 @@ void main() {
   });
 }
 
-domain.StarNyx _starnyx({
+domain.Habit _habit({
   required String id,
   required String title,
   required DateTime updatedAt,
   required int displayOrder,
   String icon = 'star',
 }) {
-  return domain.StarNyx(
+  return domain.Habit(
     id: id,
     title: title,
     description: null,

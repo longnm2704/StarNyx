@@ -6,13 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/journal/presentation/bloc/journal_bloc.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_detail_page.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_editor_page.dart';
-import 'package:starnyx/features/journal/presentation/pages/journal_page.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/journal/presentation/bloc/journal_bloc.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_detail_page.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_editor_page.dart';
+import 'package:zodia/features/journal/presentation/pages/journal_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +23,7 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
 
-  final habit = StarNyx(
+  final habit = Habit(
     id: 'habit-1',
     title: 'Đọc sách',
     description: null,
@@ -37,7 +37,7 @@ void main() {
 
   JournalEntry entry(int id, String content, DateTime at) => JournalEntry(
     id: id,
-    starnyxId: 'habit-1',
+    habitId: 'habit-1',
     date: DateTime(at.year, at.month, at.day),
     content: content,
     createdAt: at,
@@ -105,7 +105,7 @@ void main() {
     await tester.tap(find.byKey(const Key('journal-editor-save')));
     await tester.pumpAndSettle();
 
-    final saved = await repository.getJournalEntriesForStarnyx('habit-1');
+    final saved = await repository.getJournalEntriesForHabit('habit-1');
     expect(saved.single.content, 'Một ngày nhẹ nhàng');
     expect(find.text('Một ngày nhẹ nhàng'), findsOneWidget);
   });
@@ -144,7 +144,7 @@ void main() {
 
     expect(find.byType(JournalEditorPage), findsNothing);
     expect(find.text('Buổi sáng yên tĩnh và trong lành'), findsOneWidget);
-    final saved = await repository.getJournalEntriesForStarnyx('habit-1');
+    final saved = await repository.getJournalEntriesForHabit('habit-1');
     expect(saved, [
       original.copyWith(content: 'Buổi sáng yên tĩnh và trong lành'),
     ]);
@@ -223,7 +223,7 @@ void main() {
     await tester.tap(find.byKey(const Key('journal-editor-save')));
     await tester.pumpAndSettle();
 
-    final saved = (await repository.getJournalEntriesForStarnyx(
+    final saved = (await repository.getJournalEntriesForHabit(
       'habit-1',
     )).single;
     expect(saved.mood, JournalMood.calm);
@@ -249,7 +249,7 @@ void main() {
   testWidgets('editor edit mode can clear metadata', (tester) async {
     final original = JournalEntry(
       id: 1,
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: DateTime(2026, 11, 19),
       content: 'Mệt',
       createdAt: DateTime(2026, 11, 19, 22),
@@ -286,7 +286,7 @@ void main() {
     await tester.tap(find.byKey(const Key('journal-editor-save')));
     await tester.pumpAndSettle();
 
-    final saved = (await repository.getJournalEntriesForStarnyx(
+    final saved = (await repository.getJournalEntriesForHabit(
       'habit-1',
     )).single;
     expect(saved, entry(1, 'Mệt', DateTime(2026, 11, 19, 22)));
@@ -304,7 +304,7 @@ void main() {
       tester,
       _InMemoryJournalEntryRepository([]),
       null,
-      loadActive: _ThrowingLoadActiveStarNyxUseCase(),
+      loadActive: _ThrowingLoadActiveHabitUseCase(),
     );
     expect(find.text('Không tải được nhật ký'), findsOneWidget);
     expect(find.text('Chưa có thói quen'), findsNothing);
@@ -337,7 +337,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('journal-editor-input')), findsNothing);
     expect(
-      (await repository.getJournalEntriesForStarnyx('habit-1')).single.content,
+      (await repository.getJournalEntriesForHabit('habit-1')).single.content,
       'Buổi sáng',
     );
   });
@@ -379,7 +379,7 @@ void main() {
     final yesterday = today.subtract(const Duration(days: 1));
     final rich = JournalEntry(
       id: 1,
-      starnyxId: 'habit-1',
+      habitId: 'habit-1',
       date: yesterday,
       content: 'Về giường sớm\nĐọc sách dưới đèn vàng.\n> Kỷ luật là tự do',
       createdAt: DateTime(
@@ -491,7 +491,7 @@ void main() {
 
       expect(find.byType(JournalDetailPage), findsNothing);
       expect(find.byType(JournalEntryCard), findsNothing);
-      expect(await repository.getJournalEntriesForStarnyx('habit-1'), isEmpty);
+      expect(await repository.getJournalEntriesForHabit('habit-1'), isEmpty);
       expect(find.text('Đã xóa ghi chú. Bạn có thể hoàn tác.'), findsOneWidget);
     });
 
@@ -538,12 +538,12 @@ void main() {
 Future<void> _render(
   WidgetTester tester,
   _InMemoryJournalEntryRepository repository,
-  StarNyx? habit, {
-  LoadActiveStarNyxUseCase? loadActive,
+  Habit? habit, {
+  LoadActiveHabitUseCase? loadActive,
 }) async {
   final bloc = JournalBloc(
     saveJournalEntryUseCase: SaveJournalEntryUseCase(repository),
-    watchJournalEntriesForStarnyxUseCase: WatchJournalEntriesForStarnyxUseCase(
+    watchJournalEntriesForHabitUseCase: WatchJournalEntriesForHabitUseCase(
       repository,
     ),
     deleteJournalEntryUseCase: DeleteJournalEntryUseCase(repository),
@@ -563,8 +563,8 @@ Future<void> _render(
           localizationsDelegates: context.localizationDelegates,
           home: JournalPage(
             bloc: bloc,
-            loadActiveStarNyxUseCase:
-                loadActive ?? _FakeLoadActiveStarNyxUseCase(habit),
+            loadActiveHabitUseCase:
+                loadActive ?? _FakeLoadActiveHabitUseCase(habit),
           ),
         ),
       ),
@@ -573,18 +573,18 @@ Future<void> _render(
   await tester.pumpAndSettle();
 }
 
-class _ThrowingLoadActiveStarNyxUseCase implements LoadActiveStarNyxUseCase {
+class _ThrowingLoadActiveHabitUseCase implements LoadActiveHabitUseCase {
   @override
-  Future<StarNyx?> call({DateTime? now}) async => throw StateError('db');
+  Future<Habit?> call({DateTime? now}) async => throw StateError('db');
 }
 
-class _FakeLoadActiveStarNyxUseCase implements LoadActiveStarNyxUseCase {
-  _FakeLoadActiveStarNyxUseCase(this.habit);
+class _FakeLoadActiveHabitUseCase implements LoadActiveHabitUseCase {
+  _FakeLoadActiveHabitUseCase(this.habit);
 
-  final StarNyx? habit;
+  final Habit? habit;
 
   @override
-  Future<StarNyx?> call({DateTime? now}) async => habit;
+  Future<Habit?> call({DateTime? now}) async => habit;
 }
 
 class _InMemoryJournalEntryRepository implements JournalEntryRepository {
@@ -594,21 +594,20 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
   final List<JournalEntry> _items;
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
-  List<JournalEntry> _sorted(String starnyxId) =>
-      _items.where((e) => e.starnyxId == starnyxId).toList()
+  List<JournalEntry> _sorted(String habitId) =>
+      _items.where((e) => e.habitId == habitId).toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   @override
-  Future<List<JournalEntry>> getJournalEntriesForStarnyx(
-    String starnyxId,
-  ) async => _sorted(starnyxId);
+  Future<List<JournalEntry>> getJournalEntriesForHabit(String habitId) async =>
+      _sorted(habitId);
 
   @override
-  Stream<List<JournalEntry>> watchJournalEntriesForStarnyx(String starnyxId) {
+  Stream<List<JournalEntry>> watchJournalEntriesForHabit(String habitId) {
     return Stream<List<JournalEntry>>.multi((controller) {
-      controller.add(_sorted(starnyxId));
+      controller.add(_sorted(habitId));
       final sub = _changes.stream.listen(
-        (_) => controller.add(_sorted(starnyxId)),
+        (_) => controller.add(_sorted(habitId)),
       );
       controller.onCancel = sub.cancel;
     });
@@ -616,9 +615,9 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
 
   @override
   Future<List<JournalEntry>> getJournalEntriesForDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
-  }) async => _sorted(starnyxId).where((e) => e.date == date).toList();
+  }) async => _sorted(habitId).where((e) => e.date == date).toList();
 
   @override
   Future<void> saveJournalEntry(JournalEntry entry) async {
@@ -640,8 +639,8 @@ class _InMemoryJournalEntryRepository implements JournalEntryRepository {
   }
 
   @override
-  Future<void> deleteJournalEntriesForStarnyx(String starnyxId) async {
-    _items.removeWhere((e) => e.starnyxId == starnyxId);
+  Future<void> deleteJournalEntriesForHabit(String habitId) async {
+    _items.removeWhere((e) => e.habitId == habitId);
     _changes.add(null);
   }
 }
@@ -652,10 +651,10 @@ class _FakeCompletionRepository implements CompletionRepository {
   final List<DateTime> days;
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async =>
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async =>
       <Completion>[
         for (final d in days)
-          Completion(starnyxId: starnyxId, date: d, completed: true),
+          Completion(habitId: habitId, date: d, completed: true),
       ];
 
   @override
@@ -666,6 +665,6 @@ class _ThrowingJournalEntryRepository extends _InMemoryJournalEntryRepository {
   _ThrowingJournalEntryRepository() : super(<JournalEntry>[]);
 
   @override
-  Stream<List<JournalEntry>> watchJournalEntriesForStarnyx(String starnyxId) =>
+  Stream<List<JournalEntry>> watchJournalEntriesForHabit(String habitId) =>
       Stream<List<JournalEntry>>.error(StateError('db'));
 }

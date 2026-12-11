@@ -9,7 +9,7 @@ abstract final class HabitSymbols {
   static const String defaultKey = 'star';
   static const String newHabitKey = 'aries';
 
-  /// Zodiac order; localized as `starnyx_form.zodiac.<key>`.
+  /// Zodiac order; localized as `habit_form.zodiac.<key>`.
   static const List<String> zodiac = <String>[
     'aries',
     'taurus',

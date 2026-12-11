@@ -27,8 +27,8 @@ Mỗi thói quen được biểu diễn như một chòm sao, với tiến trìn
 
 ## MVP Scope
 
-- Tạo / sửa / xoá StarNyx
-- Chuyển giữa nhiều StarNyx và khôi phục StarNyx đã chọn gần nhất
+- Tạo / sửa / xoá thói quen
+- Chuyển giữa nhiều thói quen và khôi phục thói quen đã chọn gần nhất
 - Check-in theo ngày
 - Lưới sao theo năm
 - Thống kê streak, tổng hoàn thành, completion rate

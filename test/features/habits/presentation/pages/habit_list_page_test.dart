@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_bloc.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_event.dart';
-import 'package:starnyx/features/habits/presentation/pages/habit_list_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/bloc/starnyx_form_bloc.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_bloc.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_event.dart';
+import 'package:zodia/features/habits/presentation/pages/habit_list_page.dart';
+import 'package:zodia/features/habit_form/presentation/bloc/habit_form_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 void main() {
@@ -31,7 +31,7 @@ void main() {
     'habit list supports render, reorder, edit, empty, and select flows',
     (WidgetTester tester) async {
       final deps = _TestDeps(
-        habits: <StarNyx>[_hydrate(), _read()],
+        habits: <Habit>[_hydrate(), _read()],
         activeId: '2',
         completedTodayHabitIds: <String>['1'],
       );
@@ -90,14 +90,14 @@ void main() {
 
       await tester.tap(find.byKey(const Key('habit-list-edit-toggle')));
       await tester.pumpAndSettle();
-      expect(deps.starnyxRepository.lastReorderedIds, <String>['2', '1']);
+      expect(deps.habitRepository.lastReorderedIds, <String>['2', '1']);
 
       // ── Edit pencil opens the edit form ─────────────────────────────────
       await tester.tap(find.byKey(const Key('habit-list-edit-1')));
       await tester.pumpAndSettle();
       expect(find.text('Edit habit'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('starnyx-form-close')));
+      await tester.tap(find.byKey(const Key('habit-form-close')));
       await tester.pumpAndSettle();
       expect(find.text('Your constellations'), findsOneWidget);
 
@@ -118,7 +118,7 @@ void main() {
       await tester.tap(find.text('Hydrate'));
       await tester.pumpAndSettle();
 
-      expect(deps.settingsRepository.value?.lastSelectedStarnyxId, '1');
+      expect(deps.settingsRepository.value?.lastSelectedHabitId, '1');
       expect(find.byKey(const Key('open-habit-list')), findsOneWidget);
     },
   );
@@ -126,10 +126,7 @@ void main() {
   testWidgets('double tap pops once and back saves a pending reorder', (
     WidgetTester tester,
   ) async {
-    final deps = _TestDeps(
-      habits: <StarNyx>[_hydrate(), _read()],
-      activeId: '2',
-    );
+    final deps = _TestDeps(habits: <Habit>[_hydrate(), _read()], activeId: '2');
     final emptyDeps = _TestDeps();
     addTearDown(deps.bloc.close);
     addTearDown(emptyDeps.bloc.close);
@@ -156,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('habit-list-back')));
     await tester.pumpAndSettle();
-    expect(deps.starnyxRepository.lastReorderedIds, <String>['2', '1']);
+    expect(deps.habitRepository.lastReorderedIds, <String>['2', '1']);
 
     // Two quick taps on back (or a row) must not pop the host screen too.
     await tester.tap(find.byKey(const Key('open-populated')));
@@ -179,7 +176,7 @@ void main() {
   testWidgets('deleting the last habit returns to the screen below', (
     WidgetTester tester,
   ) async {
-    final deps = _TestDeps(habits: <StarNyx>[_hydrate()], activeId: '1');
+    final deps = _TestDeps(habits: <Habit>[_hydrate()], activeId: '1');
     final emptyDeps = _TestDeps();
     addTearDown(deps.bloc.close);
     addTearDown(emptyDeps.bloc.close);
@@ -193,7 +190,7 @@ void main() {
     expect(find.text('Hydrate'), findsWidgets);
 
     // Same as the edit form deleting it and the page reloading.
-    await deps.starnyxRepository.deleteStarnyxById('1');
+    await deps.habitRepository.deleteHabitById('1');
     deps.bloc.add(const HabitListReloadRequested());
     await tester.pumpAndSettle();
 
@@ -224,11 +221,11 @@ void main() {
   testWidgets('habit list shows the error state and retries', (
     WidgetTester tester,
   ) async {
-    final deps = _TestDeps(habits: <StarNyx>[_hydrate()], activeId: '1');
+    final deps = _TestDeps(habits: <Habit>[_hydrate()], activeId: '1');
     final emptyDeps = _TestDeps();
     addTearDown(deps.bloc.close);
     addTearDown(emptyDeps.bloc.close);
-    deps.starnyxRepository.throwOnLoad = true;
+    deps.habitRepository.throwOnLoad = true;
 
     await _pumpLocalized(
       tester,
@@ -240,7 +237,7 @@ void main() {
     expect(find.text("Couldn't load habits"), findsOneWidget);
     expect(find.text('Hydrate'), findsNothing);
 
-    deps.starnyxRepository.throwOnLoad = false;
+    deps.habitRepository.throwOnLoad = false;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 
@@ -292,15 +289,15 @@ class _HabitListHost extends StatelessWidget {
 
 class _TestDeps {
   _TestDeps({
-    List<StarNyx> habits = const <StarNyx>[],
+    List<Habit> habits = const <Habit>[],
     String? activeId,
     List<String> completedTodayHabitIds = const <String>[],
-  }) : starnyxRepository = _InMemoryStarNyxRepository(habits),
+  }) : habitRepository = _InMemoryHabitRepository(habits),
        settingsRepository = _InMemoryAppSettingsRepository(
          activeId == null
              ? null
              : AppSettings(
-                 lastSelectedStarnyxId: activeId,
+                 lastSelectedHabitId: activeId,
                  updatedAt: DateTime(2026, 4, 1),
                ),
        ) {
@@ -309,16 +306,16 @@ class _TestDeps {
       completedDate: DateTime(2026, 4, 19),
     );
     bloc = HabitListBloc(
-      loadStarnyxsUseCase: LoadStarnyxsUseCase(starnyxRepository),
-      loadActiveStarNyxUseCase: LoadActiveStarNyxUseCase(
-        starnyxRepository,
+      loadHabitsUseCase: LoadHabitsUseCase(habitRepository),
+      loadActiveHabitUseCase: LoadActiveHabitUseCase(
+        habitRepository,
         settingsRepository,
       ),
-      selectActiveStarNyxUseCase: SelectActiveStarNyxUseCase(
-        starnyxRepository,
+      selectActiveHabitUseCase: SelectActiveHabitUseCase(
+        habitRepository,
         settingsRepository,
       ),
-      saveStarNyxOrderUseCase: SaveStarNyxOrderUseCase(starnyxRepository),
+      saveHabitOrderUseCase: SaveHabitOrderUseCase(habitRepository),
       countHabitsCompletedOnDateUseCase: CountHabitsCompletedOnDateUseCase(
         completionRepository,
       ),
@@ -326,39 +323,39 @@ class _TestDeps {
     );
   }
 
-  final _InMemoryStarNyxRepository starnyxRepository;
+  final _InMemoryHabitRepository habitRepository;
   final _InMemoryAppSettingsRepository settingsRepository;
   late final _InMemoryCompletionRepository completionRepository;
   late final HabitListBloc bloc;
 }
 
 void _registerFormDependencies(_TestDeps deps) {
-  serviceLocator.registerFactoryParam<StarnyxFormBloc, StarNyx?, void>((
-    StarNyx? initialStarnyx,
+  serviceLocator.registerFactoryParam<HabitFormBloc, Habit?, void>((
+    Habit? initialHabit,
     void _,
   ) {
-    return StarnyxFormBloc(
-      createStarNyxUseCase: CreateStarNyxUseCase(
-        deps.starnyxRepository,
+    return HabitFormBloc(
+      createHabitUseCase: CreateHabitUseCase(
+        deps.habitRepository,
         const Uuid(),
       ),
-      updateStarNyxUseCase: UpdateStarNyxUseCase(deps.starnyxRepository),
-      deleteStarNyxUseCase: DeleteStarNyxUseCase(
-        deps.starnyxRepository,
+      updateHabitUseCase: UpdateHabitUseCase(deps.habitRepository),
+      deleteHabitUseCase: DeleteHabitUseCase(
+        deps.habitRepository,
         deps.settingsRepository,
       ),
       syncNotificationsUseCase: SyncNotificationsUseCase(
         _FakeNotificationService(),
-        deps.starnyxRepository,
+        deps.habitRepository,
       ),
-      initialStarnyx: initialStarnyx,
+      initialHabit: initialHabit,
       nowBuilder: () => DateTime(2026, 4, 19, 11),
     );
   });
 }
 
-StarNyx _hydrate() {
-  return StarNyx(
+Habit _hydrate() {
+  return Habit(
     id: '1',
     title: 'Hydrate',
     description: 'Drink water',
@@ -371,8 +368,8 @@ StarNyx _hydrate() {
   );
 }
 
-StarNyx _read() {
-  return StarNyx(
+Habit _read() {
+  return Habit(
     id: '2',
     title: 'Read',
     description: 'Ten quiet pages',
@@ -413,38 +410,38 @@ Widget _buildLocalizedApp(Widget child) {
   );
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  _InMemoryStarNyxRepository(List<StarNyx> habits)
-    : _items = <String, StarNyx>{for (final habit in habits) habit.id: habit},
+class _InMemoryHabitRepository implements HabitRepository {
+  _InMemoryHabitRepository(List<Habit> habits)
+    : _items = <String, Habit>{for (final habit in habits) habit.id: habit},
       _order = habits.map((habit) => habit.id).toList();
 
-  final Map<String, StarNyx> _items;
+  final Map<String, Habit> _items;
   final List<String> _order;
   List<String>? lastReorderedIds;
   bool throwOnLoad = false;
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
     _order.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     if (throwOnLoad) {
       throw StateError('db');
     }
-    return <StarNyx>[
+    return <Habit>[
       for (final id in _order)
         if (_items[id] != null) _items[id]!,
     ];
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => _items[id];
+  Future<Habit?> getHabitById(String id) async => _items[id];
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {
+  Future<void> reorderHabits(List<String> orderedIds) async {
     lastReorderedIds = List<String>.of(orderedIds);
     _order
       ..clear()
@@ -452,16 +449,16 @@ class _InMemoryStarNyxRepository implements StarNyxRepository {
   }
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
-    if (!_items.containsKey(starnyx.id)) {
-      _order.add(starnyx.id);
+  Future<void> saveHabit(Habit habit) async {
+    if (!_items.containsKey(habit.id)) {
+      _order.add(habit.id);
     }
-    _items[starnyx.id] = starnyx;
+    _items[habit.id] = habit;
   }
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() async* {
-    yield await getAllStarnyxs();
+  Stream<List<Habit>> watchAllHabits() async* {
+    yield await getAllHabits();
   }
 }
 
@@ -491,7 +488,7 @@ class _InMemoryCompletionRepository implements CompletionRepository {
   }) {
     for (final id in completedHabitIds) {
       _completions[_key(id, completedDate)] = Completion(
-        starnyxId: id,
+        habitId: id,
         date: DateTime(
           completedDate.year,
           completedDate.month,
@@ -504,48 +501,48 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   final Map<String, Completion> _completions = <String, Completion>{};
 
-  String _key(String starnyxId, DateTime date) {
-    return '$starnyxId-${date.year}-${date.month}-${date.day}';
+  String _key(String habitId, DateTime date) {
+    return '$habitId-${date.year}-${date.month}-${date.day}';
   }
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    _completions.remove(_key(starnyxId, date));
+    _completions.remove(_key(habitId, date));
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
-    _completions.removeWhere((key, _) => key.startsWith('$starnyxId-'));
+  Future<void> deleteCompletionsForHabit(String habitId) async {
+    _completions.removeWhere((key, _) => key.startsWith('$habitId-'));
   }
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    return _completions[_key(starnyxId, date)];
+    return _completions[_key(habitId, date)];
   }
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async {
     return _completions.values
-        .where((completion) => completion.starnyxId == starnyxId)
+        .where((completion) => completion.habitId == habitId)
         .toList(growable: false);
   }
 
   @override
   Future<void> saveCompletion(Completion completion) async {
-    _completions[_key(completion.starnyxId, completion.date)] = completion;
+    _completions[_key(completion.habitId, completion.date)] = completion;
   }
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) {
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) {
     return Stream<List<Completion>>.fromIterable(<List<Completion>>[
       _completions.values
-          .where((completion) => completion.starnyxId == starnyxId)
+          .where((completion) => completion.habitId == habitId)
           .toList(growable: false),
     ]);
   }
@@ -562,13 +559,13 @@ class _FakeNotificationService implements NotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<void> createReminder(StarNyx starnyx) async {}
+  Future<void> createReminder(Habit habit) async {}
 
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {}
+  Future<void> updateReminder(Habit habit) async {}
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {}
+  Future<void> cancelReminder(String habitId) async {}
 
   @override
   Future<void> cancelAllReminders() async {}

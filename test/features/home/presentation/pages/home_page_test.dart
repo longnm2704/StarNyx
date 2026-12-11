@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/home/presentation/pages/home_page.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_widgets.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/home/presentation/pages/home_page.dart';
+import 'package:zodia/features/home/presentation/widgets/home_widgets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,32 +18,32 @@ void main() {
   });
 
   testWidgets(
-    'home page shows an empty state with a create CTA when there is no StarNyx',
+    'home page shows an empty state with a create CTA when there is no Habit',
     (tester) async {
-      final starnyxRepository = _InMemoryStarNyxRepository();
+      final habitRepository = _InMemoryHabitRepository();
       final completionRepository = _InMemoryCompletionRepository();
       final appSettingsRepository = _InMemoryAppSettingsRepository();
 
       await tester.pumpWidget(
         _buildLocalizedApp(
           HomePage(
-            loadStarnyxsUseCase: LoadStarnyxsUseCase(starnyxRepository),
-            loadActiveStarNyxUseCase: LoadActiveStarNyxUseCase(
-              starnyxRepository,
+            loadHabitsUseCase: LoadHabitsUseCase(habitRepository),
+            loadActiveHabitUseCase: LoadActiveHabitUseCase(
+              habitRepository,
               appSettingsRepository,
             ),
-            selectActiveStarNyxUseCase: SelectActiveStarNyxUseCase(
-              starnyxRepository,
+            selectActiveHabitUseCase: SelectActiveHabitUseCase(
+              habitRepository,
               appSettingsRepository,
             ),
-            loadStarNyxProgressStatsUseCase: LoadStarNyxProgressStatsUseCase(
-              starnyxRepository,
+            loadHabitProgressStatsUseCase: LoadHabitProgressStatsUseCase(
+              habitRepository,
               completionRepository,
             ),
-            loadStarNyxCompletionDatesForYearUseCase:
-                LoadStarNyxCompletionDatesForYearUseCase(completionRepository),
+            loadHabitCompletionDatesForYearUseCase:
+                LoadHabitCompletionDatesForYearUseCase(completionRepository),
             toggleCompletionUseCase: ToggleCompletionUseCase(
-              starnyxRepository,
+              habitRepository,
               completionRepository,
             ),
           ),
@@ -113,35 +113,35 @@ Widget _buildLocalizedApp(Widget child) {
   );
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  final Map<String, StarNyx> _items = <String, StarNyx>{};
+class _InMemoryHabitRepository implements HabitRepository {
+  final Map<String, Habit> _items = <String, Habit>{};
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     final items = _items.values.toList(growable: false);
     items.sort((left, right) => left.createdAt.compareTo(right.createdAt));
     return items;
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => _items[id];
+  Future<Habit?> getHabitById(String id) async => _items[id];
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
-    _items[starnyx.id] = starnyx;
+  Future<void> saveHabit(Habit habit) async {
+    _items[habit.id] = habit;
   }
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() async* {
-    yield await getAllStarnyxs();
+  Stream<List<Habit>> watchAllHabits() async* {
+    yield await getAllHabits();
   }
 }
 
@@ -150,29 +150,29 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    _items.remove(_key(starnyxId, date));
+    _items.remove(_key(habitId, date));
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
-    _items.removeWhere((_, value) => value.starnyxId == starnyxId);
+  Future<void> deleteCompletionsForHabit(String habitId) async {
+    _items.removeWhere((_, value) => value.habitId == habitId);
   }
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    return _items[_key(starnyxId, date)];
+    return _items[_key(habitId, date)];
   }
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async {
     final items = _items.values
-        .where((item) => item.starnyxId == starnyxId)
+        .where((item) => item.habitId == habitId)
         .toList(growable: false);
     items.sort((left, right) => left.date.compareTo(right.date));
     return items;
@@ -180,12 +180,12 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   @override
   Future<void> saveCompletion(Completion completion) async {
-    _items[_key(completion.starnyxId, completion.date)] = completion;
+    _items[_key(completion.habitId, completion.date)] = completion;
   }
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) async* {
-    yield await getCompletionsForStarnyx(starnyxId);
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) async* {
+    yield await getCompletionsForHabit(habitId);
   }
 }
 
@@ -206,7 +206,7 @@ class _InMemoryAppSettingsRepository implements AppSettingsRepository {
   }
 }
 
-String _key(String starnyxId, DateTime date) {
+String _key(String habitId, DateTime date) {
   final normalized = DateTime(date.year, date.month, date.day);
-  return '$starnyxId:${normalized.toIso8601String()}';
+  return '$habitId:${normalized.toIso8601String()}';
 }

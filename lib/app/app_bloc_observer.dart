@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/core/services/core_services.dart';
+import 'package:zodia/core/services/core_services.dart';
 
 class AppBlocObserver extends BlocObserver {
   const AppBlocObserver(this._logger);

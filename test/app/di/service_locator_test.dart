@@ -1,17 +1,17 @@
 import 'package:uuid/uuid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/app/app_bloc_observer.dart';
-import 'package:starnyx/app/router/app_router.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/app/app_bloc_observer.dart';
+import 'package:zodia/app/router/app_router.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/domain/entities/starnyx.dart' as domain;
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_bloc.dart';
-import 'package:starnyx/features/starnyx_form/presentation/bloc/starnyx_form_bloc.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/domain/entities/habit.dart' as domain;
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zodia/features/habit_form/presentation/bloc/habit_form_bloc.dart';
 
 // Covers the minimal DI contract expected before feature registrations grow.
 /// Tests the dependency injection setup ensures all services and factories are properly registered.
@@ -36,32 +36,32 @@ void main() {
     expect(serviceLocator.isRegistered<AppLogService>(), isTrue);
     expect(serviceLocator.isRegistered<AppBlocObserver>(), isTrue);
     expect(serviceLocator.isRegistered<NotificationService>(), isTrue);
-    expect(serviceLocator.isRegistered<StarNyxRepository>(), isTrue);
+    expect(serviceLocator.isRegistered<HabitRepository>(), isTrue);
     expect(serviceLocator.isRegistered<CompletionRepository>(), isTrue);
     expect(serviceLocator.isRegistered<JournalEntryRepository>(), isTrue);
     expect(serviceLocator.isRegistered<AppSettingsRepository>(), isTrue);
-    expect(serviceLocator.isRegistered<CreateStarNyxUseCase>(), isTrue);
-    expect(serviceLocator.isRegistered<UpdateStarNyxUseCase>(), isTrue);
-    expect(serviceLocator.isRegistered<DeleteStarNyxUseCase>(), isTrue);
-    expect(serviceLocator.isRegistered<LoadStarnyxsUseCase>(), isTrue);
-    expect(serviceLocator.isRegistered<LoadActiveStarNyxUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<CreateHabitUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<UpdateHabitUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<DeleteHabitUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<LoadHabitsUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<LoadActiveHabitUseCase>(), isTrue);
     expect(
-      serviceLocator.isRegistered<LoadStarNyxProgressStatsUseCase>(),
+      serviceLocator.isRegistered<LoadHabitProgressStatsUseCase>(),
       isTrue,
     );
     expect(
-      serviceLocator.isRegistered<LoadStarNyxCompletionDatesForYearUseCase>(),
+      serviceLocator.isRegistered<LoadHabitCompletionDatesForYearUseCase>(),
       isTrue,
     );
-    expect(serviceLocator.isRegistered<SelectActiveStarNyxUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<SelectActiveHabitUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<ToggleCompletionUseCase>(), isTrue);
-    expect(serviceLocator.isRegistered<SaveStarNyxOrderUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<SaveHabitOrderUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<SaveJournalEntryUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<ExportDataUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<ImportDataUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<SyncNotificationsUseCase>(), isTrue);
     expect(serviceLocator.isRegistered<HomeBloc>(), isTrue);
-    expect(serviceLocator.isRegistered<StarnyxFormBloc>(), isTrue);
+    expect(serviceLocator.isRegistered<HabitFormBloc>(), isTrue);
   });
 
   test('keeps AppRouter as a lazy singleton', () async {
@@ -80,18 +80,18 @@ void main() {
     expect(identical(serviceLocator, GetIt.instance), isTrue);
   });
 
-  test('creates StarnyxFormBloc in create and edit modes', () async {
-    /// Verifies that the StarnyxFormBloc factory correctly handles both modes:
-    /// - Create mode: No initialStarnyx => form starts empty
-    /// - Edit mode: initialStarnyx provided => form prefilled with entity data
+  test('creates HabitFormBloc in create and edit modes', () async {
+    /// Verifies that the HabitFormBloc factory correctly handles both modes:
+    /// - Create mode: No initialHabit => form starts empty
+    /// - Edit mode: initialHabit provided => form prefilled with entity data
     await configureDependencies();
 
-    final createBloc = serviceLocator<StarnyxFormBloc>();
+    final createBloc = serviceLocator<HabitFormBloc>();
 
     /// Get a BLoC instance in create mode (no parameters)
 
-    final editBloc = serviceLocator<StarnyxFormBloc>(
-      param1: domain.StarNyx(
+    final editBloc = serviceLocator<HabitFormBloc>(
+      param1: domain.Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: 'Drink enough water',
@@ -104,8 +104,8 @@ void main() {
       ),
     );
 
-    expect(createBloc.state.mode, StarnyxFormMode.create);
-    expect(editBloc.state.mode, StarnyxFormMode.edit);
+    expect(createBloc.state.mode, HabitFormMode.create);
+    expect(editBloc.state.mode, HabitFormMode.edit);
 
     /// Verify each BLoC is in the correct mode
 

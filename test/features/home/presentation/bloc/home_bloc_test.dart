@@ -2,28 +2,28 @@ import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/usecases/use_case_validation.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_bloc.dart';
-import 'package:starnyx/domain/usecases/toggle_completion_use_case.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_event.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/usecases/use_case_validation.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/save_habit_order_use_case.dart';
+import 'package:zodia/features/home/presentation/bloc/home_bloc.dart';
+import 'package:zodia/domain/usecases/toggle_completion_use_case.dart';
+import 'package:zodia/features/home/presentation/bloc/home_event.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/select_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
 
 void main() {
-  late _MockLoadStarnyxsUseCase loadStarnyxsUseCase;
-  late _MockLoadActiveStarNyxUseCase loadActiveStarNyxUseCase;
-  late _MockSelectActiveStarNyxUseCase selectActiveStarNyxUseCase;
-  late _MockLoadStarNyxProgressStatsUseCase loadStarNyxProgressStatsUseCase;
-  late _MockLoadStarNyxCompletionDatesForYearUseCase
-  loadStarNyxCompletionDatesForYearUseCase;
+  late _MockLoadHabitsUseCase loadHabitsUseCase;
+  late _MockLoadActiveHabitUseCase loadActiveHabitUseCase;
+  late _MockSelectActiveHabitUseCase selectActiveHabitUseCase;
+  late _MockLoadHabitProgressStatsUseCase loadHabitProgressStatsUseCase;
+  late _MockLoadHabitCompletionDatesForYearUseCase
+  loadHabitCompletionDatesForYearUseCase;
   late _MockToggleCompletionUseCase toggleCompletionUseCase;
-  late _MockSaveStarNyxOrderUseCase saveStarNyxOrderUseCase;
+  late _MockSaveHabitOrderUseCase saveHabitOrderUseCase;
 
   setUpAll(() {
     registerFallbackValue(DateTime(2026, 4, 14));
@@ -31,40 +31,39 @@ void main() {
   });
 
   setUp(() {
-    loadStarnyxsUseCase = _MockLoadStarnyxsUseCase();
-    loadActiveStarNyxUseCase = _MockLoadActiveStarNyxUseCase();
-    selectActiveStarNyxUseCase = _MockSelectActiveStarNyxUseCase();
-    loadStarNyxProgressStatsUseCase = _MockLoadStarNyxProgressStatsUseCase();
-    loadStarNyxCompletionDatesForYearUseCase =
-        _MockLoadStarNyxCompletionDatesForYearUseCase();
+    loadHabitsUseCase = _MockLoadHabitsUseCase();
+    loadActiveHabitUseCase = _MockLoadActiveHabitUseCase();
+    selectActiveHabitUseCase = _MockSelectActiveHabitUseCase();
+    loadHabitProgressStatsUseCase = _MockLoadHabitProgressStatsUseCase();
+    loadHabitCompletionDatesForYearUseCase =
+        _MockLoadHabitCompletionDatesForYearUseCase();
     toggleCompletionUseCase = _MockToggleCompletionUseCase();
-    saveStarNyxOrderUseCase = _MockSaveStarNyxOrderUseCase();
+    saveHabitOrderUseCase = _MockSaveHabitOrderUseCase();
   });
 
-  test('load requested emits success with starnyxs and active id', () async {
-    final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+  test('load requested emits success with habits and active id', () async {
+    final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -73,8 +72,8 @@ void main() {
     await pumpEventQueue(times: 10);
 
     expect(bloc.state.status, HomeStatus.success);
-    expect(bloc.state.starnyxs, starnyxs);
-    expect(bloc.state.activeStarnyxId, '1');
+    expect(bloc.state.habits, habits);
+    expect(bloc.state.activeHabitId, '1');
     expect(bloc.state.selectedDate, DateTime(2026, 4, 14));
     expect(bloc.state.viewedYear, 2026);
     expect(bloc.state.progressStats, _stats());
@@ -84,14 +83,14 @@ void main() {
   });
 
   test('load requested emits failure when loading throws', () async {
-    when(() => loadStarnyxsUseCase()).thenThrow(Exception('db fail'));
+    when(() => loadHabitsUseCase()).thenThrow(Exception('db fail'));
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -100,37 +99,34 @@ void main() {
     await pumpEventQueue(times: 10);
 
     expect(bloc.state.status, HomeStatus.failure);
-    expect(bloc.state.starnyxs, isEmpty);
+    expect(bloc.state.habits, isEmpty);
   });
 
   test(
     'select day, move previous/next day, and jump today update selection',
     () async {
-      final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-      when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+      final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+      when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
       when(
-        () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-      ).thenAnswer((_) async => starnyxs.first);
+        () => loadActiveHabitUseCase(now: any(named: 'now')),
+      ).thenAnswer((_) async => habits.first);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats());
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
       final bloc = HomeBloc(
-        loadStarnyxsUseCase: loadStarnyxsUseCase,
-        loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-        selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-        loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-        loadStarNyxCompletionDatesForYearUseCase:
-            loadStarNyxCompletionDatesForYearUseCase,
+        loadHabitsUseCase: loadHabitsUseCase,
+        loadActiveHabitUseCase: loadActiveHabitUseCase,
+        selectActiveHabitUseCase: selectActiveHabitUseCase,
+        loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+        loadHabitCompletionDatesForYearUseCase:
+            loadHabitCompletionDatesForYearUseCase,
         toggleCompletionUseCase: toggleCompletionUseCase,
         nowBuilder: () => DateTime(2026, 4, 14),
       );
@@ -152,44 +148,38 @@ void main() {
   test(
     'change year updates viewed year and reloads year-scoped data',
     () async {
-      final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-      when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+      final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+      when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
       when(
-        () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-      ).thenAnswer((_) async => starnyxs.first);
+        () => loadActiveHabitUseCase(now: any(named: 'now')),
+      ).thenAnswer((_) async => habits.first);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats());
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2025,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats(currentStreak: 2));
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2025,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2025),
       ).thenAnswer((_) async => <DateTime>[DateTime(2025, 12, 31)]);
       final bloc = HomeBloc(
-        loadStarnyxsUseCase: loadStarnyxsUseCase,
-        loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-        selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-        loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-        loadStarNyxCompletionDatesForYearUseCase:
-            loadStarNyxCompletionDatesForYearUseCase,
+        loadHabitsUseCase: loadHabitsUseCase,
+        loadActiveHabitUseCase: loadActiveHabitUseCase,
+        selectActiveHabitUseCase: selectActiveHabitUseCase,
+        loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+        loadHabitCompletionDatesForYearUseCase:
+            loadHabitCompletionDatesForYearUseCase,
         toggleCompletionUseCase: toggleCompletionUseCase,
         nowBuilder: () => DateTime(2026, 4, 14),
       );
@@ -212,44 +202,38 @@ void main() {
   test(
     'reload keeps selected day and viewed year instead of resetting to today',
     () async {
-      final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-      when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+      final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+      when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
       when(
-        () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-      ).thenAnswer((_) async => starnyxs.first);
+        () => loadActiveHabitUseCase(now: any(named: 'now')),
+      ).thenAnswer((_) async => habits.first);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats());
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2025,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats(currentStreak: 2));
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2025,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2025),
       ).thenAnswer((_) async => <DateTime>[DateTime(2025, 12, 31)]);
       final bloc = HomeBloc(
-        loadStarnyxsUseCase: loadStarnyxsUseCase,
-        loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-        selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-        loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-        loadStarNyxCompletionDatesForYearUseCase:
-            loadStarNyxCompletionDatesForYearUseCase,
+        loadHabitsUseCase: loadHabitsUseCase,
+        loadActiveHabitUseCase: loadActiveHabitUseCase,
+        selectActiveHabitUseCase: selectActiveHabitUseCase,
+        loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+        loadHabitCompletionDatesForYearUseCase:
+            loadHabitCompletionDatesForYearUseCase,
         toggleCompletionUseCase: toggleCompletionUseCase,
         nowBuilder: () => DateTime(2026, 4, 14),
       );
@@ -276,42 +260,42 @@ void main() {
 
   test('reload refreshes in place and follows today after midnight', () async {
     var activeId = '1';
-    final starnyxs = <StarNyx>[
-      _starnyx(id: '1', title: 'Hydrate'),
-      _starnyx(id: '2', title: 'Read'),
+    final habits = <Habit>[
+      _habit(id: '1', title: 'Hydrate'),
+      _habit(id: '2', title: 'Read'),
     ];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.firstWhere((s) => s.id == activeId));
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.firstWhere((s) => s.id == activeId));
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: any(named: 'starnyxId'),
+      () => loadHabitProgressStatsUseCase(
+        habitId: any(named: 'habitId'),
         year: any(named: 'year'),
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () => loadStarNyxCompletionDatesForYearUseCase(
-        starnyxId: any(named: 'starnyxId'),
+      () => loadHabitCompletionDatesForYearUseCase(
+        habitId: any(named: 'habitId'),
         year: any(named: 'year'),
       ),
     ).thenAnswer((_) async => <DateTime>[]);
     var now = DateTime(2026, 4, 14, 23, 50);
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => now,
     );
     addTearDown(bloc.close);
     bloc.add(const HomeLoadRequested());
     await pumpEventQueue(times: 10);
-    expect(bloc.state.activeStarnyxId, '1');
+    expect(bloc.state.activeHabitId, '1');
 
     // Active habit switched elsewhere (e.g. habit list opened from Journal).
     activeId = '2';
@@ -323,66 +307,57 @@ void main() {
     await sub.cancel();
 
     expect(statuses, isNot(contains(HomeStatus.loading)));
-    expect(bloc.state.activeStarnyxId, '2');
+    expect(bloc.state.activeHabitId, '2');
     expect(bloc.state.selectedDate, DateTime(2026, 4, 15));
   });
 
   test(
     'latest year change wins when year requests complete out of order',
     () async {
-      final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-      final year2025Stats = Completer<StarNyxProgressStats>();
+      final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+      final year2025Stats = Completer<HabitProgressStats>();
       final year2025Dates = Completer<List<DateTime>>();
-      when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+      when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
       when(
-        () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-      ).thenAnswer((_) async => starnyxs.first);
+        () => loadActiveHabitUseCase(now: any(named: 'now')),
+      ).thenAnswer((_) async => habits.first);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats());
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2025,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) => year2025Stats.future);
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2025,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2025),
       ).thenAnswer((_) => year2025Dates.future);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2024,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats(currentStreak: 4));
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2024,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2024),
       ).thenAnswer((_) async => <DateTime>[DateTime(2024, 12, 31)]);
       final bloc = HomeBloc(
-        loadStarnyxsUseCase: loadStarnyxsUseCase,
-        loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-        selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-        loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-        loadStarNyxCompletionDatesForYearUseCase:
-            loadStarNyxCompletionDatesForYearUseCase,
+        loadHabitsUseCase: loadHabitsUseCase,
+        loadActiveHabitUseCase: loadActiveHabitUseCase,
+        selectActiveHabitUseCase: selectActiveHabitUseCase,
+        loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+        loadHabitCompletionDatesForYearUseCase:
+            loadHabitCompletionDatesForYearUseCase,
         toggleCompletionUseCase: toggleCompletionUseCase,
         nowBuilder: () => DateTime(2026, 4, 14),
       );
@@ -407,40 +382,39 @@ void main() {
     },
   );
 
-  test('select requested persists active starnyx and reloads data', () async {
-    final before = <StarNyx>[
-      _starnyx(id: '1', title: 'Hydrate'),
-      _starnyx(id: '2', title: 'Stretch'),
+  test('select requested persists active habit and reloads data', () async {
+    final before = <Habit>[
+      _habit(id: '1', title: 'Hydrate'),
+      _habit(id: '2', title: 'Stretch'),
     ];
-    final after = <StarNyx>[
-      _starnyx(id: '1', title: 'Hydrate'),
-      _starnyx(id: '2', title: 'Stretch'),
+    final after = <Habit>[
+      _habit(id: '1', title: 'Hydrate'),
+      _habit(id: '2', title: 'Stretch'),
     ];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => before);
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => before);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
     ).thenAnswer((_) async => before.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     when(
-      () => selectActiveStarNyxUseCase('2', now: any(named: 'now')),
+      () => selectActiveHabitUseCase('2', now: any(named: 'now')),
     ).thenAnswer((_) async {});
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -448,65 +422,63 @@ void main() {
     bloc.add(const HomeLoadRequested());
     await pumpEventQueue(times: 10);
 
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => after);
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => after);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
     ).thenAnswer((_) async => after[1]);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '2',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '2',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats(currentStreak: 5));
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '2', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '2', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 14)]);
 
-    bloc.add(const HomeActiveStarnyxSelected('2'));
+    bloc.add(const HomeActiveHabitSelected('2'));
     await pumpEventQueue(times: 10);
 
     expect(bloc.state.status, HomeStatus.success);
-    expect(bloc.state.activeStarnyxId, '2');
+    expect(bloc.state.activeHabitId, '2');
     expect(bloc.state.selectionStatus, AsyncStatus.success);
     expect(bloc.state.selectionFeedbackCount, 1);
     expect(bloc.state.progressStats, _stats(currentStreak: 5));
     verify(
-      () => selectActiveStarNyxUseCase('2', now: any(named: 'now')),
+      () => selectActiveHabitUseCase('2', now: any(named: 'now')),
     ).called(1);
   });
 
   test('select requested emits selection failure and keeps data', () async {
-    final starnyxs = <StarNyx>[
-      _starnyx(id: '1', title: 'Hydrate'),
-      _starnyx(id: '2', title: 'Stretch'),
+    final habits = <Habit>[
+      _habit(id: '1', title: 'Hydrate'),
+      _habit(id: '2', title: 'Stretch'),
     ];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     when(
-      () => selectActiveStarNyxUseCase('2', now: any(named: 'now')),
+      () => selectActiveHabitUseCase('2', now: any(named: 'now')),
     ).thenThrow(StateError('missing'));
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -514,11 +486,11 @@ void main() {
     bloc.add(const HomeLoadRequested());
     await pumpEventQueue(times: 10);
 
-    bloc.add(const HomeActiveStarnyxSelected('2'));
+    bloc.add(const HomeActiveHabitSelected('2'));
     await pumpEventQueue(times: 10);
 
     expect(bloc.state.status, HomeStatus.success);
-    expect(bloc.state.activeStarnyxId, '1');
+    expect(bloc.state.activeHabitId, '1');
     expect(bloc.state.selectionStatus, AsyncStatus.failure);
     expect(bloc.state.selectionFeedbackCount, 1);
   });
@@ -526,51 +498,45 @@ void main() {
   test(
     'toggle completion refreshes state and emits success feedback',
     () async {
-      final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-      when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+      final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+      when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
       when(
-        () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-      ).thenAnswer((_) async => starnyxs.first);
+        () => loadActiveHabitUseCase(now: any(named: 'now')),
+      ).thenAnswer((_) async => habits.first);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats());
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
       when(
         () => toggleCompletionUseCase(
-          starnyxId: '1',
+          habitId: '1',
           date: DateTime(2026, 4, 14),
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => true);
       when(
-        () => loadStarNyxProgressStatsUseCase(
-          starnyxId: '1',
+        () => loadHabitProgressStatsUseCase(
+          habitId: '1',
           year: 2026,
           today: any(named: 'today'),
         ),
       ).thenAnswer((_) async => _stats(currentStreak: 7));
       when(
-        () => loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: '1',
-          year: 2026,
-        ),
+        () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 14)]);
       final bloc = HomeBloc(
-        loadStarnyxsUseCase: loadStarnyxsUseCase,
-        loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-        selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-        loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-        loadStarNyxCompletionDatesForYearUseCase:
-            loadStarNyxCompletionDatesForYearUseCase,
+        loadHabitsUseCase: loadHabitsUseCase,
+        loadActiveHabitUseCase: loadActiveHabitUseCase,
+        selectActiveHabitUseCase: selectActiveHabitUseCase,
+        loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+        loadHabitCompletionDatesForYearUseCase:
+            loadHabitCompletionDatesForYearUseCase,
         toggleCompletionUseCase: toggleCompletionUseCase,
         nowBuilder: () => DateTime(2026, 4, 14),
       );
@@ -591,29 +557,28 @@ void main() {
   );
 
   test('toggle completion is blocked for dates before start date', () async {
-    final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -630,7 +595,7 @@ void main() {
     expect(bloc.state.completionFeedbackCount, 1);
     verifyNever(
       () => toggleCompletionUseCase(
-        starnyxId: any(named: 'starnyxId'),
+        habitId: any(named: 'habitId'),
         date: any(named: 'date'),
         today: any(named: 'today'),
       ),
@@ -638,29 +603,28 @@ void main() {
   });
 
   test('toggle completion is blocked for future dates', () async {
-    final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -677,7 +641,7 @@ void main() {
     expect(bloc.state.completionFeedbackCount, 1);
     verifyNever(
       () => toggleCompletionUseCase(
-        starnyxId: any(named: 'starnyxId'),
+        habitId: any(named: 'habitId'),
         date: any(named: 'date'),
         today: any(named: 'today'),
       ),
@@ -685,29 +649,28 @@ void main() {
   });
 
   test('toggle completion is blocked for dates older than 7 days', () async {
-    final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -724,7 +687,7 @@ void main() {
     expect(bloc.state.completionFeedbackCount, 1);
     verifyNever(
       () => toggleCompletionUseCase(
-        starnyxId: any(named: 'starnyxId'),
+        habitId: any(named: 'habitId'),
         date: any(named: 'date'),
         today: any(named: 'today'),
       ),
@@ -732,25 +695,24 @@ void main() {
   });
 
   test('toggle completion emits failure feedback on 7-day lock', () async {
-    final starnyxs = <StarNyx>[_starnyx(id: '1', title: 'Hydrate')];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    final habits = <Habit>[_habit(id: '1', title: 'Hydrate')];
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[DateTime(2026, 4, 13)]);
     when(
       () => toggleCompletionUseCase(
-        starnyxId: '1',
+        habitId: '1',
         date: DateTime(2026, 4, 14),
         today: any(named: 'today'),
       ),
@@ -761,12 +723,12 @@ void main() {
       ),
     );
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
@@ -783,68 +745,61 @@ void main() {
   });
 
   test('reorder saves order and updates state immediately', () async {
-    final starnyxs = <StarNyx>[
-      _starnyx(id: '1', title: 'One', displayOrder: 0),
-      _starnyx(id: '2', title: 'Two', displayOrder: 1),
-      _starnyx(id: '3', title: 'Three', displayOrder: 2),
+    final habits = <Habit>[
+      _habit(id: '1', title: 'One', displayOrder: 0),
+      _habit(id: '2', title: 'Two', displayOrder: 1),
+      _habit(id: '3', title: 'Three', displayOrder: 2),
     ];
-    when(() => loadStarnyxsUseCase()).thenAnswer((_) async => starnyxs);
+    when(() => loadHabitsUseCase()).thenAnswer((_) async => habits);
     when(
-      () => loadActiveStarNyxUseCase(now: any(named: 'now')),
-    ).thenAnswer((_) async => starnyxs.first);
+      () => loadActiveHabitUseCase(now: any(named: 'now')),
+    ).thenAnswer((_) async => habits.first);
     when(
-      () => loadStarNyxProgressStatsUseCase(
-        starnyxId: '1',
+      () => loadHabitProgressStatsUseCase(
+        habitId: '1',
         year: 2026,
         today: any(named: 'today'),
       ),
     ).thenAnswer((_) async => _stats());
     when(
-      () =>
-          loadStarNyxCompletionDatesForYearUseCase(starnyxId: '1', year: 2026),
+      () => loadHabitCompletionDatesForYearUseCase(habitId: '1', year: 2026),
     ).thenAnswer((_) async => <DateTime>[]);
-    when(() => saveStarNyxOrderUseCase(any())).thenAnswer((_) async {});
+    when(() => saveHabitOrderUseCase(any())).thenAnswer((_) async {});
     final bloc = HomeBloc(
-      loadStarnyxsUseCase: loadStarnyxsUseCase,
-      loadActiveStarNyxUseCase: loadActiveStarNyxUseCase,
-      selectActiveStarNyxUseCase: selectActiveStarNyxUseCase,
-      loadStarNyxProgressStatsUseCase: loadStarNyxProgressStatsUseCase,
-      loadStarNyxCompletionDatesForYearUseCase:
-          loadStarNyxCompletionDatesForYearUseCase,
+      loadHabitsUseCase: loadHabitsUseCase,
+      loadActiveHabitUseCase: loadActiveHabitUseCase,
+      selectActiveHabitUseCase: selectActiveHabitUseCase,
+      loadHabitProgressStatsUseCase: loadHabitProgressStatsUseCase,
+      loadHabitCompletionDatesForYearUseCase:
+          loadHabitCompletionDatesForYearUseCase,
       toggleCompletionUseCase: toggleCompletionUseCase,
-      saveStarNyxOrderUseCase: saveStarNyxOrderUseCase,
+      saveHabitOrderUseCase: saveHabitOrderUseCase,
       nowBuilder: () => DateTime(2026, 4, 14),
     );
 
     bloc.add(const HomeLoadRequested());
     await pumpEventQueue(times: 10);
 
-    bloc.add(const HomeStarNyxOrderChanged(<String>['3', '1', '2']));
+    bloc.add(const HomeHabitOrderChanged(<String>['3', '1', '2']));
     await pumpEventQueue(times: 5);
 
     final capturedOrder = verify(
-      () => saveStarNyxOrderUseCase(captureAny()),
+      () => saveHabitOrderUseCase(captureAny()),
     ).captured.single;
     expect(capturedOrder, <String>['3', '1', '2']);
-    expect(bloc.state.starnyxs.map((item) => item.id), <String>['3', '1', '2']);
-    expect(bloc.state.starnyxs.map((item) => item.displayOrder), <int>[
-      0,
-      1,
-      2,
-    ]);
-    expect(bloc.state.activeStarnyxId, '1');
-    verifyNever(
-      () => selectActiveStarNyxUseCase(any(), now: any(named: 'now')),
-    );
+    expect(bloc.state.habits.map((item) => item.id), <String>['3', '1', '2']);
+    expect(bloc.state.habits.map((item) => item.displayOrder), <int>[0, 1, 2]);
+    expect(bloc.state.activeHabitId, '1');
+    verifyNever(() => selectActiveHabitUseCase(any(), now: any(named: 'now')));
   });
 }
 
-StarNyx _starnyx({
+Habit _habit({
   required String id,
   required String title,
   int displayOrder = 0,
 }) {
-  return StarNyx(
+  return Habit(
     id: id,
     title: title,
     description: null,
@@ -858,28 +813,28 @@ StarNyx _starnyx({
   );
 }
 
-class _MockLoadStarnyxsUseCase extends Mock implements LoadStarnyxsUseCase {}
+class _MockLoadHabitsUseCase extends Mock implements LoadHabitsUseCase {}
 
-class _MockLoadActiveStarNyxUseCase extends Mock
-    implements LoadActiveStarNyxUseCase {}
+class _MockLoadActiveHabitUseCase extends Mock
+    implements LoadActiveHabitUseCase {}
 
-class _MockSelectActiveStarNyxUseCase extends Mock
-    implements SelectActiveStarNyxUseCase {}
+class _MockSelectActiveHabitUseCase extends Mock
+    implements SelectActiveHabitUseCase {}
 
-class _MockLoadStarNyxProgressStatsUseCase extends Mock
-    implements LoadStarNyxProgressStatsUseCase {}
+class _MockLoadHabitProgressStatsUseCase extends Mock
+    implements LoadHabitProgressStatsUseCase {}
 
-class _MockLoadStarNyxCompletionDatesForYearUseCase extends Mock
-    implements LoadStarNyxCompletionDatesForYearUseCase {}
+class _MockLoadHabitCompletionDatesForYearUseCase extends Mock
+    implements LoadHabitCompletionDatesForYearUseCase {}
 
 class _MockToggleCompletionUseCase extends Mock
     implements ToggleCompletionUseCase {}
 
-class _MockSaveStarNyxOrderUseCase extends Mock
-    implements SaveStarNyxOrderUseCase {}
+class _MockSaveHabitOrderUseCase extends Mock
+    implements SaveHabitOrderUseCase {}
 
-StarNyxProgressStats _stats({int currentStreak = 6}) {
-  return StarNyxProgressStats(
+HabitProgressStats _stats({int currentStreak = 6}) {
+  return HabitProgressStats(
     currentStreak: currentStreak,
     longestStreak: 12,
     totalCompletedCount: 50,

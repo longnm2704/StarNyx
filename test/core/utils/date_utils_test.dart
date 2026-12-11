@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/core/utils/reminder_time_utils.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/core/utils/reminder_time_utils.dart';
 
 // Covers date-only rules and exact reminder time handling.
 void main() {

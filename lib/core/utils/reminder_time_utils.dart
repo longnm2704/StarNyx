@@ -1,4 +1,4 @@
-import 'package:starnyx/core/utils/date_utils.dart';
+import 'package:zodia/core/utils/date_utils.dart';
 
 // Helpers for parsing and formatting reminder times.
 abstract final class ReminderTimeUtils {

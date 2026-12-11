@@ -1,45 +1,45 @@
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/repositories/starnyx_repository.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/repositories/habit_repository.dart';
 
-/// Synchronizes notification schedules with current StarNyx reminder settings.
+/// Synchronizes notification schedules with current Habit reminder settings.
 class SyncNotificationsUseCase {
   const SyncNotificationsUseCase(
     this._notificationService,
-    this._starnyxRepository, {
+    this._habitRepository, {
     AppLogService logger = const NoOpAppLogService(),
   }) : _logger = logger;
 
   final NotificationService _notificationService;
-  final StarNyxRepository _starnyxRepository;
+  final HabitRepository _habitRepository;
   final AppLogService _logger;
 
-  /// Sync schedule for a single saved StarNyx.
-  Future<void> onStarnyxSaved(StarNyx starnyx) async {
+  /// Sync schedule for a single saved Habit.
+  Future<void> onHabitSaved(Habit habit) async {
     _logger.debug(
       'SyncNotificationsUseCase',
-      'sync saved begin id=${starnyx.id} hasReminder=${starnyx.hasReminder} '
-          'reminderTime=${starnyx.reminderTime}',
+      'sync saved begin id=${habit.id} hasReminder=${habit.hasReminder} '
+          'reminderTime=${habit.reminderTime}',
     );
     try {
-      if (starnyx.hasReminder) {
-        await _notificationService.updateReminder(starnyx);
+      if (habit.hasReminder) {
+        await _notificationService.updateReminder(habit);
         _logger.debug(
           'SyncNotificationsUseCase',
-          'update reminder success id=${starnyx.id}',
+          'update reminder success id=${habit.id}',
         );
         return;
       }
 
-      await _notificationService.cancelReminder(starnyx.id);
+      await _notificationService.cancelReminder(habit.id);
       _logger.debug(
         'SyncNotificationsUseCase',
-        'cancel reminder success id=${starnyx.id}',
+        'cancel reminder success id=${habit.id}',
       );
     } catch (error, stackTrace) {
       _logger.error(
         'SyncNotificationsUseCase',
-        'sync saved failed id=${starnyx.id}',
+        'sync saved failed id=${habit.id}',
         error: error,
         stackTrace: stackTrace,
       );
@@ -47,16 +47,13 @@ class SyncNotificationsUseCase {
     }
   }
 
-  /// Remove schedule when a StarNyx is deleted.
-  Future<void> onStarnyxDeleted(String starnyxId) async {
+  /// Remove schedule when a Habit is deleted.
+  Future<void> onHabitDeleted(String habitId) async {
+    _logger.debug('SyncNotificationsUseCase', 'delete sync begin id=$habitId');
+    await _notificationService.cancelReminder(habitId);
     _logger.debug(
       'SyncNotificationsUseCase',
-      'delete sync begin id=$starnyxId',
-    );
-    await _notificationService.cancelReminder(starnyxId);
-    _logger.debug(
-      'SyncNotificationsUseCase',
-      'delete sync success id=$starnyxId',
+      'delete sync success id=$habitId',
     );
   }
 
@@ -70,17 +67,17 @@ class SyncNotificationsUseCase {
   Future<void> rebuildAllFromLocalData() async {
     _logger.debug('SyncNotificationsUseCase', 'rebuild all begin');
     await _notificationService.cancelAllReminders();
-    final starnyxs = await _starnyxRepository.getAllStarnyxs();
+    final habits = await _habitRepository.getAllHabits();
 
-    for (final starnyx in starnyxs) {
-      if (!starnyx.hasReminder) {
+    for (final habit in habits) {
+      if (!habit.hasReminder) {
         continue;
       }
-      await _notificationService.createReminder(starnyx);
+      await _notificationService.createReminder(habit);
     }
     _logger.debug(
       'SyncNotificationsUseCase',
-      'rebuild all success starnyxs=${starnyxs.length}',
+      'rebuild all success habits=${habits.length}',
     );
   }
 }

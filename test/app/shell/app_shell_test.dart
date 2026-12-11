@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/app/router/app_router.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/services/active_starnyx_color_cache.dart';
-import 'package:starnyx/app/shell/app_shell.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/app/router/app_router.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/services/active_habit_color_cache.dart';
+import 'package:zodia/app/shell/app_shell.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -159,9 +159,7 @@ void main() {
   });
 
   test('the color cache notifies on save and clear', () async {
-    final cache = ActiveStarnyxColorCache(
-      await SharedPreferences.getInstance(),
-    );
+    final cache = ActiveHabitColorCache(await SharedPreferences.getInstance());
     await cache.saveColor(const Color(0xFF6FD3E8));
     expect(cache.color.value, const Color(0xFF6FD3E8));
     await cache.clear();

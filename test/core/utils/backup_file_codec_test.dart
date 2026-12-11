@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
 
 void main() {
   const backupJson =
-      '{"schemaVersion":1,"starnyxs":[{"id":"habit-1","title":"Hydrate"}]}';
+      '{"schemaVersion":1,"habits":[{"id":"habit-1","title":"Hydrate"}]}';
 
   group('BackupFileCodec', () {
-    test('wraps plaintext json in a starnyxbak envelope', () async {
+    test('wraps plaintext json in a zodiabak envelope', () async {
       final codec = BackupFileCodec();
 
       final encoded = await codec.encodeJson(backupJson);
@@ -81,9 +81,9 @@ void main() {
 
   group('deleteStaleBackupExports', () {
     test('removes only earlier backup exports', () async {
-      final dir = await Directory.systemTemp.createTemp('starnyx_cleanup');
+      final dir = await Directory.systemTemp.createTemp('habit_cleanup');
       addTearDown(() => dir.delete(recursive: true));
-      final stale = File('${dir.path}/starnyx_backup_20260101.starnyxbak')
+      final stale = File('${dir.path}/zodia_backup_20260101.zodiabak')
         ..writeAsStringSync('x');
       final other = File('${dir.path}/unrelated.txt')..writeAsStringSync('y');
 
@@ -94,7 +94,7 @@ void main() {
     });
 
     test('a missing directory is logged, not thrown', () async {
-      final dir = Directory('${Directory.systemTemp.path}/starnyx_missing_x');
+      final dir = Directory('${Directory.systemTemp.path}/habit_missing_x');
       await expectLater(deleteStaleBackupExports(dir), completes);
     });
   });

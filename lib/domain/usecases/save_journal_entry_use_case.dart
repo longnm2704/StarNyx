@@ -1,9 +1,9 @@
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/domain/repositories/journal_entry_repository.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/domain/repositories/journal_entry_repository.dart';
 
-// Saves one journal entry for a StarNyx.
+// Saves one journal entry for a Habit.
 class SaveJournalEntryUseCase {
   const SaveJournalEntryUseCase(
     this._repository, {
@@ -14,7 +14,7 @@ class SaveJournalEntryUseCase {
   final AppLogService _logger;
 
   Future<JournalEntry> call({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
     required String content,
     JournalMood? mood,
@@ -28,13 +28,13 @@ class SaveJournalEntryUseCase {
     final normalizedDate = DateUtils.dateOnly(date);
     _logger.debug(
       'SaveJournalEntryUseCase',
-      'save begin starnyxId=$starnyxId date=$normalizedDate '
+      'save begin habitId=$habitId date=$normalizedDate '
           'contentLength=${trimmedContent.length}',
     );
 
     final entry = JournalEntry(
       id: 0, // Assigned by database
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: normalizedDate,
       content: trimmedContent,
       createdAt: DateTime.now(),
@@ -47,12 +47,12 @@ class SaveJournalEntryUseCase {
     await _repository.saveJournalEntry(entry);
     _logger.debug(
       'SaveJournalEntryUseCase',
-      'save success starnyxId=$starnyxId date=$normalizedDate',
+      'save success habitId=$habitId date=$normalizedDate',
     );
     return entry;
   }
 
-  /// Edits [entry]'s content, date and metadata; `id`, `starnyxId` and
+  /// Edits [entry]'s content, date and metadata; `id`, `habitId` and
   /// `createdAt` are kept as they are. Metadata is replaced as given, so
   /// passing null clears a field.
   Future<JournalEntry> update(
@@ -67,7 +67,7 @@ class SaveJournalEntryUseCase {
     _validateMetadata(energy: energy, sleepMinutes: sleepMinutes);
     final updated = JournalEntry(
       id: entry.id,
-      starnyxId: entry.starnyxId,
+      habitId: entry.habitId,
       date: DateUtils.dateOnly(date ?? entry.date),
       content: _validContent(content),
       createdAt: entry.createdAt,
@@ -132,12 +132,12 @@ class SaveJournalEntryUseCase {
   Future<void> restore(JournalEntry entry) async {
     _logger.debug(
       'SaveJournalEntryUseCase',
-      'restore begin id=${entry.id} starnyxId=${entry.starnyxId}',
+      'restore begin id=${entry.id} habitId=${entry.habitId}',
     );
     await _repository.saveJournalEntry(entry);
     _logger.debug(
       'SaveJournalEntryUseCase',
-      'restore success id=${entry.id} starnyxId=${entry.starnyxId}',
+      'restore success id=${entry.id} habitId=${entry.habitId}',
     );
   }
 }

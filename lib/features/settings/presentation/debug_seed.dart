@@ -1,16 +1,16 @@
 import 'dart:math';
 
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date;
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/utils/date_utils.dart' as core_date;
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/sync_notifications_use_case.dart';
 
 /// Debug-only demo data for testing the whole app by hand (Settings → test
 /// button, shown in debug builds only). Re-running replaces the previous demo
 /// data (fixed `demo-*` ids); the user's own habits are left alone.
 Future<void> seedDemoData() async {
-  final starnyxs = serviceLocator<StarNyxRepository>();
+  final habitRepository = serviceLocator<HabitRepository>();
   final completions = serviceLocator<CompletionRepository>();
   final journal = serviceLocator<JournalEntryRepository>();
   final settings = serviceLocator<AppSettingsRepository>();
@@ -59,10 +59,10 @@ Future<void> seedDemoData() async {
     final id = 'demo-$i';
     final start = today.subtract(Duration(days: age));
 
-    await journal.deleteJournalEntriesForStarnyx(id);
-    await completions.deleteCompletionsForStarnyx(id);
-    await starnyxs.saveStarnyx(
-      StarNyx(
+    await journal.deleteJournalEntriesForHabit(id);
+    await completions.deleteCompletionsForHabit(id);
+    await habitRepository.saveHabit(
+      Habit(
         id: id,
         title: title,
         description: description,
@@ -88,7 +88,7 @@ Future<void> seedDemoData() async {
       if (!lit) continue;
       await completions.saveCompletion(
         Completion(
-          starnyxId: id,
+          habitId: id,
           date: today.subtract(Duration(days: d)),
           completed: true,
         ),
@@ -123,7 +123,7 @@ Future<void> seedDemoData() async {
     await journal.saveJournalEntry(
       JournalEntry(
         id: 0,
-        starnyxId: 'demo-$habit',
+        habitId: 'demo-$habit',
         date: today.subtract(Duration(days: daysAgo)),
         content: notes[n % notes.length],
         createdAt: now.subtract(Duration(days: daysAgo, hours: n % 7)),
@@ -136,7 +136,7 @@ Future<void> seedDemoData() async {
   }
 
   await settings.saveAppSettings(
-    AppSettings(lastSelectedStarnyxId: 'demo-0', updatedAt: now),
+    AppSettings(lastSelectedHabitId: 'demo-0', updatedAt: now),
   );
   await serviceLocator<SyncNotificationsUseCase>().rebuildAllFromLocalData();
 }

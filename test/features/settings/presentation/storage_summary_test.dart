@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
-import 'package:starnyx/features/settings/presentation/storage_summary.dart';
+import 'package:zodia/domain/entities/storage_stats.dart';
+import 'package:zodia/features/settings/presentation/storage_summary.dart';
 
 void _collect(Object? node, String path, List<String> bad) {
   if (node is Map) {

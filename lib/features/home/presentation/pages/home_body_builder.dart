@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_state.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_widgets.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/home/presentation/bloc/home_state.dart';
+import 'package:zodia/features/home/presentation/widgets/home_widgets.dart';
 
 import 'home_screen_switcher.dart';
 
@@ -14,7 +14,7 @@ import 'home_screen_switcher.dart';
 /// - loaded + empty list                         → [HomeEmptyView] with a
 ///   create CTA (first run goes through onboarding; this is for users who
 ///   skipped it or deleted every habit)
-/// - loaded + non-empty list                     → [ActiveStarnyxHomeView]
+/// - loaded + non-empty list                     → [ActiveHabitHomeView]
 ///
 /// Passes the chosen child to [HomeScreenSwitcher] so transitions are always
 /// smooth regardless of which state change triggered the rebuild.
@@ -38,7 +38,7 @@ class HomeBodyBuilder extends StatelessWidget {
 
   final HomeState state;
 
-  /// Resolved accent colour for the active StarNyx, or a cached / fallback
+  /// Resolved accent colour for the active Habit, or a cached / fallback
   /// value so the loading shimmer always has something to render with.
   final Color accentColor;
 
@@ -81,7 +81,7 @@ class HomeBodyBuilder extends StatelessWidget {
       );
     }
 
-    if (state.starnyxs.isEmpty) {
+    if (state.habits.isEmpty) {
       return HomeEmptyView(
         key: const ValueKey<String>('empty_view'),
         year: state.viewedYear,
@@ -90,9 +90,9 @@ class HomeBodyBuilder extends StatelessWidget {
       );
     }
 
-    return ActiveStarnyxHomeView(
+    return ActiveHabitHomeView(
       key: const ValueKey<String>('active_view'),
-      activeStarnyx: _resolveActiveStarnyx(),
+      activeHabit: _resolveActiveHabit(),
       selectedDate: state.selectedDate,
       todayDate: DateTime.now(),
       viewedYear: state.viewedYear,
@@ -114,14 +114,14 @@ class HomeBodyBuilder extends StatelessWidget {
     );
   }
 
-  StarNyx _resolveActiveStarnyx() {
-    final activeId = state.activeStarnyxId;
+  Habit _resolveActiveHabit() {
+    final activeId = state.activeHabitId;
     if (activeId == null) {
-      return state.starnyxs.first;
+      return state.habits.first;
     }
-    return state.starnyxs.firstWhere(
-      (starnyx) => starnyx.id == activeId,
-      orElse: () => state.starnyxs.first,
+    return state.habits.firstWhere(
+      (habit) => habit.id == activeId,
+      orElse: () => state.habits.first,
     );
   }
 }

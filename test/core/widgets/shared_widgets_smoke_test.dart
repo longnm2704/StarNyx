@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
 // STX-N003: every shared widget renders at 320px width and 2.0 text scale
 // without overflow (an overflow fails the test as a FlutterError).

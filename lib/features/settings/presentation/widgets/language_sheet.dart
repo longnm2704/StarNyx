@@ -4,10 +4,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 // Language names stay in their own language so users can always find theirs.
 const languageOptions = <String, ({String name, String flag})>{
@@ -22,7 +22,7 @@ const languageOptions = <String, ({String name, String flag})>{
 /// Dismissing the sheet applies nothing.
 Future<void> showLanguageSheet(
   BuildContext context, {
-  required StarNyx? habit,
+  required Habit? habit,
   required int streak,
   required List<bool> recentLit,
   required Future<void> Function(Locale locale) onApply,
@@ -82,7 +82,7 @@ class LanguageSheet extends StatefulWidget {
 
   final Locale current;
   final List<Locale> locales;
-  final StarNyx? habit;
+  final Habit? habit;
   final int streak;
   final List<bool> recentLit;
   final Future<void> Function(Locale locale) onApply;
@@ -251,7 +251,7 @@ class _PreviewCard extends StatelessWidget {
 
   final _Strings strings;
   final Locale locale;
-  final StarNyx? habit;
+  final Habit? habit;
   final int streak;
   final List<bool> recentLit;
 
@@ -264,12 +264,12 @@ class _PreviewCard extends StatelessWidget {
     final signKey = habit?.icon ?? 'pisces';
     final color = habit == null
         ? context.accent
-        : starnyxColorFromHex(habit.color);
+        : habitColorFromHex(habit.color);
     final days = habit == null
         ? const <bool>[true, true, false, true, true, true, true]
         : recentLit;
     final signName = HabitSymbols.isZodiac(signKey)
-        ? strings.get('starnyx_form.zodiac.$signKey')
+        ? strings.get('habit_form.zodiac.$signKey')
         : title;
     final streakText = strings.get(
       'habits.streak',

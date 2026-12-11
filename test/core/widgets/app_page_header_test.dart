@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/widgets/app_page_header.dart';
+import 'package:zodia/core/widgets/app_page_header.dart';
 
 void main() {
   for (final n in <int>[0, 1, 2]) {

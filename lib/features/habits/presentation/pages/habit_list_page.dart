@@ -2,15 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_bloc.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_event.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_state.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_bloc.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_event.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_state.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 /// Full-screen habit list / switcher.
 class HabitListPage extends StatefulWidget {
@@ -26,7 +26,7 @@ class HabitListPage extends StatefulWidget {
 class _HabitListPageState extends State<HabitListPage> {
   late final HabitListBloc _bloc;
   late final bool _ownsBloc;
-  late List<StarNyx> _orderedHabits;
+  late List<Habit> _orderedHabits;
   bool _isReorderMode = false;
   int _lastSelectionFeedbackCount = 0;
   int _lastOrderFeedbackCount = 0;
@@ -37,7 +37,7 @@ class _HabitListPageState extends State<HabitListPage> {
     super.initState();
     _ownsBloc = widget.bloc == null;
     _bloc = widget.bloc ?? serviceLocator<HabitListBloc>();
-    _orderedHabits = <StarNyx>[];
+    _orderedHabits = <Habit>[];
     _bloc.add(const HabitListLoadRequested());
   }
 
@@ -102,7 +102,7 @@ class _HabitListPageState extends State<HabitListPage> {
     );
   }
 
-  void _toggleReorderMode(List<StarNyx> habits) {
+  void _toggleReorderMode(List<Habit> habits) {
     if (_isReorderMode) {
       final orderedIds = _orderedHabits
           .map((habit) => habit.id)
@@ -115,7 +115,7 @@ class _HabitListPageState extends State<HabitListPage> {
     }
 
     setState(() {
-      _orderedHabits = List<StarNyx>.of(habits);
+      _orderedHabits = List<Habit>.of(habits);
       _isReorderMode = true;
     });
   }
@@ -137,16 +137,16 @@ class _HabitListPageState extends State<HabitListPage> {
         _isReorderMode = false;
       });
     }
-    final result = await StarnyxFormPage.open(context);
+    final result = await HabitFormPage.open(context);
     if (!mounted || result == null || !result.hasChanges) {
       return;
     }
     _bloc.add(HabitListReloadRequested());
   }
 
-  Future<void> _openEdit(StarNyx habit) async {
+  Future<void> _openEdit(Habit habit) async {
     if (!context.isTopRoute) return;
-    final result = await StarnyxFormPage.open(context, starnyx: habit);
+    final result = await HabitFormPage.open(context, habit: habit);
     if (!mounted || result == null || !result.hasChanges) {
       return;
     }
@@ -333,7 +333,7 @@ class _HabitRow extends StatelessWidget {
     required this.onEditPressed,
   });
 
-  final StarNyx habit;
+  final Habit habit;
   final HabitWeek? week;
   final bool isActive;
   final bool isReorderMode;
@@ -344,7 +344,7 @@ class _HabitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = starnyxColorFromHex(habit.color);
+    final accent = habitColorFromHex(habit.color);
     final radius = BorderRadius.circular(AppRadius.card);
 
     return Semantics(
@@ -473,7 +473,7 @@ class _HabitRow extends StatelessWidget {
 
   String _meta() {
     final sign = HabitSymbols.isZodiac(habit.icon)
-        ? 'starnyx_form.zodiac.${habit.icon}'.tr()
+        ? 'habit_form.zodiac.${habit.icon}'.tr()
         : null;
     final streak = week?.streak ?? 0;
     final streakText = streak > 0

@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
 // Rose tint for warnings on the sheets (`#FFC2CD`, design BackupImportSheet).
 const backupWarningText = Color(0xFFFFC2CD);

@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
 
 /// Asks for notification permission when the user turns a reminder on
 /// (never at launch). When it is denied, a calm snackbar explains that

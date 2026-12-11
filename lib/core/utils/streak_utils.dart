@@ -1,4 +1,4 @@
-import 'package:starnyx/core/utils/date_utils.dart';
+import 'package:zodia/core/utils/date_utils.dart';
 
 // Shared progress metrics used by stats and yearly views.
 abstract final class StreakUtils {

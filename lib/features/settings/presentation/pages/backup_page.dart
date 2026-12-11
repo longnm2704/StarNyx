@@ -7,14 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:starnyx/app/reminder_permission.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/backup_file_codec.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
-import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
+import 'package:zodia/app/reminder_permission.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/backup_file_codec.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_event.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_state.dart';
+import 'package:zodia/features/settings/presentation/widgets/backup_sheets.dart';
 
 const _buttonHeight = 52.0;
 

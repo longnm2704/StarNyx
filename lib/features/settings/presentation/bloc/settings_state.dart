@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/storage_stats.dart';
 
 const Object _unset = Object();
 
@@ -10,7 +10,7 @@ class SettingsState extends Equatable {
     this.exportStatus = AsyncStatus.idle,
     this.importStatus = AsyncStatus.idle,
     this.exportedFilePath,
-    this.starnyxs = const <StarNyx>[],
+    this.habits = const <Habit>[],
     this.activeHabitTitle,
     this.activeHabit,
     this.recentLit = const <bool>[],
@@ -26,11 +26,11 @@ class SettingsState extends Equatable {
   final String? exportedFilePath;
 
   /// All habits; drives the reminder row.
-  final List<StarNyx> starnyxs;
+  final List<Habit> habits;
   final String? activeHabitTitle;
 
   /// The active habit; feeds the language sheet preview.
-  final StarNyx? activeHabit;
+  final Habit? activeHabit;
 
   /// Whether the active habit was lit on each of the last 7 days, oldest
   /// first; empty when there is no active habit.
@@ -48,18 +48,15 @@ class SettingsState extends Equatable {
   final int remindersToggleFailureCount;
 
   /// True when at least one habit reminder is scheduled.
-  bool get remindersOn => starnyxs.any((s) => s.hasReminder);
+  bool get remindersOn => habits.any((s) => s.hasReminder);
 
   /// The master switch only makes sense once some habit has a reminder time.
-  bool get canToggleReminders => starnyxs.any((s) => s.reminderTime != null);
+  bool get canToggleReminders => habits.any((s) => s.reminderTime != null);
 
   /// Next daily reminder (HH:mm) after [now], wrapping to tomorrow's earliest.
   String? nextReminderTime(DateTime now) {
     final times =
-        starnyxs
-            .where((s) => s.hasReminder)
-            .map((s) => s.reminderTime!)
-            .toList()
+        habits.where((s) => s.hasReminder).map((s) => s.reminderTime!).toList()
           ..sort();
     if (times.isEmpty) {
       return null;
@@ -78,13 +75,13 @@ class SettingsState extends Equatable {
   bool get hasImportFailure => importStatus == AsyncStatus.failure;
 
   /// Some habit wants reminders, so notification permission is needed.
-  bool get needsReminderPermission => starnyxs.any((s) => s.reminderEnabled);
+  bool get needsReminderPermission => habits.any((s) => s.reminderEnabled);
 
   SettingsState copyWith({
     AsyncStatus? exportStatus,
     AsyncStatus? importStatus,
     Object? exportedFilePath = _unset,
-    List<StarNyx>? starnyxs,
+    List<Habit>? habits,
     Object? activeHabitTitle = _unset,
     Object? activeHabit = _unset,
     List<bool>? recentLit,
@@ -100,13 +97,13 @@ class SettingsState extends Equatable {
       exportedFilePath: identical(exportedFilePath, _unset)
           ? this.exportedFilePath
           : exportedFilePath as String?,
-      starnyxs: starnyxs ?? this.starnyxs,
+      habits: habits ?? this.habits,
       activeHabitTitle: identical(activeHabitTitle, _unset)
           ? this.activeHabitTitle
           : activeHabitTitle as String?,
       activeHabit: identical(activeHabit, _unset)
           ? this.activeHabit
-          : activeHabit as StarNyx?,
+          : activeHabit as Habit?,
       recentLit: recentLit ?? this.recentLit,
       currentStreak: currentStreak ?? this.currentStreak,
       storage: storage ?? this.storage,
@@ -122,7 +119,7 @@ class SettingsState extends Equatable {
     exportStatus,
     importStatus,
     exportedFilePath,
-    starnyxs,
+    habits,
     activeHabitTitle,
     activeHabit,
     recentLit,

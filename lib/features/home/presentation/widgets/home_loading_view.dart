@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_grid_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/features/home/presentation/widgets/home_grid_utils.dart';
 
 class HomeLoadingView extends StatefulWidget {
   const HomeLoadingView({required this.accentColor, super.key});

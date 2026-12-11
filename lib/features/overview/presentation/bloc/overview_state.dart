@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/overview_stats.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/overview_stats.dart';
 
 const Object _unset = Object();
 

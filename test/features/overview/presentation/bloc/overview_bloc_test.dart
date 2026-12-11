@@ -1,20 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/load_overview_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_bloc.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_event.dart';
-import 'package:starnyx/features/overview/presentation/bloc/overview_state.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/load_overview_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_bloc.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_event.dart';
+import 'package:zodia/features/overview/presentation/bloc/overview_state.dart';
 
 void main() {
   test('loads weekly stats and reloads when the range changes', () async {
-    final starnyxRepository = _InMemoryStarNyxRepository();
+    final habitRepository = _InMemoryHabitRepository();
     final completionRepository = _InMemoryCompletionRepository();
-    await starnyxRepository.saveStarnyx(
-      StarNyx(
+    await habitRepository.saveHabit(
+      Habit(
         id: 'habit-1',
         title: 'Hydrate',
         description: null,
@@ -31,18 +31,15 @@ void main() {
       DateTime(2026, 4, 18),
     ]) {
       await completionRepository.saveCompletion(
-        Completion(starnyxId: 'habit-1', date: date, completed: true),
+        Completion(habitId: 'habit-1', date: date, completed: true),
       );
     }
 
     final bloc = OverviewBloc(
       loadOverviewStatsUseCase: LoadOverviewStatsUseCase(
-        LoadStarnyxsUseCase(starnyxRepository),
+        LoadHabitsUseCase(habitRepository),
         completionRepository,
-        LoadStarNyxProgressStatsUseCase(
-          starnyxRepository,
-          completionRepository,
-        ),
+        LoadHabitProgressStatsUseCase(habitRepository, completionRepository),
       ),
       nowBuilder: () => DateTime(2026, 4, 19, 10, 30),
     );
@@ -135,16 +132,13 @@ void main() {
   });
 
   test('emits failure when stats cannot be loaded', () async {
-    final failingRepository = _FailingStarNyxRepository();
+    final failingRepository = _FailingHabitRepository();
     final completionRepository = _InMemoryCompletionRepository();
     final bloc = OverviewBloc(
       loadOverviewStatsUseCase: LoadOverviewStatsUseCase(
-        LoadStarnyxsUseCase(failingRepository),
+        LoadHabitsUseCase(failingRepository),
         completionRepository,
-        LoadStarNyxProgressStatsUseCase(
-          failingRepository,
-          completionRepository,
-        ),
+        LoadHabitProgressStatsUseCase(failingRepository, completionRepository),
       ),
       nowBuilder: () => DateTime(2026, 4, 19),
     );
@@ -172,16 +166,13 @@ void main() {
   });
 
   test('reload keeps the previous stats while loading', () async {
-    final starnyxRepository = _InMemoryStarNyxRepository();
+    final habitRepository = _InMemoryHabitRepository();
     final completionRepository = _InMemoryCompletionRepository();
     final bloc = OverviewBloc(
       loadOverviewStatsUseCase: LoadOverviewStatsUseCase(
-        LoadStarnyxsUseCase(starnyxRepository),
+        LoadHabitsUseCase(habitRepository),
         completionRepository,
-        LoadStarNyxProgressStatsUseCase(
-          starnyxRepository,
-          completionRepository,
-        ),
+        LoadHabitProgressStatsUseCase(habitRepository, completionRepository),
       ),
       nowBuilder: () => DateTime(2026, 4, 19),
     );
@@ -201,56 +192,56 @@ void main() {
   });
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  final Map<String, StarNyx> _items = <String, StarNyx>{};
+class _InMemoryHabitRepository implements HabitRepository {
+  final Map<String, Habit> _items = <String, Habit>{};
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     return _items.values.toList(growable: false);
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => _items[id];
+  Future<Habit?> getHabitById(String id) async => _items[id];
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
-    _items[starnyx.id] = starnyx;
+  Future<void> saveHabit(Habit habit) async {
+    _items[habit.id] = habit;
   }
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() {
+  Stream<List<Habit>> watchAllHabits() {
     throw UnimplementedError();
   }
 }
 
-class _FailingStarNyxRepository implements StarNyxRepository {
+class _FailingHabitRepository implements HabitRepository {
   @override
-  Future<void> deleteStarnyxById(String id) async {}
+  Future<void> deleteHabitById(String id) async {}
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() {
+  Future<List<Habit>> getAllHabits() {
     throw StateError('database unavailable');
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => null;
+  Future<Habit?> getHabitById(String id) async => null;
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {}
+  Future<void> saveHabit(Habit habit) async {}
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() {
+  Stream<List<Habit>> watchAllHabits() {
     throw UnimplementedError();
   }
 }
@@ -260,43 +251,43 @@ class _InMemoryCompletionRepository implements CompletionRepository {
 
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    _items.remove(_key(starnyxId, date));
+    _items.remove(_key(habitId, date));
   }
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {
-    _items.removeWhere((key, value) => value.starnyxId == starnyxId);
+  Future<void> deleteCompletionsForHabit(String habitId) async {
+    _items.removeWhere((key, value) => value.habitId == habitId);
   }
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
-    return _items[_key(starnyxId, date)];
+    return _items[_key(habitId, date)];
   }
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async {
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async {
     return _items.values
-        .where((item) => item.starnyxId == starnyxId)
+        .where((item) => item.habitId == habitId)
         .toList(growable: false);
   }
 
   @override
   Future<void> saveCompletion(Completion completion) async {
-    _items[_key(completion.starnyxId, completion.date)] = completion;
+    _items[_key(completion.habitId, completion.date)] = completion;
   }
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) {
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) {
     throw UnimplementedError();
   }
 }
 
-String _key(String starnyxId, DateTime date) {
-  return '$starnyxId:${date.toIso8601String()}';
+String _key(String habitId, DateTime date) {
+  return '$habitId:${date.toIso8601String()}';
 }

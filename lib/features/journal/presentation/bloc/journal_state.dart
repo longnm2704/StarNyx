@@ -1,13 +1,13 @@
 import 'package:equatable/equatable.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
 
 const Object _unset = Object();
 
 class JournalState extends Equatable {
   const JournalState({
     required this.status,
-    required this.starnyxId,
+    required this.habitId,
     required this.entries,
     required this.draftContent,
     required this.saveStatus,
@@ -21,7 +21,7 @@ class JournalState extends Equatable {
   factory JournalState.initial() {
     return const JournalState(
       status: JournalStatus.initial,
-      starnyxId: null,
+      habitId: null,
       entries: <JournalEntry>[],
       draftContent: '',
       saveStatus: AsyncStatus.idle,
@@ -34,7 +34,7 @@ class JournalState extends Equatable {
   }
 
   final JournalStatus status;
-  final String? starnyxId;
+  final String? habitId;
   final List<JournalEntry> entries;
   final String draftContent;
   final AsyncStatus saveStatus;
@@ -44,15 +44,15 @@ class JournalState extends Equatable {
   final JournalEntry? recentlyDeletedEntry;
   final int feedbackCount;
 
-  bool get hasStarnyx => (starnyxId ?? '').isNotEmpty;
+  bool get hasHabit => (habitId ?? '').isNotEmpty;
   bool get canSaveDraft =>
-      hasStarnyx &&
+      hasHabit &&
       saveStatus != AsyncStatus.inProgress &&
       draftContent.trim().isNotEmpty;
 
   JournalState copyWith({
     JournalStatus? status,
-    Object? starnyxId = _unset,
+    Object? habitId = _unset,
     List<JournalEntry>? entries,
     String? draftContent,
     AsyncStatus? saveStatus,
@@ -64,9 +64,7 @@ class JournalState extends Equatable {
   }) {
     return JournalState(
       status: status ?? this.status,
-      starnyxId: identical(starnyxId, _unset)
-          ? this.starnyxId
-          : starnyxId as String?,
+      habitId: identical(habitId, _unset) ? this.habitId : habitId as String?,
       entries: entries ?? this.entries,
       draftContent: draftContent ?? this.draftContent,
       saveStatus: saveStatus ?? this.saveStatus,
@@ -83,7 +81,7 @@ class JournalState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     status,
-    starnyxId,
+    habitId,
     entries,
     draftContent,
     saveStatus,

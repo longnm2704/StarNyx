@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 /// `surfaceLevel1` surface, no border by default: the standard content card.
 ///

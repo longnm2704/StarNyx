@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/glyph_path.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/glyph_path.dart';
 
-/// The StarNyx zodiac wheel (onboarding welcome, splash, onboarding complete):
+/// The Habit zodiac wheel (onboarding welcome, splash, onboarding complete):
 /// an outer ring, a dashed inner ring, a gold center disc with a 4-point
 /// sparkle, and the 12 signs clockwise from Aries at 12 o'clock with one
 /// [highlighted] in gold.

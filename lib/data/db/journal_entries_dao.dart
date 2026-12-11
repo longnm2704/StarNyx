@@ -7,30 +7,29 @@ class JournalEntriesDao extends DatabaseAccessor<AppDatabase>
   JournalEntriesDao(super.db);
 
   // Journal history is easier to render with the newest entry first.
-  Future<List<JournalEntry>> getJournalEntriesForStarnyx(String starnyxId) {
+  Future<List<JournalEntry>> getJournalEntriesForHabit(String habitId) {
     return (select(journalEntries)
-          ..where((table) => table.starnyxId.equals(starnyxId))
+          ..where((table) => table.habitId.equals(habitId))
           ..orderBy([(table) => OrderingTerm.desc(table.createdAt)]))
         .get();
   }
 
   // Watchers keep future journal screens reactive without extra reload logic.
-  Stream<List<JournalEntry>> watchJournalEntriesForStarnyx(String starnyxId) {
+  Stream<List<JournalEntry>> watchJournalEntriesForHabit(String habitId) {
     return (select(journalEntries)
-          ..where((table) => table.starnyxId.equals(starnyxId))
+          ..where((table) => table.habitId.equals(habitId))
           ..orderBy([(table) => OrderingTerm.desc(table.createdAt)]))
         .watch();
   }
 
   // Fetching entries for a specific day.
   Future<List<JournalEntry>> getJournalEntriesForDate({
-    required String starnyxId,
+    required String habitId,
     required String date,
   }) {
     return (select(journalEntries)
           ..where(
-            (table) =>
-                table.starnyxId.equals(starnyxId) & table.date.equals(date),
+            (table) => table.habitId.equals(habitId) & table.date.equals(date),
           )
           ..orderBy([(table) => OrderingTerm.desc(table.createdAt)]))
         .get();
@@ -53,10 +52,10 @@ class JournalEntriesDao extends DatabaseAccessor<AppDatabase>
     return (delete(journalEntries)..where((table) => table.id.equals(id))).go();
   }
 
-  // Bulk cleanup is useful for imports and StarNyx deletion.
-  Future<int> deleteJournalEntriesForStarnyx(String starnyxId) {
+  // Bulk cleanup is useful for imports and Habit deletion.
+  Future<int> deleteJournalEntriesForHabit(String habitId) {
     return (delete(
       journalEntries,
-    )..where((table) => table.starnyxId.equals(starnyxId))).go();
+    )..where((table) => table.habitId.equals(habitId))).go();
   }
 }

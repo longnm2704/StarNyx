@@ -2,12 +2,12 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/data/db/app_database.dart' show AppDatabase;
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/features/settings/presentation/debug_seed.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/data/db/app_database.dart' show AppDatabase;
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/features/settings/presentation/debug_seed.dart';
 
 class _NoopNotifications implements NotificationService {
   @override
@@ -17,11 +17,11 @@ class _NoopNotifications implements NotificationService {
   @override
   Future<bool> hasPermission() async => true;
   @override
-  Future<void> createReminder(StarNyx starnyx) async {}
+  Future<void> createReminder(Habit habit) async {}
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {}
+  Future<void> updateReminder(Habit habit) async {}
   @override
-  Future<void> cancelReminder(String starnyxId) async {}
+  Future<void> cancelReminder(String habitId) async {}
   @override
   Future<void> cancelAllReminders() async {}
   @override
@@ -56,18 +56,17 @@ void main() {
       });
 
       Future<(int, int, int)> counts() async {
-        final habits = await serviceLocator<StarNyxRepository>()
-            .getAllStarnyxs();
+        final habits = await serviceLocator<HabitRepository>().getAllHabits();
         var lit = 0;
         var notes = 0;
         for (final h in habits) {
           lit +=
               (await serviceLocator<CompletionRepository>()
-                      .getCompletionsForStarnyx(h.id))
+                      .getCompletionsForHabit(h.id))
                   .length;
           notes +=
               (await serviceLocator<JournalEntryRepository>()
-                      .getJournalEntriesForStarnyx(h.id))
+                      .getJournalEntriesForHabit(h.id))
                   .length;
         }
         return (habits.length, lit, notes);

@@ -26,21 +26,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/app_root.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/app/router/app_router.dart';
-import 'package:starnyx/app/shell/app_shell.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/core/utils/date_utils.dart' as core_date;
-import 'package:starnyx/core/widgets/core_widgets.dart';
-import 'package:starnyx/data/db/app_database.dart' show AppDatabase;
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/features/onboarding/presentation/onboarding_flow.dart';
-import 'package:starnyx/features/settings/presentation/widgets/backup_sheets.dart';
-import 'package:starnyx/features/starnyx_form/presentation/pages/starnyx_form_page.dart';
+import 'package:zodia/app/app_root.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/app/router/app_router.dart';
+import 'package:zodia/app/shell/app_shell.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/core/utils/date_utils.dart' as core_date;
+import 'package:zodia/core/widgets/core_widgets.dart';
+import 'package:zodia/data/db/app_database.dart' show AppDatabase;
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/features/onboarding/presentation/onboarding_flow.dart';
+import 'package:zodia/features/settings/presentation/widgets/backup_sheets.dart';
+import 'package:zodia/features/habit_form/presentation/pages/habit_form_page.dart';
 
 typedef _Cfg = ({String name, Size size, double scale});
 
@@ -63,11 +63,11 @@ class _NoopNotifications implements NotificationService {
   @override
   Future<bool> hasPermission() async => true;
   @override
-  Future<void> createReminder(StarNyx starnyx) async {}
+  Future<void> createReminder(Habit habit) async {}
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {}
+  Future<void> updateReminder(Habit habit) async {}
   @override
-  Future<void> cancelReminder(String starnyxId) async {}
+  Future<void> cancelReminder(String habitId) async {}
   @override
   Future<void> cancelAllReminders() async {}
   @override
@@ -84,7 +84,7 @@ void main() {
     await EasyLocalization.ensureInitialized();
     PackageInfo.setMockInitialValues(
       appName: 'Zodia',
-      packageName: 'app.starnyx',
+      packageName: 'app.habit',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',
@@ -190,9 +190,9 @@ class _Harness {
         child: Builder(
           builder: (context) => RepaintBoundary(
             key: _shotKey,
-            // Same as StarNyxApp: the theme follows the active habit color.
+            // Same as ZodiaApp: the theme follows the active habit color.
             child: ValueListenableBuilder<Color?>(
-              valueListenable: serviceLocator<ActiveStarnyxColorCache>().color,
+              valueListenable: serviceLocator<ActiveHabitColorCache>().color,
               builder: (context, accent, _) => MaterialApp(
                 navigatorKey: _nav,
                 onGenerateRoute: serviceLocator<AppRouter>().onGenerateRoute,
@@ -217,7 +217,7 @@ class _Harness {
   DateTime get _today => core_date.DateUtils.nowDate();
 
   Future<void> _seed() async {
-    final starnyxs = serviceLocator<StarNyxRepository>();
+    final habitRepository = serviceLocator<HabitRepository>();
     final completions = serviceLocator<CompletionRepository>();
     final journal = serviceLocator<JournalEntryRepository>();
     final now = DateTime.now();
@@ -230,8 +230,8 @@ class _Harness {
     ];
     for (var i = 0; i < habits.length; i++) {
       final (id, title, icon, color) = habits[i];
-      await starnyxs.saveStarnyx(
-        StarNyx(
+      await habitRepository.saveHabit(
+        Habit(
           id: id,
           title: title,
           description: i == 0 ? 'Mười phút yên tĩnh mỗi sáng' : null,
@@ -252,7 +252,7 @@ class _Harness {
         final lit = (d * (i + 3) + i) % (i + 2 + 2) != 0;
         if (!lit) continue;
         await completions.saveCompletion(
-          Completion(starnyxId: id, date: date, completed: true),
+          Completion(habitId: id, date: date, completed: true),
         );
       }
     }
@@ -266,7 +266,7 @@ class _Harness {
       await journal.saveJournalEntry(
         JournalEntry(
           id: 0,
-          starnyxId: 'h1',
+          habitId: 'h1',
           date: _today.subtract(Duration(days: i * 2)),
           content: texts[i],
           createdAt: now.subtract(Duration(days: i * 2)),
@@ -383,14 +383,14 @@ class _Harness {
       await back();
     }
 
-    unawaited(StarnyxFormPage.open(_nav.currentContext!));
+    unawaited(HabitFormPage.open(_nav.currentContext!));
     await settle(ms: 900);
     await shot('12_habit_form_create');
     await back();
     final habit = await t.runAsync(
-      () => serviceLocator<StarNyxRepository>().getStarnyxById('h4'),
+      () => serviceLocator<HabitRepository>().getHabitById('h4'),
     );
-    unawaited(StarnyxFormPage.open(_nav.currentContext!, starnyx: habit));
+    unawaited(HabitFormPage.open(_nav.currentContext!, habit: habit));
     await settle(ms: 900);
     await shot('13_habit_form_edit_legacy');
     await back();
@@ -417,7 +417,7 @@ class _Harness {
     unawaited(
       showBackupImportSheet(
         _nav.currentContext!,
-        fileName: 'starnyx-backup-2026-12-11.json',
+        fileName: 'zodia-backup-2026-12-11.json',
         encrypted: true,
         decode: (_) async => <String, dynamic>{},
       ),

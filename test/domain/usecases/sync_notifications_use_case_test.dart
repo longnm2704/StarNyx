@@ -1,43 +1,40 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
 
 void main() {
   late _FakeNotificationService notificationService;
-  late _InMemoryStarNyxRepository starnyxRepository;
+  late _InMemoryHabitRepository habitRepository;
   late SyncNotificationsUseCase useCase;
 
   setUp(() {
     notificationService = _FakeNotificationService();
-    starnyxRepository = _InMemoryStarNyxRepository();
-    useCase = SyncNotificationsUseCase(notificationService, starnyxRepository);
+    habitRepository = _InMemoryHabitRepository();
+    useCase = SyncNotificationsUseCase(notificationService, habitRepository);
   });
 
-  test('onStarnyxSaved updates reminder when reminder is enabled', () async {
-    final starnyx = _sampleStarnyx(
-      reminderEnabled: true,
-      reminderTime: '09:30',
-    );
+  test('onHabitSaved updates reminder when reminder is enabled', () async {
+    final habit = _sampleHabit(reminderEnabled: true, reminderTime: '09:30');
 
-    await useCase.onStarnyxSaved(starnyx);
+    await useCase.onHabitSaved(habit);
 
-    expect(notificationService.updatedReminders, <String>[starnyx.id]);
+    expect(notificationService.updatedReminders, <String>[habit.id]);
     expect(notificationService.cancelledReminderIds, isEmpty);
   });
 
-  test('onStarnyxSaved cancels reminder when reminder is disabled', () async {
-    final starnyx = _sampleStarnyx(reminderEnabled: false, reminderTime: null);
+  test('onHabitSaved cancels reminder when reminder is disabled', () async {
+    final habit = _sampleHabit(reminderEnabled: false, reminderTime: null);
 
-    await useCase.onStarnyxSaved(starnyx);
+    await useCase.onHabitSaved(habit);
 
     expect(notificationService.updatedReminders, isEmpty);
-    expect(notificationService.cancelledReminderIds, <String>[starnyx.id]);
+    expect(notificationService.cancelledReminderIds, <String>[habit.id]);
   });
 
-  test('onStarnyxDeleted cancels reminder for that id', () async {
-    await useCase.onStarnyxDeleted('habit-1');
+  test('onHabitDeleted cancels reminder for that id', () async {
+    await useCase.onHabitDeleted('habit-1');
 
     expect(notificationService.cancelledReminderIds, <String>['habit-1']);
   });
@@ -45,14 +42,14 @@ void main() {
   test(
     'rebuildAllFromLocalData cancels all then schedules enabled reminders',
     () async {
-      await starnyxRepository.saveStarnyx(
-        _sampleStarnyx(id: 'a', reminderEnabled: true, reminderTime: '08:00'),
+      await habitRepository.saveHabit(
+        _sampleHabit(id: 'a', reminderEnabled: true, reminderTime: '08:00'),
       );
-      await starnyxRepository.saveStarnyx(
-        _sampleStarnyx(id: 'b', reminderEnabled: false, reminderTime: null),
+      await habitRepository.saveHabit(
+        _sampleHabit(id: 'b', reminderEnabled: false, reminderTime: null),
       );
-      await starnyxRepository.saveStarnyx(
-        _sampleStarnyx(id: 'c', reminderEnabled: true, reminderTime: '21:00'),
+      await habitRepository.saveHabit(
+        _sampleHabit(id: 'c', reminderEnabled: true, reminderTime: '21:00'),
       );
 
       await useCase.rebuildAllFromLocalData();
@@ -63,12 +60,12 @@ void main() {
   );
 }
 
-StarNyx _sampleStarnyx({
+Habit _sampleHabit({
   String id = 'habit-1',
   required bool reminderEnabled,
   required String? reminderTime,
 }) {
-  return StarNyx(
+  return Habit(
     id: id,
     title: 'Hydrate',
     description: null,
@@ -97,18 +94,18 @@ class _FakeNotificationService implements NotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<void> createReminder(StarNyx starnyx) async {
-    createdReminders.add(starnyx.id);
+  Future<void> createReminder(Habit habit) async {
+    createdReminders.add(habit.id);
   }
 
   @override
-  Future<void> updateReminder(StarNyx starnyx) async {
-    updatedReminders.add(starnyx.id);
+  Future<void> updateReminder(Habit habit) async {
+    updatedReminders.add(habit.id);
   }
 
   @override
-  Future<void> cancelReminder(String starnyxId) async {
-    cancelledReminderIds.add(starnyxId);
+  Future<void> cancelReminder(String habitId) async {
+    cancelledReminderIds.add(habitId);
   }
 
   @override
@@ -122,36 +119,36 @@ class _FakeNotificationService implements NotificationService {
   ) {}
 }
 
-class _InMemoryStarNyxRepository implements StarNyxRepository {
-  final Map<String, StarNyx> _items = <String, StarNyx>{};
+class _InMemoryHabitRepository implements HabitRepository {
+  final Map<String, Habit> _items = <String, Habit>{};
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {
-    _items[starnyx.id] = starnyx;
+  Future<void> saveHabit(Habit habit) async {
+    _items[habit.id] = habit;
   }
 
   @override
-  Future<void> deleteStarnyxById(String id) async {
+  Future<void> deleteHabitById(String id) async {
     _items.remove(id);
   }
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async {
+  Future<List<Habit>> getAllHabits() async {
     final items = _items.values.toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return items;
   }
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async {
+  Future<Habit?> getHabitById(String id) async {
     return _items[id];
   }
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() async* {
+  Stream<List<Habit>> watchAllHabits() async* {
     yield _items.values.toList();
   }
 }

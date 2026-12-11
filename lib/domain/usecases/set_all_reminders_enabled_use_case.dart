@@ -1,6 +1,6 @@
-import 'package:starnyx/core/services/paused_reminders_store.dart';
-import 'package:starnyx/domain/repositories/starnyx_repository.dart';
-import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
+import 'package:zodia/core/services/paused_reminders_store.dart';
+import 'package:zodia/domain/repositories/habit_repository.dart';
+import 'package:zodia/domain/usecases/sync_notifications_use_case.dart';
 
 /// Master reminder switch used by Settings.
 ///
@@ -18,13 +18,13 @@ class SetAllRemindersEnabledUseCase {
     PausedRemindersStore? pausedStore,
   }) : _pausedStore = pausedStore;
 
-  final StarNyxRepository _repository;
+  final HabitRepository _repository;
   final SyncNotificationsUseCase _sync;
   final PausedRemindersStore? _pausedStore;
 
   Future<void> call(bool enabled, {DateTime? now}) async {
-    final withTime = (await _repository.getAllStarnyxs())
-        .where((starnyx) => starnyx.reminderTime != null)
+    final withTime = (await _repository.getAllHabits())
+        .where((habit) => habit.reminderTime != null)
         .toList();
     var targets = withTime;
     if (!enabled) {
@@ -37,14 +37,14 @@ class SetAllRemindersEnabledUseCase {
       if (restorable.isNotEmpty) targets = restorable;
     }
 
-    for (final starnyx in targets) {
-      if (starnyx.reminderEnabled == enabled) continue;
-      final updated = starnyx.copyWith(
+    for (final habit in targets) {
+      if (habit.reminderEnabled == enabled) continue;
+      final updated = habit.copyWith(
         reminderEnabled: enabled,
         updatedAt: now ?? DateTime.now(),
       );
-      await _repository.saveStarnyx(updated);
-      await _sync.onStarnyxSaved(updated);
+      await _repository.saveHabit(updated);
+      await _sync.onHabitSaved(updated);
     }
     if (enabled) await _pausedStore?.write(const <String>[]);
   }

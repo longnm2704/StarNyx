@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/domain/entities/storage_stats.dart';
-import 'package:starnyx/domain/usecases/domain_usecases.dart';
-import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
-import 'package:starnyx/features/settings/presentation/pages/settings_page.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/domain/entities/storage_stats.dart';
+import 'package:zodia/domain/usecases/domain_usecases.dart';
+import 'package:zodia/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:zodia/features/settings/presentation/pages/backup_page.dart';
+import 'package:zodia/features/settings/presentation/pages/settings_page.dart';
 
 class _MockExport extends Mock implements ExportDataUseCase {}
 
@@ -20,17 +20,17 @@ class _MockImport extends Mock implements ImportDataUseCase {}
 
 class _MockSync extends Mock implements SyncNotificationsUseCase {}
 
-class _MockLoadAll extends Mock implements LoadStarnyxsUseCase {}
+class _MockLoadAll extends Mock implements LoadHabitsUseCase {}
 
-class _MockLoadActive extends Mock implements LoadActiveStarNyxUseCase {}
+class _MockLoadActive extends Mock implements LoadActiveHabitUseCase {}
 
-class _MockStats extends Mock implements LoadStarNyxProgressStatsUseCase {}
+class _MockStats extends Mock implements LoadHabitProgressStatsUseCase {}
 
 class _MockSetReminders extends Mock implements SetAllRemindersEnabledUseCase {}
 
 class _MockDeleteAll extends Mock implements DeleteAllDataUseCase {}
 
-final _habit = StarNyx(
+final _habit = Habit(
   id: 'habit-1',
   title: 'Uống nước',
   description: null,
@@ -55,7 +55,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PackageInfo.setMockInitialValues(
       appName: 'Zodia',
-      packageName: 'app.starnyx',
+      packageName: 'app.habit',
       version: '1.2.3',
       buildNumber: '45',
       buildSignature: '',
@@ -66,18 +66,18 @@ void main() {
     final loadActive = _MockLoadActive();
     final stats = _MockStats();
     setReminders = _MockSetReminders();
-    when(loadAll.call).thenAnswer((_) async => <StarNyx>[_habit]);
+    when(loadAll.call).thenAnswer((_) async => <Habit>[_habit]);
     when(
       () => loadActive.call(now: any(named: 'now')),
     ).thenAnswer((_) async => _habit);
     when(
       () => stats.call(
-        starnyxId: any(named: 'starnyxId'),
+        habitId: any(named: 'habitId'),
         year: any(named: 'year'),
         today: any(named: 'today'),
       ),
     ).thenAnswer(
-      (_) async => const StarNyxProgressStats(
+      (_) async => const HabitProgressStats(
         currentStreak: 7,
         longestStreak: 7,
         totalCompletedCount: 7,
@@ -94,9 +94,9 @@ void main() {
       exportDataUseCase: _MockExport(),
       importDataUseCase: _MockImport(),
       syncNotificationsUseCase: _MockSync(),
-      loadStarnyxsUseCase: loadAll,
-      loadActiveStarNyxUseCase: loadActive,
-      loadStarNyxProgressStatsUseCase: stats,
+      loadHabitsUseCase: loadAll,
+      loadActiveHabitUseCase: loadActive,
+      loadHabitProgressStatsUseCase: stats,
       setAllRemindersEnabledUseCase: setReminders,
       deleteAllDataUseCase: deleteAll,
       loadStorageStats: () async => const StorageStats(

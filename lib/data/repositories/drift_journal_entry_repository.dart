@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
-import 'package:starnyx/data/db/app_database.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart' as domain;
-import 'package:starnyx/data/repositories/drift_repository_mappers.dart';
-import 'package:starnyx/domain/repositories/journal_entry_repository.dart';
+import 'package:zodia/data/db/app_database.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/entities/journal_entry.dart' as domain;
+import 'package:zodia/data/repositories/drift_repository_mappers.dart';
+import 'package:zodia/domain/repositories/journal_entry_repository.dart';
 
 // Drift-backed implementation of the journal entry repository contract.
 class DriftJournalEntryRepository implements JournalEntryRepository {
@@ -16,34 +16,34 @@ class DriftJournalEntryRepository implements JournalEntryRepository {
   final AppLogService _logger;
 
   @override
-  Future<List<domain.JournalEntry>> getJournalEntriesForStarnyx(
-    String starnyxId,
+  Future<List<domain.JournalEntry>> getJournalEntriesForHabit(
+    String habitId,
   ) async {
     _logger.debug(
       'DriftJournalEntryRepository',
-      'get all begin starnyxId=$starnyxId',
+      'get all begin habitId=$habitId',
     );
-    final rows = await _database.journalEntriesDao.getJournalEntriesForStarnyx(
-      starnyxId,
+    final rows = await _database.journalEntriesDao.getJournalEntriesForHabit(
+      habitId,
     );
     final entries = rows.map((row) => row.toDomain()).toList(growable: false);
     _logger.debug(
       'DriftJournalEntryRepository',
-      'get all success starnyxId=$starnyxId count=${entries.length}',
+      'get all success habitId=$habitId count=${entries.length}',
     );
     return entries;
   }
 
   @override
-  Stream<List<domain.JournalEntry>> watchJournalEntriesForStarnyx(
-    String starnyxId,
+  Stream<List<domain.JournalEntry>> watchJournalEntriesForHabit(
+    String habitId,
   ) {
     _logger.debug(
       'DriftJournalEntryRepository',
-      'watch begin starnyxId=$starnyxId',
+      'watch begin habitId=$habitId',
     );
     return _database.journalEntriesDao
-        .watchJournalEntriesForStarnyx(starnyxId)
+        .watchJournalEntriesForHabit(habitId)
         .map(
           (rows) => rows.map((row) => row.toDomain()).toList(growable: false),
         );
@@ -51,22 +51,22 @@ class DriftJournalEntryRepository implements JournalEntryRepository {
 
   @override
   Future<List<domain.JournalEntry>> getJournalEntriesForDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {
     final dateKey = dateKeyFromDateTime(date);
     _logger.debug(
       'DriftJournalEntryRepository',
-      'get by date begin starnyxId=$starnyxId date=$dateKey',
+      'get by date begin habitId=$habitId date=$dateKey',
     );
     final rows = await _database.journalEntriesDao.getJournalEntriesForDate(
-      starnyxId: starnyxId,
+      habitId: habitId,
       date: dateKey,
     );
     final entries = rows.map((row) => row.toDomain()).toList(growable: false);
     _logger.debug(
       'DriftJournalEntryRepository',
-      'get by date success starnyxId=$starnyxId date=$dateKey count=${entries.length}',
+      'get by date success habitId=$habitId date=$dateKey count=${entries.length}',
     );
     return entries;
   }
@@ -76,13 +76,13 @@ class DriftJournalEntryRepository implements JournalEntryRepository {
     final dateKey = dateKeyFromDateTime(entry.date);
     _logger.debug(
       'DriftJournalEntryRepository',
-      'insert begin starnyxId=${entry.starnyxId} date=$dateKey '
+      'insert begin habitId=${entry.habitId} date=$dateKey '
           'contentLength=${entry.content.length}',
     );
     await _database.journalEntriesDao.insertJournalEntry(
       JournalEntriesCompanion(
         id: entry.id > 0 ? Value(entry.id) : const Value.absent(),
-        starnyxId: Value(entry.starnyxId),
+        habitId: Value(entry.habitId),
         date: Value(dateKey),
         content: Value(entry.content),
         createdAt: Value(entry.createdAt),
@@ -94,7 +94,7 @@ class DriftJournalEntryRepository implements JournalEntryRepository {
     );
     _logger.debug(
       'DriftJournalEntryRepository',
-      'insert success starnyxId=${entry.starnyxId} date=$dateKey',
+      'insert success habitId=${entry.habitId} date=$dateKey',
     );
   }
 
@@ -126,15 +126,15 @@ class DriftJournalEntryRepository implements JournalEntryRepository {
   }
 
   @override
-  Future<void> deleteJournalEntriesForStarnyx(String starnyxId) async {
+  Future<void> deleteJournalEntriesForHabit(String habitId) async {
     _logger.debug(
       'DriftJournalEntryRepository',
-      'delete all begin starnyxId=$starnyxId',
+      'delete all begin habitId=$habitId',
     );
-    await _database.journalEntriesDao.deleteJournalEntriesForStarnyx(starnyxId);
+    await _database.journalEntriesDao.deleteJournalEntriesForHabit(habitId);
     _logger.debug(
       'DriftJournalEntryRepository',
-      'delete all success starnyxId=$starnyxId',
+      'delete all success habitId=$habitId',
     );
   }
 }

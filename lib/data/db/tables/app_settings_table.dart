@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:starnyx/data/db/tables/starnyxs_table.dart';
+import 'package:zodia/data/db/tables/habits_table.dart';
 
 // Single-row table for global app state that is not tied to one feature screen.
 class AppSettings extends Table {
@@ -8,11 +8,8 @@ class AppSettings extends Table {
 
   IntColumn get id => integer().withDefault(const Constant(1))();
 
-  TextColumn get lastSelectedStarnyxId => text().nullable().references(
-    StarNyxs,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  TextColumn get lastSelectedHabitId =>
+      text().nullable().references(Habits, #id, onDelete: KeyAction.setNull)();
 
   DateTimeColumn get updatedAt => dateTime()();
 

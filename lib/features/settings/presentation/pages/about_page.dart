@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 
-/// Full-screen "About StarNyx" page pushed from Settings (STX-N027): a back
+/// Full-screen "About Habit" page pushed from Settings (STX-N027): a back
 /// circle with the title, the mini zodiac wheel hero, the version and three
 /// cards. The footer sits at the bottom; the page scrolls on small screens.
 class AboutPage extends StatefulWidget {

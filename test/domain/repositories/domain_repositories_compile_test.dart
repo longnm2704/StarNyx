@@ -1,94 +1,92 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/domain/entities/domain_entities.dart';
-import 'package:starnyx/domain/repositories/domain_repositories.dart';
+import 'package:zodia/domain/entities/domain_entities.dart';
+import 'package:zodia/domain/repositories/domain_repositories.dart';
 
 // Keeps repository contracts importable and fakeable for later use-case tests.
 void main() {
   test('domain repository contracts can be implemented by fakes', () async {
-    final starnyxRepository = _FakeStarNyxRepository();
+    final habitRepository = _FakeHabitRepository();
     final completionRepository = _FakeCompletionRepository();
     final journalRepository = _FakeJournalEntryRepository();
     final appSettingsRepository = _FakeAppSettingsRepository();
 
-    expect(await starnyxRepository.getAllStarnyxs(), isEmpty);
+    expect(await habitRepository.getAllHabits(), isEmpty);
     expect(
-      await completionRepository.getCompletionsForStarnyx('habit-1'),
+      await completionRepository.getCompletionsForHabit('habit-1'),
       isEmpty,
     );
     expect(
-      await journalRepository.getJournalEntriesForStarnyx('habit-1'),
+      await journalRepository.getJournalEntriesForHabit('habit-1'),
       isEmpty,
     );
     expect(await appSettingsRepository.getAppSettings(), isNull);
   });
 }
 
-class _FakeStarNyxRepository implements StarNyxRepository {
+class _FakeHabitRepository implements HabitRepository {
   @override
-  Future<void> deleteStarnyxById(String id) async {}
+  Future<void> deleteHabitById(String id) async {}
 
   @override
-  Future<List<StarNyx>> getAllStarnyxs() async => const <StarNyx>[];
+  Future<List<Habit>> getAllHabits() async => const <Habit>[];
 
   @override
-  Future<StarNyx?> getStarnyxById(String id) async => null;
+  Future<Habit?> getHabitById(String id) async => null;
 
   @override
-  Future<void> saveStarnyx(StarNyx starnyx) async {}
+  Future<void> saveHabit(Habit habit) async {}
 
   @override
-  Future<void> reorderStarnyxs(List<String> orderedIds) async {}
+  Future<void> reorderHabits(List<String> orderedIds) async {}
 
   @override
-  Stream<List<StarNyx>> watchAllStarnyxs() =>
-      const Stream<List<StarNyx>>.empty();
+  Stream<List<Habit>> watchAllHabits() => const Stream<List<Habit>>.empty();
 }
 
 class _FakeCompletionRepository implements CompletionRepository {
   @override
   Future<void> deleteCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async {}
 
   @override
-  Future<void> deleteCompletionsForStarnyx(String starnyxId) async {}
+  Future<void> deleteCompletionsForHabit(String habitId) async {}
 
   @override
   Future<Completion?> getCompletionByDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async => null;
 
   @override
-  Future<List<Completion>> getCompletionsForStarnyx(String starnyxId) async =>
+  Future<List<Completion>> getCompletionsForHabit(String habitId) async =>
       const <Completion>[];
 
   @override
   Future<void> saveCompletion(Completion completion) async {}
 
   @override
-  Stream<List<Completion>> watchCompletionsForStarnyx(String starnyxId) =>
+  Stream<List<Completion>> watchCompletionsForHabit(String habitId) =>
       const Stream<List<Completion>>.empty();
 }
 
 class _FakeJournalEntryRepository implements JournalEntryRepository {
   @override
-  Future<void> deleteJournalEntriesForStarnyx(String starnyxId) async {}
+  Future<void> deleteJournalEntriesForHabit(String habitId) async {}
 
   @override
   Future<void> deleteJournalEntryById(int id) async {}
 
   @override
   Future<List<JournalEntry>> getJournalEntriesForDate({
-    required String starnyxId,
+    required String habitId,
     required DateTime date,
   }) async => const <JournalEntry>[];
 
   @override
-  Future<List<JournalEntry>> getJournalEntriesForStarnyx(
-    String starnyxId,
-  ) async => const <JournalEntry>[];
+  Future<List<JournalEntry>> getJournalEntriesForHabit(String habitId) async =>
+      const <JournalEntry>[];
 
   @override
   Future<void> saveJournalEntry(JournalEntry entry) async {}
@@ -97,7 +95,7 @@ class _FakeJournalEntryRepository implements JournalEntryRepository {
   Future<void> updateJournalEntry(JournalEntry entry) async {}
 
   @override
-  Stream<List<JournalEntry>> watchJournalEntriesForStarnyx(String starnyxId) =>
+  Stream<List<JournalEntry>> watchJournalEntriesForHabit(String habitId) =>
       const Stream<List<JournalEntry>>.empty();
 }
 

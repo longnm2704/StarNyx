@@ -7,7 +7,7 @@ enum OnboardingCategory { health, mind, discipline, energy }
 /// A starter habit. Copy lives under `onboarding.templates.<id>.*`
 /// (`title`, `description`, `tag`, `duration`). The reminder setup step
 /// (STX-U022) lets the user adjust [reminderTime] and then creates the habit
-/// with `CreateStarNyxUseCase` using the localized title/description.
+/// with `CreateHabitUseCase` using the localized title/description.
 class OnboardingTemplate {
   const OnboardingTemplate({
     required this.id,
@@ -22,7 +22,7 @@ class OnboardingTemplate {
   /// A `HabitSymbols.icons` key.
   final String symbol;
 
-  /// One of `AppColors.starnyxPresetColorHexes`.
+  /// One of `AppColors.habitPresetColorHexes`.
   final String colorHex;
 
   /// Default reminder, `HH:mm`.

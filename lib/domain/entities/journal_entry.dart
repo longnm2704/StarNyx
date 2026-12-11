@@ -7,7 +7,7 @@ enum JournalMood { calm, energized, focused, tired }
 class JournalEntry extends Equatable {
   const JournalEntry({
     required this.id,
-    required this.starnyxId,
+    required this.habitId,
     required this.date,
     required this.content,
     required this.createdAt,
@@ -24,7 +24,7 @@ class JournalEntry extends Equatable {
   static const int maxTagLength = 32;
 
   final int id;
-  final String starnyxId;
+  final String habitId;
   final DateTime date;
   final String content;
   final DateTime createdAt;
@@ -42,14 +42,14 @@ class JournalEntry extends Equatable {
   // Copy helpers keep note edits immutable across bloc states.
   JournalEntry copyWith({
     int? id,
-    String? starnyxId,
+    String? habitId,
     DateTime? date,
     String? content,
     DateTime? createdAt,
   }) {
     return JournalEntry(
       id: id ?? this.id,
-      starnyxId: starnyxId ?? this.starnyxId,
+      habitId: habitId ?? this.habitId,
       date: date ?? this.date,
       content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
@@ -63,7 +63,7 @@ class JournalEntry extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     id,
-    starnyxId,
+    habitId,
     date,
     content,
     createdAt,

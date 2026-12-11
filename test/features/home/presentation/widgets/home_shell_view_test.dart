@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/domain/entities/habit.dart';
 import 'package:hugeicons/styles/stroke_rounded.dart';
-import 'package:starnyx/core/widgets/app_icon.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:zodia/core/widgets/app_icon.dart';
+import 'package:zodia/core/widgets/core_widgets.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/features/home/presentation/widgets/home_shell_view.dart';
-import 'package:starnyx/features/starnyx_form/presentation/widgets/starnyx_form_color_utils.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/features/home/presentation/widgets/home_shell_view.dart';
+import 'package:zodia/features/habit_form/presentation/widgets/habit_form_color_utils.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +28,7 @@ void main() {
       await tester.pumpWidget(
         _buildLocalizedApp(
           HomeShellView(
-            activeStarnyx: _starnyx(),
+            activeHabit: _habit(),
             selectedDate: DateTime(2026, 4, 19),
             todayDate: DateTime(2026, 4, 19),
             viewedYear: 2026,
@@ -37,7 +37,7 @@ void main() {
               DateTime(2026, 4, 12),
               DateTime(2026, 4, 18),
             ],
-            progressStats: const StarNyxProgressStats(
+            progressStats: const HabitProgressStats(
               currentStreak: 0,
               longestStreak: 2,
               totalCompletedCount: 2,
@@ -117,7 +117,7 @@ void main() {
     expect(homeGridDayCountForYear(2026), 365);
   });
 
-  test('home shell accent color follows the active starnyx color', () {
+  test('home shell accent color follows the active habit color', () {
     expect(homeShellAccentColor('#2360E9'), const Color(0xFF2360E9));
     expect(homeShellAccentColor('#DE7B30'), const Color(0xFFDE7B30));
   });
@@ -165,9 +165,9 @@ void main() {
   );
 
   test('onPrimary text passes 4.5:1 on every Nocturne preset', () {
-    for (final hex in AppColors.starnyxPresetColorHexes) {
+    for (final hex in AppColors.habitPresetColorHexes) {
       expect(
-        starnyxContrastRatio(AppColors.onPrimary, homeShellAccentColor(hex)),
+        habitContrastRatio(AppColors.onPrimary, homeShellAccentColor(hex)),
         greaterThanOrEqualTo(4.5),
         reason: hex,
       );
@@ -180,7 +180,7 @@ void main() {
     Widget shell({required DateTime selected, VoidCallback? onToggle}) =>
         _buildLocalizedApp(
           HomeShellView(
-            activeStarnyx: _starnyx(),
+            activeHabit: _habit(),
             selectedDate: selected,
             todayDate: DateTime(2026, 4, 19),
             viewedYear: 2026,
@@ -227,8 +227,8 @@ Finder _findIcon(List<List<dynamic>> icon) {
   );
 }
 
-StarNyx _starnyx() {
-  return StarNyx(
+Habit _habit() {
+  return Habit(
     id: '1',
     title: 'Hydrate',
     description: 'Drink water',

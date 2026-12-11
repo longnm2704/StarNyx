@@ -1,59 +1,59 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
-import 'package:starnyx/core/services/core_services.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
-import 'package:starnyx/domain/usecases/toggle_completion_use_case.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_event.dart';
-import 'package:starnyx/features/home/presentation/bloc/home_state.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
+import 'package:zodia/core/utils/date_utils.dart';
+import 'package:zodia/core/services/core_services.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/save_habit_order_use_case.dart';
+import 'package:zodia/domain/usecases/toggle_completion_use_case.dart';
+import 'package:zodia/features/home/presentation/bloc/home_event.dart';
+import 'package:zodia/features/home/presentation/bloc/home_state.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/select_active_habit_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({
-    required LoadStarnyxsUseCase loadStarnyxsUseCase,
-    required LoadActiveStarNyxUseCase loadActiveStarNyxUseCase,
-    required SelectActiveStarNyxUseCase selectActiveStarNyxUseCase,
-    required LoadStarNyxProgressStatsUseCase loadStarNyxProgressStatsUseCase,
-    required LoadStarNyxCompletionDatesForYearUseCase
-    loadStarNyxCompletionDatesForYearUseCase,
+    required LoadHabitsUseCase loadHabitsUseCase,
+    required LoadActiveHabitUseCase loadActiveHabitUseCase,
+    required SelectActiveHabitUseCase selectActiveHabitUseCase,
+    required LoadHabitProgressStatsUseCase loadHabitProgressStatsUseCase,
+    required LoadHabitCompletionDatesForYearUseCase
+    loadHabitCompletionDatesForYearUseCase,
     required ToggleCompletionUseCase toggleCompletionUseCase,
-    SaveStarNyxOrderUseCase? saveStarNyxOrderUseCase,
+    SaveHabitOrderUseCase? saveHabitOrderUseCase,
     AppLogService logger = const NoOpAppLogService(),
     DateTime Function()? nowBuilder,
-  }) : _loadStarnyxsUseCase = loadStarnyxsUseCase,
-       _loadActiveStarNyxUseCase = loadActiveStarNyxUseCase,
-       _selectActiveStarNyxUseCase = selectActiveStarNyxUseCase,
-       _loadStarNyxProgressStatsUseCase = loadStarNyxProgressStatsUseCase,
-       _loadStarNyxCompletionDatesForYearUseCase =
-           loadStarNyxCompletionDatesForYearUseCase,
+  }) : _loadHabitsUseCase = loadHabitsUseCase,
+       _loadActiveHabitUseCase = loadActiveHabitUseCase,
+       _selectActiveHabitUseCase = selectActiveHabitUseCase,
+       _loadHabitProgressStatsUseCase = loadHabitProgressStatsUseCase,
+       _loadHabitCompletionDatesForYearUseCase =
+           loadHabitCompletionDatesForYearUseCase,
        _toggleCompletionUseCase = toggleCompletionUseCase,
-       _saveStarNyxOrderUseCase = saveStarNyxOrderUseCase,
+       _saveHabitOrderUseCase = saveHabitOrderUseCase,
        _logger = logger,
        _nowBuilder = nowBuilder ?? DateTime.now,
        super(HomeState.initial()) {
     on<HomeLoadRequested>(_onLoadRequested);
     on<HomeReloadRequested>(_onLoadRequested);
-    on<HomeActiveStarnyxSelected>(_onActiveStarnyxSelected);
+    on<HomeActiveHabitSelected>(_onActiveHabitSelected);
     on<HomeDaySelected>(_onDaySelected);
     on<HomeJumpToTodayRequested>(_onJumpToTodayRequested);
     on<HomeYearChanged>(_onYearChanged);
     on<HomeCompletionToggled>(_onCompletionToggled);
-    on<HomeStarNyxOrderChanged>(_onStarNyxOrderChanged);
+    on<HomeHabitOrderChanged>(_onHabitOrderChanged);
   }
 
-  final LoadStarnyxsUseCase _loadStarnyxsUseCase;
-  final LoadActiveStarNyxUseCase _loadActiveStarNyxUseCase;
-  final SelectActiveStarNyxUseCase _selectActiveStarNyxUseCase;
-  final LoadStarNyxProgressStatsUseCase _loadStarNyxProgressStatsUseCase;
-  final LoadStarNyxCompletionDatesForYearUseCase
-  _loadStarNyxCompletionDatesForYearUseCase;
+  final LoadHabitsUseCase _loadHabitsUseCase;
+  final LoadActiveHabitUseCase _loadActiveHabitUseCase;
+  final SelectActiveHabitUseCase _selectActiveHabitUseCase;
+  final LoadHabitProgressStatsUseCase _loadHabitProgressStatsUseCase;
+  final LoadHabitCompletionDatesForYearUseCase
+  _loadHabitCompletionDatesForYearUseCase;
   final ToggleCompletionUseCase _toggleCompletionUseCase;
-  final SaveStarNyxOrderUseCase? _saveStarNyxOrderUseCase;
+  final SaveHabitOrderUseCase? _saveHabitOrderUseCase;
   final AppLogService _logger;
   final DateTime Function() _nowBuilder;
   int _latestDataRequestId = 0;
@@ -91,8 +91,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
 
     try {
-      final starnyxs = await _loadStarnyxsUseCase();
-      final activeStarnyx = await _loadActiveStarNyxUseCase(now: today);
+      final habits = await _loadHabitsUseCase();
+      final activeHabit = await _loadActiveHabitUseCase(now: today);
       if (!_isLatestDataRequest(requestId) || emit.isDone) {
         _logger.debug('HomeBloc', 'load ignored stale requestId=$requestId');
         return;
@@ -101,15 +101,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         emit(
           state.copyWith(
             status: HomeStatus.loading,
-            starnyxs: starnyxs,
-            activeStarnyxId: activeStarnyx?.id,
+            habits: habits,
+            activeHabitId: activeHabit?.id,
           ),
         );
       }
 
-      final data = await _loadHomeDataForActiveStarnyx(
-        starnyxs: starnyxs,
-        activeStarnyx: activeStarnyx,
+      final data = await _loadHomeDataForActiveHabit(
+        habits: habits,
+        activeHabit: activeHabit,
         viewedYear: context.viewedYear,
         today: today,
       );
@@ -119,16 +119,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
       _logger.debug(
         'HomeBloc',
-        'load success requestId=$requestId starnyxs=${data.starnyxs.length} '
-            'activeId=${data.activeStarnyx?.id}',
+        'load success requestId=$requestId habits=${data.habits.length} '
+            'activeId=${data.activeHabit?.id}',
       );
       emit(
         state.copyWith(
           status: HomeStatus.success,
           selectionStatus: AsyncStatus.idle,
           completionStatus: AsyncStatus.idle,
-          starnyxs: data.starnyxs,
-          activeStarnyxId: data.activeStarnyx?.id,
+          habits: data.habits,
+          activeHabitId: data.activeHabit?.id,
           selectedDate: context.selectedDate,
           viewedYear: context.viewedYear,
           progressStats: data.progressStats,
@@ -150,8 +150,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           status: HomeStatus.failure,
           selectionStatus: AsyncStatus.idle,
           completionStatus: AsyncStatus.idle,
-          starnyxs: const <StarNyx>[],
-          activeStarnyxId: null,
+          habits: const <Habit>[],
+          activeHabitId: null,
           progressStats: null,
           completedDatesForViewedYear: const <DateTime>[],
         ),
@@ -159,8 +159,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<void> _onActiveStarnyxSelected(
-    HomeActiveStarnyxSelected event,
+  Future<void> _onActiveHabitSelected(
+    HomeActiveHabitSelected event,
     Emitter<HomeState> emit,
   ) async {
     final today = DateUtils.nowDate(_nowBuilder());
@@ -177,7 +177,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
 
     try {
-      await _selectActiveStarNyxUseCase(event.id, now: today);
+      await _selectActiveHabitUseCase(event.id, now: today);
       final data = await _loadHomeData(
         viewedYear: state.viewedYear,
         today: today,
@@ -190,8 +190,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         state.copyWith(
           status: HomeStatus.success,
           selectionStatus: AsyncStatus.success,
-          starnyxs: data.starnyxs,
-          activeStarnyxId: data.activeStarnyx?.id,
+          habits: data.habits,
+          activeHabitId: data.activeHabit?.id,
           progressStats: data.progressStats,
           completedDatesForViewedYear: data.completedDatesForViewedYear,
           lastSelectionRequestedId: null,
@@ -258,7 +258,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       state.copyWith(viewedYear: event.year, selectedDate: nextSelectedDate),
     );
 
-    final activeId = state.activeStarnyxId;
+    final activeId = state.activeHabitId;
     if (activeId == null) {
       emit(
         state.copyWith(
@@ -270,13 +270,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
 
     try {
-      final stats = await _loadStarNyxProgressStatsUseCase(
-        starnyxId: activeId,
+      final stats = await _loadHabitProgressStatsUseCase(
+        habitId: activeId,
         year: event.year,
         today: normalizedToday,
       );
-      final completedDates = await _loadStarNyxCompletionDatesForYearUseCase(
-        starnyxId: activeId,
+      final completedDates = await _loadHabitCompletionDatesForYearUseCase(
+        habitId: activeId,
         year: event.year,
       );
       if (!_isLatestDataRequest(requestId) || emit.isDone) {
@@ -311,16 +311,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeCompletionToggled event,
     Emitter<HomeState> emit,
   ) async {
-    final activeId = state.activeStarnyxId;
+    final activeId = state.activeHabitId;
     if (activeId == null) {
-      _logger.debug('HomeBloc', 'completion toggle ignored: no active starnyx');
+      _logger.debug('HomeBloc', 'completion toggle ignored: no active habit');
       return;
     }
     final today = DateUtils.nowDate(_nowBuilder());
-    final activeStarnyx = _findActiveStarnyxById(activeId);
+    final activeHabit = _findActiveHabitById(activeId);
     if (_isBlockedCompletionDate(
       selectedDate: state.selectedDate,
-      activeStarnyx: activeStarnyx,
+      activeHabit: activeHabit,
       today: today,
     )) {
       _logger.debug(
@@ -345,7 +345,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     try {
       await _toggleCompletionUseCase(
-        starnyxId: activeId,
+        habitId: activeId,
         date: state.selectedDate,
         today: today,
       );
@@ -367,8 +367,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           completionFeedbackCount: state.completionFeedbackCount + 1,
           progressStats: data.progressStats,
           completedDatesForViewedYear: data.completedDatesForViewedYear,
-          starnyxs: data.starnyxs,
-          activeStarnyxId: data.activeStarnyx?.id,
+          habits: data.habits,
+          activeHabitId: data.activeHabit?.id,
         ),
       );
     } catch (error, stackTrace) {
@@ -390,18 +390,18 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<void> _onStarNyxOrderChanged(
-    HomeStarNyxOrderChanged event,
+  Future<void> _onHabitOrderChanged(
+    HomeHabitOrderChanged event,
     Emitter<HomeState> emit,
   ) async {
-    final ordered = _orderStateStarnyxs(event.orderedIds);
+    final ordered = _orderStateHabits(event.orderedIds);
     if (ordered.isEmpty) {
       return;
     }
 
-    emit(state.copyWith(starnyxs: ordered));
+    emit(state.copyWith(habits: ordered));
 
-    final saveOrder = _saveStarNyxOrderUseCase;
+    final saveOrder = _saveHabitOrderUseCase;
     if (saveOrder == null) {
       return;
     }
@@ -410,14 +410,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       _logger.debug(
         'HomeBloc',
-        'starnyx order save begin count=${orderedIds.length}',
+        'habit order save begin count=${orderedIds.length}',
       );
       await saveOrder(orderedIds);
-      _logger.debug('HomeBloc', 'starnyx order save success');
+      _logger.debug('HomeBloc', 'habit order save success');
     } catch (error, stackTrace) {
       _logger.error(
         'HomeBloc',
-        'starnyx order save failed',
+        'habit order save failed',
         error: error,
         stackTrace: stackTrace,
       );
@@ -428,45 +428,45 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     required int viewedYear,
     required DateTime today,
   }) async {
-    final starnyxs = await _loadStarnyxsUseCase();
-    final activeStarnyx = await _loadActiveStarNyxUseCase(now: today);
+    final habits = await _loadHabitsUseCase();
+    final activeHabit = await _loadActiveHabitUseCase(now: today);
 
-    return _loadHomeDataForActiveStarnyx(
-      starnyxs: starnyxs,
-      activeStarnyx: activeStarnyx,
+    return _loadHomeDataForActiveHabit(
+      habits: habits,
+      activeHabit: activeHabit,
       viewedYear: viewedYear,
       today: today,
     );
   }
 
-  Future<_HomeData> _loadHomeDataForActiveStarnyx({
-    required List<StarNyx> starnyxs,
-    required StarNyx? activeStarnyx,
+  Future<_HomeData> _loadHomeDataForActiveHabit({
+    required List<Habit> habits,
+    required Habit? activeHabit,
     required int viewedYear,
     required DateTime today,
   }) async {
-    if (activeStarnyx == null) {
+    if (activeHabit == null) {
       return _HomeData(
-        starnyxs: starnyxs,
-        activeStarnyx: null,
+        habits: habits,
+        activeHabit: null,
         completedDatesForViewedYear: const <DateTime>[],
         progressStats: null,
       );
     }
 
-    final progressStats = await _loadStarNyxProgressStatsUseCase(
-      starnyxId: activeStarnyx.id,
+    final progressStats = await _loadHabitProgressStatsUseCase(
+      habitId: activeHabit.id,
       year: viewedYear,
       today: today,
     );
     final completedDatesForViewedYear =
-        await _loadStarNyxCompletionDatesForYearUseCase(
-          starnyxId: activeStarnyx.id,
+        await _loadHabitCompletionDatesForYearUseCase(
+          habitId: activeHabit.id,
           year: viewedYear,
         );
     return _HomeData(
-      starnyxs: starnyxs,
-      activeStarnyx: activeStarnyx,
+      habits: habits,
+      activeHabit: activeHabit,
       completedDatesForViewedYear: completedDatesForViewedYear,
       progressStats: progressStats,
     );
@@ -505,39 +505,39 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   bool _isLatestDataRequest(int requestId) => requestId == _latestDataRequestId;
 
-  StarNyx? _findActiveStarnyxById(String activeId) {
-    for (final starnyx in state.starnyxs) {
-      if (starnyx.id == activeId) {
-        return starnyx;
+  Habit? _findActiveHabitById(String activeId) {
+    for (final habit in state.habits) {
+      if (habit.id == activeId) {
+        return habit;
       }
     }
     return null;
   }
 
-  List<StarNyx> _orderStateStarnyxs(List<String> orderedIds) {
-    if (orderedIds.isEmpty || state.starnyxs.isEmpty) {
-      return state.starnyxs;
+  List<Habit> _orderStateHabits(List<String> orderedIds) {
+    if (orderedIds.isEmpty || state.habits.isEmpty) {
+      return state.habits;
     }
 
-    final byId = <String, StarNyx>{
-      for (final starnyx in state.starnyxs) starnyx.id: starnyx,
+    final byId = <String, Habit>{
+      for (final habit in state.habits) habit.id: habit,
     };
-    final ordered = <StarNyx>[];
+    final ordered = <Habit>[];
     final usedIds = <String>{};
     for (final id in orderedIds) {
-      final starnyx = byId[id];
-      if (starnyx != null && usedIds.add(id)) {
-        ordered.add(starnyx);
+      final habit = byId[id];
+      if (habit != null && usedIds.add(id)) {
+        ordered.add(habit);
       }
     }
 
-    for (final starnyx in state.starnyxs) {
-      if (usedIds.add(starnyx.id)) {
-        ordered.add(starnyx);
+    for (final habit in state.habits) {
+      if (usedIds.add(habit.id)) {
+        ordered.add(habit);
       }
     }
 
-    return <StarNyx>[
+    return <Habit>[
       for (var index = 0; index < ordered.length; index += 1)
         ordered[index].copyWith(displayOrder: index),
     ];
@@ -545,18 +545,18 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   bool _isBlockedCompletionDate({
     required DateTime selectedDate,
-    required StarNyx? activeStarnyx,
+    required Habit? activeHabit,
     required DateTime today,
   }) {
     if (DateUtils.isFutureDate(selectedDate, today: today)) {
       return true;
     }
-    if (activeStarnyx == null) {
+    if (activeHabit == null) {
       return false;
     }
     if (DateUtils.isBeforeStartDate(
       selectedDate,
-      startDate: activeStarnyx.startDate,
+      startDate: activeHabit.startDate,
     )) {
       return true;
     }
@@ -567,16 +567,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
 class _HomeData {
   const _HomeData({
-    required this.starnyxs,
-    required this.activeStarnyx,
+    required this.habits,
+    required this.activeHabit,
     required this.completedDatesForViewedYear,
     required this.progressStats,
   });
 
-  final List<StarNyx> starnyxs;
-  final StarNyx? activeStarnyx;
+  final List<Habit> habits;
+  final Habit? activeHabit;
   final List<DateTime> completedDatesForViewedYear;
-  final StarNyxProgressStats? progressStats;
+  final HabitProgressStats? progressStats;
 }
 
 class _HomeLoadContext {

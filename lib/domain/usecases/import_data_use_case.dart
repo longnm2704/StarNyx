@@ -1,23 +1,23 @@
 import 'dart:convert';
 
-import 'package:starnyx/core/constants/habit_symbols.dart';
-import 'package:starnyx/core/services/app_log_service.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/entities/completion.dart';
-import 'package:starnyx/domain/entities/app_settings.dart';
-import 'package:starnyx/domain/entities/journal_entry.dart';
-import 'package:starnyx/core/utils/json_validation_utils.dart';
-import 'package:starnyx/domain/repositories/starnyx_repository.dart';
-import 'package:starnyx/domain/repositories/completion_repository.dart';
-import 'package:starnyx/domain/repositories/app_settings_repository.dart';
-import 'package:starnyx/domain/repositories/journal_entry_repository.dart';
+import 'package:zodia/core/constants/habit_symbols.dart';
+import 'package:zodia/core/services/app_log_service.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/entities/completion.dart';
+import 'package:zodia/domain/entities/app_settings.dart';
+import 'package:zodia/domain/entities/journal_entry.dart';
+import 'package:zodia/core/utils/json_validation_utils.dart';
+import 'package:zodia/domain/repositories/habit_repository.dart';
+import 'package:zodia/domain/repositories/completion_repository.dart';
+import 'package:zodia/domain/repositories/app_settings_repository.dart';
+import 'package:zodia/domain/repositories/journal_entry_repository.dart';
 
 typedef TransactionRunner = Future<T> Function<T>(Future<T> Function() action);
 
 // Validates and imports a full backup payload into local repositories.
 class ImportDataUseCase {
   const ImportDataUseCase(
-    this._starnyxRepository,
+    this._habitRepository,
     this._completionRepository,
     this._journalEntryRepository,
     this._appSettingsRepository, {
@@ -26,7 +26,7 @@ class ImportDataUseCase {
   }) : _logger = logger,
        _transactionRunner = transactionRunner ?? _runWithoutTransaction;
 
-  final StarNyxRepository _starnyxRepository;
+  final HabitRepository _habitRepository;
   final CompletionRepository _completionRepository;
   final JournalEntryRepository _journalEntryRepository;
   final AppSettingsRepository _appSettingsRepository;
@@ -68,9 +68,9 @@ class ImportDataUseCase {
       throw ImportDataException(validation.errors);
     }
 
-    final starnyxs = (json['starnyxs'] as List<dynamic>)
+    final habits = (json['habits'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
-        .map(_starnyxFromJson)
+        .map(_habitFromJson)
         .toList(growable: false);
     final completions = (json['completions'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
@@ -85,7 +85,7 @@ class ImportDataUseCase {
     );
     _logger.debug(
       'ImportDataUseCase',
-      'parsed starnyxs=${starnyxs.length} completions=${completions.length} '
+      'parsed habits=${habits.length} completions=${completions.length} '
           'journals=${journalEntries.length}',
     );
 
@@ -95,7 +95,7 @@ class ImportDataUseCase {
       try {
         await _clearCurrentData();
         await _saveImportedData(
-          starnyxs: starnyxs,
+          habits: habits,
           completions: completions,
           journalEntries: journalEntries,
           appSettings: appSettings,
@@ -131,26 +131,26 @@ class ImportDataUseCase {
   }
 
   Future<_ImportSnapshot> _captureCurrentData() async {
-    final starnyxs = await _starnyxRepository.getAllStarnyxs();
+    final habits = await _habitRepository.getAllHabits();
     final completions = <Completion>[];
     final journalEntries = <JournalEntry>[];
 
-    for (final starnyx in starnyxs) {
+    for (final habit in habits) {
       completions.addAll(
-        await _completionRepository.getCompletionsForStarnyx(starnyx.id),
+        await _completionRepository.getCompletionsForHabit(habit.id),
       );
       journalEntries.addAll(
-        await _journalEntryRepository.getJournalEntriesForStarnyx(starnyx.id),
+        await _journalEntryRepository.getJournalEntriesForHabit(habit.id),
       );
     }
 
     _logger.debug(
       'ImportDataUseCase',
-      'snapshot captured starnyxs=${starnyxs.length} '
+      'snapshot captured habits=${habits.length} '
           'completions=${completions.length} journals=${journalEntries.length}',
     );
     return _ImportSnapshot(
-      starnyxs: starnyxs,
+      habits: habits,
       completions: completions,
       journalEntries: journalEntries,
       appSettings: await _appSettingsRepository.getAppSettings(),
@@ -158,26 +158,26 @@ class ImportDataUseCase {
   }
 
   Future<void> _clearCurrentData() async {
-    final currentStarnyxs = await _starnyxRepository.getAllStarnyxs();
+    final currentHabits = await _habitRepository.getAllHabits();
     _logger.debug(
       'ImportDataUseCase',
-      'clear current data starnyxs=${currentStarnyxs.length}',
+      'clear current data habits=${currentHabits.length}',
     );
-    for (final starnyx in currentStarnyxs) {
-      await _completionRepository.deleteCompletionsForStarnyx(starnyx.id);
-      await _journalEntryRepository.deleteJournalEntriesForStarnyx(starnyx.id);
-      await _starnyxRepository.deleteStarnyxById(starnyx.id);
+    for (final habit in currentHabits) {
+      await _completionRepository.deleteCompletionsForHabit(habit.id);
+      await _journalEntryRepository.deleteJournalEntriesForHabit(habit.id);
+      await _habitRepository.deleteHabitById(habit.id);
     }
   }
 
   Future<void> _saveImportedData({
-    required List<StarNyx> starnyxs,
+    required List<Habit> habits,
     required List<Completion> completions,
     required List<JournalEntry> journalEntries,
     required AppSettings appSettings,
   }) async {
-    for (final starnyx in starnyxs) {
-      await _starnyxRepository.saveStarnyx(starnyx);
+    for (final habit in habits) {
+      await _habitRepository.saveHabit(habit);
     }
 
     for (final completion in completions) {
@@ -194,8 +194,8 @@ class ImportDataUseCase {
   Future<void> _restoreFromSnapshot(_ImportSnapshot snapshot) async {
     await _clearCurrentData();
 
-    for (final starnyx in snapshot.starnyxs) {
-      await _starnyxRepository.saveStarnyx(starnyx);
+    for (final habit in snapshot.habits) {
+      await _habitRepository.saveHabit(habit);
     }
 
     for (final completion in snapshot.completions) {
@@ -223,8 +223,8 @@ class ImportDataException implements Exception {
   String toString() => 'ImportDataException(${errors.join(', ')})';
 }
 
-StarNyx _starnyxFromJson(Map<String, dynamic> json) {
-  return StarNyx(
+Habit _habitFromJson(Map<String, dynamic> json) {
+  return Habit(
     id: json['id'] as String,
     title: json['title'] as String,
     description: json['description'] as String?,
@@ -240,7 +240,7 @@ StarNyx _starnyxFromJson(Map<String, dynamic> json) {
 
 Completion _completionFromJson(Map<String, dynamic> json) {
   return Completion(
-    starnyxId: json['starnyxId'] as String,
+    habitId: json['habitId'] as String,
     date: DateTime.parse(json['date'] as String),
     completed: json['completed'] as bool,
   );
@@ -250,7 +250,7 @@ JournalEntry _journalEntryFromJson(Map<String, dynamic> json) {
   final date = DateTime.parse(json['date'] as String);
   return JournalEntry(
     id: (json['id'] as num?)?.toInt() ?? 0,
-    starnyxId: json['starnyxId'] as String,
+    habitId: json['habitId'] as String,
     date: date,
     content: json['content'] as String,
     createdAt: json.containsKey('createdAt')
@@ -269,20 +269,20 @@ Future<T> _runWithoutTransaction<T>(Future<T> Function() action) {
 
 AppSettings _appSettingsFromJson(Map<String, dynamic> json) {
   return AppSettings(
-    lastSelectedStarnyxId: json['lastSelectedStarnyxId'] as String?,
+    lastSelectedHabitId: json['lastSelectedHabitId'] as String?,
     updatedAt: DateTime.parse(json['updatedAt'] as String),
   );
 }
 
 class _ImportSnapshot {
   const _ImportSnapshot({
-    required this.starnyxs,
+    required this.habits,
     required this.completions,
     required this.journalEntries,
     required this.appSettings,
   });
 
-  final List<StarNyx> starnyxs;
+  final List<Habit> habits;
   final List<Completion> completions;
   final List<JournalEntry> journalEntries;
   final AppSettings? appSettings;

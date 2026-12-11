@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/utils/glyph_path.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/utils/glyph_path.dart';
 
 import 'home_grid_utils.dart';
 

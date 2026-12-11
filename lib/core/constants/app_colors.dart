@@ -38,7 +38,7 @@ abstract final class AppColors {
   static const info = Color(0xFF6FD3E8); // ice: privacy card, storage bar
   static const destructive = Color(0xFFFF8FA3); // rose: delete text
 
-  static const List<String> starnyxPresetColorHexes = <String>[
+  static const List<String> habitPresetColorHexes = <String>[
     '#F4C46A', // gold
     '#B49CFF', // lavender
     '#6FD3E8', // ice blue

@@ -1,6 +1,6 @@
-import 'package:starnyx/core/constants/enums.dart';
-export 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/core/utils/date_utils.dart';
+import 'package:zodia/core/constants/enums.dart';
+export 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/core/utils/date_utils.dart';
 
 // Domain use cases throw this when business rules reject an action.
 class UseCaseValidationException implements Exception {
@@ -57,8 +57,7 @@ abstract final class UseCaseValidation {
     if (DateUtils.isBeforeStartDate(date, startDate: startDate)) {
       throw const UseCaseValidationException(
         code: UseCaseValidationCode.dateBeforeStartDate,
-        message:
-            'Completion date cannot be earlier than the StarNyx start date.',
+        message: 'Completion date cannot be earlier than the Habit start date.',
       );
     }
 

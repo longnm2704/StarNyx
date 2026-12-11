@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:zodia/core/constants/core_constants.dart';
 
 /// `surfaceLevel1` track with 4px padding; the selected segment is a gold
 /// pill with `onPrimary` text (Overview Tuần / Tháng / Năm).

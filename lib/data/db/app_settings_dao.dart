@@ -13,7 +13,7 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
     )..where((table) => table.id.equals(1))).getSingleOrNull();
   }
 
-  // Watchers keep selected StarNyx state in sync across screens.
+  // Watchers keep selected Habit state in sync across screens.
   Stream<AppSetting?> watchAppSettings() {
     return (select(
       appSettings,

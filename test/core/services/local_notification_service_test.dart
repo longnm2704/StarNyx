@@ -1,7 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:starnyx/core/services/local_notification_service.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
+import 'package:zodia/core/services/local_notification_service.dart';
+import 'package:zodia/domain/entities/habit.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 void main() {
@@ -43,7 +43,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
 
     // The OS shows it once the user allows notifications.
@@ -54,7 +54,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
 
     expect(client.scheduled.length, 1);
@@ -89,7 +89,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
 
     expect(client.scheduled.length, 1);
@@ -113,7 +113,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
 
     expect(client.scheduled.length, 1);
@@ -125,7 +125,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
     expect(client.scheduled.single.body, 'Hydrate: ready to light today?');
 
@@ -138,7 +138,7 @@ void main() {
     });
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
     );
     expect(client.scheduled.last.body, 'Hydrate: hôm nay bạn đã thắp chưa?');
   });
@@ -147,7 +147,7 @@ void main() {
     await service.initialize();
 
     await service.createReminder(
-      _sampleStarNyx(reminderEnabled: false, reminderTime: '09:30'),
+      _sampleHabit(reminderEnabled: false, reminderTime: '09:30'),
     );
 
     expect(client.scheduled, isEmpty);
@@ -157,7 +157,7 @@ void main() {
     await service.initialize();
 
     await service.updateReminder(
-      _sampleStarNyx(reminderEnabled: true, reminderTime: '20:00'),
+      _sampleHabit(reminderEnabled: true, reminderTime: '20:00'),
     );
 
     expect(client.cancelled.length, 1);
@@ -193,7 +193,7 @@ void main() {
       await service.initialize();
 
       await service.createReminder(
-        _sampleStarNyx(reminderEnabled: true, reminderTime: '09:30'),
+        _sampleHabit(reminderEnabled: true, reminderTime: '09:30'),
       );
 
       final scheduledDate = client.scheduled.single.scheduledDate;
@@ -206,11 +206,11 @@ void main() {
   );
 }
 
-StarNyx _sampleStarNyx({
+Habit _sampleHabit({
   required bool reminderEnabled,
   required String? reminderTime,
 }) {
-  return StarNyx(
+  return Habit(
     id: 'habit-1',
     title: 'Hydrate',
     description: null,

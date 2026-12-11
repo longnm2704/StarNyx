@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/app/router/app_router.dart';
-import 'package:starnyx/app/di/service_locator.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/core/services/active_starnyx_color_cache.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/app/router/app_router.dart';
+import 'package:zodia/app/di/service_locator.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/core/services/active_habit_color_cache.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 // Root app widget that wires theme, localization, and navigation together.
-class StarNyxApp extends StatelessWidget {
-  const StarNyxApp({super.key});
+class ZodiaApp extends StatelessWidget {
+  const ZodiaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +18,8 @@ class StarNyxApp extends StatelessWidget {
     final router = serviceLocator<AppRouter>();
 
     // STX-F013: the whole UI takes the active habit's color (gold without one).
-    final accent = serviceLocator.isRegistered<ActiveStarnyxColorCache>()
-        ? serviceLocator<ActiveStarnyxColorCache>().color
+    final accent = serviceLocator.isRegistered<ActiveHabitColorCache>()
+        ? serviceLocator<ActiveHabitColorCache>().color
         : ValueNotifier<Color?>(null);
 
     return ValueListenableBuilder<Color?>(

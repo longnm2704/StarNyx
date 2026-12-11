@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:starnyx/app/theme/app_theme.dart';
-import 'package:starnyx/core/constants/core_constants.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/features/onboarding/presentation/pages/onboarding_complete_page.dart';
+import 'package:zodia/app/theme/app_theme.dart';
+import 'package:zodia/core/constants/core_constants.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/features/onboarding/presentation/pages/onboarding_complete_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late int done;
 
-  final habits = <StarNyx>[
-    StarNyx(
+  final habits = <Habit>[
+    Habit(
       id: 'a',
       title: 'Drink water',
       description: 'Every morning',
@@ -26,7 +26,7 @@ void main() {
       createdAt: DateTime(2026, 11, 19),
       updatedAt: DateTime(2026, 11, 19),
     ),
-    StarNyx(
+    Habit(
       id: 'b',
       title: 'Sleep early',
       description: null,
@@ -50,7 +50,7 @@ void main() {
   Future<void> render(
     WidgetTester tester, {
     double textScale = 1,
-    List<StarNyx>? override,
+    List<Habit>? override,
   }) async {
     await tester.pumpWidget(
       EasyLocalization(
@@ -116,7 +116,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final five = <StarNyx>[
+    final five = <Habit>[
       for (var i = 0; i < 5; i++) habits[i % 2].copyWith(title: 'Habit $i'),
     ];
     await render(tester, override: five);

@@ -2,39 +2,39 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:starnyx/core/constants/enums.dart';
-import 'package:starnyx/domain/entities/starnyx.dart';
-import 'package:starnyx/domain/repositories/starnyx_repository.dart';
-import 'package:starnyx/domain/usecases/count_habits_completed_on_date_use_case.dart';
-import 'package:starnyx/domain/usecases/load_active_starnyx_use_case.dart';
-import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_completion_dates_for_year_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyx_progress_stats_use_case.dart';
-import 'package:starnyx/domain/usecases/load_starnyxs_use_case.dart';
-import 'package:starnyx/domain/usecases/save_starnyx_order_use_case.dart';
-import 'package:starnyx/domain/usecases/select_active_starnyx_use_case.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_bloc.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_event.dart';
-import 'package:starnyx/features/habits/presentation/bloc/habit_list_state.dart';
+import 'package:zodia/core/constants/enums.dart';
+import 'package:zodia/domain/entities/habit.dart';
+import 'package:zodia/domain/repositories/habit_repository.dart';
+import 'package:zodia/domain/usecases/count_habits_completed_on_date_use_case.dart';
+import 'package:zodia/domain/usecases/load_active_habit_use_case.dart';
+import 'package:zodia/domain/entities/habit_progress_stats.dart';
+import 'package:zodia/domain/usecases/load_habit_completion_dates_for_year_use_case.dart';
+import 'package:zodia/domain/usecases/load_habit_progress_stats_use_case.dart';
+import 'package:zodia/domain/usecases/load_habits_use_case.dart';
+import 'package:zodia/domain/usecases/save_habit_order_use_case.dart';
+import 'package:zodia/domain/usecases/select_active_habit_use_case.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_bloc.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_event.dart';
+import 'package:zodia/features/habits/presentation/bloc/habit_list_state.dart';
 
-class _MockLoad extends Mock implements LoadStarnyxsUseCase {}
+class _MockLoad extends Mock implements LoadHabitsUseCase {}
 
-class _MockLoadActive extends Mock implements LoadActiveStarNyxUseCase {}
+class _MockLoadActive extends Mock implements LoadActiveHabitUseCase {}
 
-class _MockSelect extends Mock implements SelectActiveStarNyxUseCase {}
+class _MockSelect extends Mock implements SelectActiveHabitUseCase {}
 
-class _MockSaveOrder extends Mock implements SaveStarNyxOrderUseCase {}
+class _MockSaveOrder extends Mock implements SaveHabitOrderUseCase {}
 
 class _MockCount extends Mock implements CountHabitsCompletedOnDateUseCase {}
 
-class _MockRepository extends Mock implements StarNyxRepository {}
+class _MockRepository extends Mock implements HabitRepository {}
 
-class _MockStats extends Mock implements LoadStarNyxProgressStatsUseCase {}
+class _MockStats extends Mock implements LoadHabitProgressStatsUseCase {}
 
 class _MockDates extends Mock
-    implements LoadStarNyxCompletionDatesForYearUseCase {}
+    implements LoadHabitCompletionDatesForYearUseCase {}
 
-StarNyx _habit(String id) => StarNyx(
+Habit _habit(String id) => Habit(
   id: id,
   title: 'Habit $id',
   description: null,
@@ -66,15 +66,15 @@ void main() {
     ).thenAnswer((_) async => _habit('1'));
     when(
       () => count(
-        starnyxIds: any(named: 'starnyxIds'),
+        habitIds: any(named: 'habitIds'),
         date: any(named: 'date'),
       ),
     ).thenAnswer((_) async => 1);
     bloc = HabitListBloc(
-      loadStarnyxsUseCase: load,
-      loadActiveStarNyxUseCase: loadActive,
-      selectActiveStarNyxUseCase: select,
-      saveStarNyxOrderUseCase: saveOrder,
+      loadHabitsUseCase: load,
+      loadActiveHabitUseCase: loadActive,
+      selectActiveHabitUseCase: select,
+      saveHabitOrderUseCase: saveOrder,
       countHabitsCompletedOnDateUseCase: count,
       nowBuilder: () => DateTime(2026, 4, 19, 10),
     );
@@ -99,7 +99,7 @@ void main() {
   });
 
   test('load success with no habits is an empty success', () async {
-    when(() => load()).thenAnswer((_) async => <StarNyx>[]);
+    when(() => load()).thenAnswer((_) async => <Habit>[]);
     when(
       () => loadActive(now: any(named: 'now')),
     ).thenAnswer((_) async => null);
@@ -171,17 +171,14 @@ void main() {
     expect(state.orderStatus, AsyncStatus.failure);
   });
 
-  test(
-    'SaveStarNyxOrderUseCase persists the order via the repository',
-    () async {
-      final repository = _MockRepository();
-      when(() => repository.reorderStarnyxs(any())).thenAnswer((_) async {});
+  test('SaveHabitOrderUseCase persists the order via the repository', () async {
+    final repository = _MockRepository();
+    when(() => repository.reorderHabits(any())).thenAnswer((_) async {});
 
-      await SaveStarNyxOrderUseCase(repository)(<String>['b', 'a']);
+    await SaveHabitOrderUseCase(repository)(<String>['b', 'a']);
 
-      verify(() => repository.reorderStarnyxs(<String>['b', 'a'])).called(1);
-    },
-  );
+    verify(() => repository.reorderHabits(<String>['b', 'a'])).called(1);
+  });
 
   test(
     'loads each habit streak and the last 7 days across a year edge',
@@ -190,12 +187,12 @@ void main() {
       final dates = _MockDates();
       when(
         () => stats(
-          starnyxId: any(named: 'starnyxId'),
+          habitId: any(named: 'habitId'),
           year: any(named: 'year'),
           today: any(named: 'today'),
         ),
       ).thenAnswer(
-        (_) async => const StarNyxProgressStats(
+        (_) async => const HabitProgressStats(
           currentStreak: 3,
           longestStreak: 3,
           totalCompletedCount: 3,
@@ -205,16 +202,16 @@ void main() {
         ),
       );
       when(
-        () => dates(starnyxId: any(named: 'starnyxId'), year: 2025),
+        () => dates(habitId: any(named: 'habitId'), year: 2025),
       ).thenAnswer((_) async => <DateTime>[DateTime(2025, 12, 31)]);
       when(
-        () => dates(starnyxId: any(named: 'starnyxId'), year: 2026),
+        () => dates(habitId: any(named: 'habitId'), year: 2026),
       ).thenAnswer((_) async => <DateTime>[DateTime(2026, 1, 2)]);
       final weekBloc = HabitListBloc(
-        loadStarnyxsUseCase: load,
-        loadActiveStarNyxUseCase: loadActive,
-        selectActiveStarNyxUseCase: select,
-        saveStarNyxOrderUseCase: saveOrder,
+        loadHabitsUseCase: load,
+        loadActiveHabitUseCase: loadActive,
+        selectActiveHabitUseCase: select,
+        saveHabitOrderUseCase: saveOrder,
         countHabitsCompletedOnDateUseCase: count,
         loadProgressStatsUseCase: stats,
         loadCompletionDatesUseCase: dates,

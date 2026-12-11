@@ -15,8 +15,8 @@ class HomeReloadRequested extends HomeEvent {
   const HomeReloadRequested();
 }
 
-class HomeActiveStarnyxSelected extends HomeEvent {
-  const HomeActiveStarnyxSelected(this.id);
+class HomeActiveHabitSelected extends HomeEvent {
+  const HomeActiveHabitSelected(this.id);
 
   final String id;
 
@@ -50,8 +50,8 @@ class HomeCompletionToggled extends HomeEvent {
   const HomeCompletionToggled();
 }
 
-class HomeStarNyxOrderChanged extends HomeEvent {
-  const HomeStarNyxOrderChanged(this.orderedIds);
+class HomeHabitOrderChanged extends HomeEvent {
+  const HomeHabitOrderChanged(this.orderedIds);
 
   final List<String> orderedIds;
 
