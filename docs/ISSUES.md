@@ -614,12 +614,20 @@ Replaces the Obsidian Lumina look (black + emerald) from the U-section.
 | 8 | Onboarding welcome | `08_onboarding_welcome.png` | `Onboarding.dc.html` |
 | 9 | Splash | `09_splash.png` | `Splash.dc.html` |
 | 10 | App icon (sizes, masks, monochrome) | `10_app_icon.png` | `AppIcon.dc.html` |
+| 11 | Home, empty | `11_home_empty.png` | `HomeEmpty.dc.html` |
+| 12 | Overview, empty | `12_overview_empty.png` | `OverviewEmpty.dc.html` |
+| 13 | Journal, empty | `13_journal_empty.png` | `JournalEmpty.dc.html` |
+| 14 | About | `14_about.png` | `About.dc.html` |
+| 15 | Backup & import | `15_backup.png` | `Backup.dc.html` |
+| 16 | Export: passphrase sheet | `16_backup_export_sheet.png` | `BackupExportSheet.dc.html` |
+| 17 | Import: unlock sheet (error state) | `17_backup_import_sheet.png` | `BackupImportSheet.dc.html` |
+| 18 | Language picker sheet (live preview) | `18_language_sheet.png`, `18b_language_sheet_preview_en.png` | `LanguageSheet.dc.html` |
 
 Tick `[x]` when an issue is done.
 
 **Rule:** when an issue is done, tick its `[x]` in this file and commit the change (issue work + this file) before moving on to the next issue.
 
-**Suggested order:** N001 → N002 → N003 → N004 → N005 → N006 → N007 → N008 → N009 → N014 → N010 → N011 → N012 → N013 → N015 → N016 → N017 → N018 → N022 → N023 → N024 → N025 → N019 → N020 → N021. N018 + N022 (icon) can start any time in parallel since they do not depend on the token work.
+**Suggested order:** N001 → N002 → N003 → N004 → N005 → N006 → N007 → N008 → N009 → N014 → N010 → N011 → N012 → N013 → N015 → N016 → N017 → N026 → N027 → N028 → N018 → N022 → N023 → N024 → N025 → N019 → N020 → N021. N018 + N022 (icon) can start any time in parallel since they do not depend on the token work.
 
 **Ground rules (apply to every issue):**
 - This is a visual redesign. Every existing feature stays working: past-7-days check-in via the selected date, year stepping, habit reorder, journal search / delete + undo / detail, mood, energy, sleep and tags, backup export/import with passphrase, delete-all, language, per-habit reminders, onboarding flow. Where a mockup omits a feature, keep the feature and style it with the new tokens; do not delete it.
@@ -914,7 +922,7 @@ Tick `[x]` when an issue is done.
     - Last group:
       - "Giới thiệu StarNyx" with `v{version}` and a chevron (`package_info_plus`);
       - "Xóa toàn bộ dữ liệu" in `destructive` text, which opens the existing double-confirm flow.
-    - `backup_page.dart` and `about_page.dart` restyled with the same group/row components; no new features.
+    - `backup_page.dart`, `about_page.dart` and the backup dialogs: see STX-N027.
 
 ## Epic N-J - Onboarding
 
@@ -954,6 +962,123 @@ Tick `[x]` when an issue is done.
       - one 52 px row per created habit with its glyph and the reminder time;
       - gold CTA to Home.
     - Copy: replace the Obsidian-era wording that no longer fits ("Khởi tạo nền tảng", "kiến tạo chu kỳ tích cực", "BƯỚC VÀO KỶ NGUYÊN MỚI") with the calmer tone of N016; strings in vi/en/ja.
+
+## Epic N-M - Empty States & Secondary Screens
+
+- [ ] **STX-N026**: Empty states for Home, Overview and Journal
+  - _Must-have · kind:feature · depends on: STX-N007, STX-N011, STX-N012_
+  - Design: `11_home_empty.png`, `12_overview_empty.png`, `13_journal_empty.png`; sources `HomeEmpty.dc.html`, `OverviewEmpty.dc.html`, `JournalEmpty.dc.html`
+  - Files: `home_body_builder.dart` / `home_shell_view.dart` (no-habit branch), `overview_page.dart`, `journal_page.dart`, `lib/core/widgets/app_empty_state.dart`
+  - Acceptance criteria:
+    - **Home: no habits** (replaces today's no-habit view; the floating nav stays):
+      - **Header:** a gold 18 px sparkle with "StarNyx" in Space Grotesk 18/700 on the left, instead of the habit pill; the profile button on the right.
+      - **Year block:** "2026" at 44/700 with the subtitle `365 ngôi sao đang chờ được thắp`. The number is the real day count, so 366 in a leap year.
+      - **Grid card:** the same card as N008 (21 columns), every cell a 3 px `#1F2648` dot. In its center sits a 96 px soft gold radial disc (22 % → 4 %) with a 40 px outlined gold sparkle (stroke 1.6).
+      - **Text:** title "Bầu trời còn trống" at 24/700; body at 14/1.5 `textSecondary`, centered: "Tạo thói quen đầu tiên và chọn cung hoàng đạo cho nó. Mỗi ngày làm được, cung ấy sẽ sáng lên."
+      - **CTA:** gold 56 px "+ Tạo thói quen đầu tiên", which opens the create form (N014).
+    - **Overview: no habits** (`overview.empty_*`). The segmented range control is hidden. The real layout is shown as a quiet "ghost":
+      - the ring card with an empty `#1C2342` track plus a dotted inner ring (`#2A3152`, dash 2 / gap 7), "0%" in `textTertiary`, "Chưa có ngôi sao nào" and two `0` metrics;
+      - the "Ma trận kỷ luật" card in `textSecondary` with 7 rows × 26 columns of `#151B33` cells;
+      - then the title "Chưa có gì để thống kê" (22/700), a body explaining what will appear, and a gold "+ Tạo thói quen" CTA to the form.
+      - The same empty view shows when habits exist but nothing has been lit yet, with the CTA changed to "Thắp hôm nay" going to Home. Pick one and document it.
+    - **Journal: habits exist, no entries:**
+      - the header without the search button (nothing to search); the habit chips and the compose card as in N012;
+      - an 88 px soft gold disc with a 36 px open-book icon and a 12 px sparkle at its top-right;
+      - the title "Chưa có gì được ghi lại" (22/700) and the existing `journal.empty_message`;
+      - "GỢI Ý ĐỂ BẮT ĐẦU" (overline) with 3 prompt rows (48 px, radius 16, `surfaceLevel1`, chevron):
+        - "Hôm nay điều gì khiến bạn thấy bình an?"
+        - "Một việc nhỏ bạn đã làm tốt hôm nay"
+        - "Điều bạn muốn nhớ về ngày này"
+        Tapping a prompt opens the editor (N013) with the prompt as placeholder/first line. A filtered habit with no entries shows the same view.
+    - **Journal: no habits at all:** keep today's behavior (point to creating a habit), styled like the Overview empty state.
+    - All new strings localized (vi/en/ja, STX-N019). Each empty view fits 320×568 at 2.0 text scale by scrolling, with nothing hidden behind the floating nav.
+    - Widget tests: each empty view renders and its CTA navigates.
+
+- [ ] **STX-N027**: About page, backup page and backup sheets
+  - _Must-have · kind:feature · depends on: STX-N003, STX-N015, STX-N016 (wheel painter)_
+  - Design: `14_about.png`, `15_backup.png`, `16_backup_export_sheet.png`, `17_backup_import_sheet.png`; sources `About.dc.html`, `Backup.dc.html`, `BackupExportSheet.dc.html`, `BackupImportSheet.dc.html`
+  - Files: `about_page.dart`, `backup_page.dart`, the export/import passphrase dialogs and confirm dialogs used by the backup flow
+  - Acceptance criteria:
+    - **About (`about_page.dart`):**
+      - **Header:** a back 44 px circle, then "Về StarNyx" in Space Grotesk 16/600 beside it.
+      - **Hero:** a soft gold glow, the mini zodiac wheel (≈ 148 px, the N016 painter, Pisces lit) and "StarNyx" at 28/700. Below it, `Phiên bản {version} ({build})` at 13 px `textSecondary`, from `package_info_plus`.
+      - **Three cards** (radius 20, padding 16, gap 10), each with a 40 px tinted badge (radius 12), a title at 16/600 and body at 13/1.5 `textSecondary`:
+        - Sứ mệnh: sparkle icon, gold;
+        - Quyền riêng tư là trên hết: shield-check icon, ice;
+        - **Bầu trời của riêng bạn**: moon icon, lavender. This replaces `about_experience_*`, whose copy talks about "đen tuyền / OLED" and no longer fits; new copy: "Mỗi thói quen mang một cung hoàng đạo. Ngày nào làm được, cung ấy sáng lên trên nền trời đêm dịu mắt cho những buổi tối muộn."
+      - **Footer** `about_made_with` at 12 px `textTertiary`, centered, pinned to the bottom. The page scrolls on small screens.
+    - **Backup page (`backup_page.dart`):**
+      - **Header:** a back 44 px circle; title "Sao lưu & Nhập dữ liệu" at 30/700 (it may wrap to 2 lines); intro at 14 px "StarNyx không sao lưu tự động. Hãy xuất một tệp và giữ nó ở nơi an toàn."
+      - **Export card** (radius 24, padding 18):
+        - a gold 44 px badge with an upload icon, the title "Xuất bản sao lưu" at 17/600, and a hint;
+        - a row of 3 mini stats from `StorageStats`: thói quen / lượt thắp / ghi chú (Space Grotesk 18/600 on `surfaceLevel2`, radius 14);
+        - a gold 52 px CTA that opens the export sheet.
+      - **Import card:**
+        - a lavender badge with a download icon, title and hint;
+        - a rose warning box (rose @ 8 % fill, `#FFC2CD` text, warning icon): "Mọi thói quen, lượt thắp và ghi chú hiện tại trên máy sẽ bị thay thế.";
+        - an outline 52 px "Chọn tệp sao lưu" button that opens the existing file picker.
+      - **Footer:** a privacy note at 12 px `textTertiary`.
+      - With 0 habits, the export CTA stays enabled (exporting an empty backup is valid) unless the codec refuses it; keep today's behavior.
+    - **Export sheet** (replaces the passphrase dialog + the privacy-warning dialog):
+      - **Sheet shell:** a modal bottom sheet, radius 28 at the top, fill `#11162C`, 1 px top border, a 36×4 handle, a 60 % scrim, and padding `10 20 34`.
+      - **Title and text:** "Bảo vệ bản sao lưu" at 22/700, then a 14 px explainer.
+      - **Encryption toggle row:** 56 px, lock icon, "Mã hóa bằng mật khẩu", switch. **On by default.** Off hides the two fields and changes the CTA to "Xuất không mã hóa".
+      - **Two password fields:** MẬT KHẨU with a show/hide eye button (44 px) and a gold border when focused; XÁC NHẬN MẬT KHẨU with an ice check icon when the two match. On a mismatch, the existing `backup_passphrase_mismatch` shows in rose under the field and the CTA is disabled.
+      - **Info box:** gold @ 8 % with the privacy warning, short form. This folds `backup_privacy_warning_*` into the sheet, so the second dialog is removed.
+      - **Buttons:** "Hủy" (outline, flex 1) and a gold CTA (flex 2), "Xuất bản đã mã hóa" or "Xuất không mã hóa", which runs the existing export with or without the passphrase. The share sheet and success snackbar are unchanged.
+    - **Import sheet** (replaces `import_confirm_*` + `backup_import_passphrase_*` dialogs):
+      - **After a file is picked:** the sheet shows a 52 px lavender lock badge, the title "Mở khóa bản sao lưu" and the existing message.
+      - **File row:** file icon, the picked file name ellipsized, and an "Đã mã hóa" tag.
+      - **Password field:** a show/hide eye button. A wrong passphrase gives a 1.5 px rose border, `aria-invalid`, and the existing error message under it. The sheet stays open and keeps focus.
+      - **Warning box:** the rose box with `import_confirm_message`.
+      - **Buttons:** "Hủy" and a gold "Mở khóa & nhập".
+      - **Unencrypted file:** the same sheet without the password field, with the CTA "Nhập", so the replace confirmation is always shown exactly once.
+      - **On success:** the existing post-import flow (reminder permission ask from commit c05500b, onboarding flag) and then Home.
+    - Keyboard: the sheets move above the keyboard (`viewInsets`); the CTA stays visible at 320×568.
+    - Tests:
+      - export: toggle on/off changes the CTA; a mismatch disables it;
+      - import: a wrong passphrase shows the error and keeps the sheet open; the unencrypted path skips the field;
+      - About shows the version from a mocked `PackageInfo`.
+
+- [ ] **STX-N028**: Language picker sheet with live preview
+  - _Should-have · kind:feature · depends on: STX-N003, STX-N004_
+  - Design: `18_language_sheet.png` (current language), `18b_language_sheet_preview_en.png` (another language picked), `LanguageSheet.dc.html` (interactive on the canvas)
+  - Files: `settings_page.dart` (`_showLanguagePicker`, `_LanguageOption` → new `language_sheet.dart`), `lib/core/widgets/app_sheet.dart`
+  - Acceptance criteria:
+    - **Sheet shell:**
+      - radius 32 at the top, fill `#0D1229`, 1 px top border `border`, shadow `0 -30 60 -20 rgba(0,0,0,0.8)`, a 62 % scrim, padding `10 20 34`;
+      - a soft gold radial glow (460×300, gold @ 12 %) clipped at the top of the sheet; a 36×4 handle.
+    - **Everything in the sheet except the tiles follows the language that is _selected_, not the app locale.** This is the core of the design: picking a language previews it before it is applied.
+      - Load the three translation maps once, or keep a small const map of the ~10 strings involved.
+      - Mark each text with its locale (`Text(locale:)`) so CJK glyphs render with the right font.
+    - **Header (centered):** the title (Ngôn ngữ / Language / 言語) at Space Grotesk 24/700; the subtitle at 13 px `textSecondary`: "Áp dụng ngay cho ứng dụng và lời nhắc." / "Applies to the app and reminders right away." / "アプリとリマインダーにすぐ反映されます。".
+    - **Preview card** (radius 24, `#070A17`, 1 px `borderSubtle`, padding 14, gap 12):
+      - **Overline:** XEM TRƯỚC / PREVIEW / プレビュー, at 11/600 with +1 tracking in `textTertiary`.
+      - **Notification mock:** radius 16 on `rgba(180,190,255,0.07)`; a 30 px app-icon tile; "StarNyx" at 12/600 with the time on the right; one line of the real reminder copy (`home.reminder_body` with the **active habit's** title, ellipsized).
+      - **Habit row:**
+        - a 40 px gold-soft badge with the active habit's sign glyph;
+        - the habit title in Space Grotesk 15/600;
+        - meta at 12 px: `{sign name} · {streak}` in that language;
+        - on the right, the last 7 days as 10 px glyphs (lit = habit color with glow, missed = `#2A3152`).
+        Real data for the active habit. With no habits, use a sample habit in each language: "Thiền 10 phút" / "10-min meditation" / "瞑想10分".
+      - **Button mock:** a 44 px gold pill with the glyph and the "Thắp hôm nay" / "Light today" / "今日を灯す" label. It is not tappable (`ExcludeSemantics` + `IgnorePointer`).
+    - **Language tiles:** a 3-column grid, gap 10; each tile min height 112, radius 20, padding `14 8 12`, centered column, gap 8.
+      - **Content:** a 40 px round flag (`assets/icons/{vn,us,jp}.png`); the name in its own language at Space Grotesk 15/600; the code tag VI / EN / JA at 11/600 with +1 tracking. The tile of the **current** app language shows a `●` before its code.
+      - **Selected tile:** gold @ 10 % fill, 1.5 px gold border, a glow shadow `0 10 30 -14 gold`, and a 1.5 px gold ring around the flag (2 px gap). The code tag turns gold.
+      - **Unselected tile:** `#11173A` fill with a 1.5 px `border`; code tag in `textTertiary`.
+    - **CTA** (56 px, radius 20):
+      - selected == current: an outline button "Đang dùng Tiếng Việt" / "English is in use" / "日本語を使用中", which just closes the sheet;
+      - selected ≠ current: a gold button "Dùng Tiếng Việt" / "Use English" / "日本語にする", which calls `setLocale`, runs `SyncNotificationsUseCase.rebuildAllFromLocalData()` (as today) and closes the sheet.
+    - **Behavior change:** tapping a tile now only **selects and previews**; the CTA applies. Today a tap applies immediately. Dismissing the sheet (swipe or scrim) applies nothing.
+    - Motion: the preview texts cross-fade (150 ms) when the selection changes; reduced motion = instant.
+    - Semantics: the tiles are a radio group (`selected`, label = native name + code); the preview card is grouped with the label "Xem trước" so screen readers do not read every mock string.
+    - Layout fits 320×568 and 2.0 text scale by scrolling inside the sheet. At 320 px the tiles keep 3 columns; names may wrap to 2 lines.
+    - The keys `settings-language-picker` / `settings-language-row` are kept; add `language-tile-{code}` and `language-apply`.
+    - Widget tests:
+      - the current locale tile is selected and the CTA is the outline state;
+      - tapping EN updates the preview strings to English without changing `context.locale`;
+      - tapping the CTA switches the locale, calls rebuild, and closes the sheet;
+      - dismissing does not change the locale.
 
 ## Epic N-K - App Icon & Splash
 
@@ -1078,7 +1203,7 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
 - [ ] **STX-N020**: Visual QA against `docs/designs`
   - _Must-have · kind:test · depends on: STX-N006 … STX-N017, STX-N022 … STX-N025_
   - Acceptance criteria:
-    - Each of the 10 screenshots in `docs/designs/` is compared side-by-side with the app at 390×844. Each screen is also checked at 320×568 and at text scale 2.0.
+    - Each of the 18 screenshots in `docs/designs/` is compared side-by-side with the app at 390×844. Each screen is also checked at 320×568 and at text scale 2.0.
     - Differences are fixed or listed in the PR with a reason (e.g. a kept feature the mockup omits).
     - PR screenshots: Home (today not lit / lit / past day selected), Habit list (normal / reorder), Overview (week / month / year), Journal list, Journal editor, Journal detail, Form (create / edit with legacy symbol), Settings, Backup, About, Onboarding ×4, splash (native → Flutter hand-off), launcher icon on Android masks + iOS.
     - No overflow, no clipped text, nothing hidden behind the floating nav, no dead buttons.
@@ -1100,3 +1225,204 @@ Design: `docs/designs/09_splash.png`, `docs/designs/10_app_icon.png`; sources `d
       - month-label code in the grid, if any;
       - widgets left unused.
     - `dart format` applied; the R- and U-sections of this file are untouched.
+
+---
+
+# StarNyx Nocturne: QA Feedback (2026-12-11)
+
+Feedback from testing the Nocturne build on a device. IDs `STX-F0xx`. Each issue names the root cause found in the code, so the fix goes where all callers route through. Design reference stays `docs/designs/` and the canvas.
+
+Tick `[x]` when an issue is done.
+
+**Rule:** when an issue is done, tick its `[x]` in this file and commit the change (issue work + this file) before moving on to the next issue.
+
+**Suggested order:** F005 → F007 → F006 → F011 → F001 → F002 → F003 → F004 → F010 → F008 → F009. Do the bugs first, then the polish; F010 before the motion work so the screenshots are compared on final spacing.
+
+## Epic F-A - Onboarding
+
+- [ ] **STX-F001**: Welcome (step 1): remove the "Không theo dõi" chip
+  - _Must-have · kind:polish · depends on: —_
+  - Files: `lib/features/onboarding/presentation/pages/onboarding_welcome_page.dart` (chip list at ~L104), `assets/translations/{vi,en,ja}.json`
+  - Acceptance criteria:
+    - The welcome page shows only two chips: "Hoàn toàn offline" and "Không tài khoản". They sit on one row at 390 px and wrap cleanly at 320 px.
+    - The key `onboarding.welcome.chip_no_tracking` is removed from vi/en/ja (key-parity test stays green) unless it is still used elsewhere. Check with `grep` first.
+    - Update `docs/designs/08_onboarding_welcome.png` expectations in STX-N016 / N020 (two chips).
+
+- [ ] **STX-F002**: Steps 2–3 header: drop the back button, right-align "Bỏ qua" like step 1
+  - _Must-have · kind:polish · depends on: —_
+  - Files: `lib/features/onboarding/presentation/widgets/onboarding_widgets.dart` (`OnboardingHeader`), `onboarding_template_picker_page.dart`, `onboarding_reminder_page.dart`, `onboarding_flow.dart`
+  - Root cause:
+    - "Bỏ qua" is not right-aligned because `OnboardingHeader` lays out `Expanded(step)` + `Flexible(TextButton)`. With flex 1:1 the `Flexible` gets half the row, and the button sits at the start of that half.
+  - Acceptance criteria:
+    - `OnboardingHeader` matches the welcome page header (step 1): the step label ("BƯỚC 2 / 3") on the left, "Bỏ qua" / the reminder skip label **flush right**. Same 44 px height, same `AppSpacing.pageHorizontal` / `pageTop` padding as step 1.
+      - Implementation: `Expanded(step)` + an un-flexed `TextButton` whose label is bounded with `maxLines: 1` and `ConstrainedBox(maxWidth: ~45 % of the row)`. Or `Row(mainAxisAlignment: spaceBetween)`.
+    - The `AppCircleIconButton` back button (`Key('onboarding-back')`) is **removed** from the header, along with its `onBack` parameter if nothing else needs it.
+    - Going back still works everywhere:
+      - iOS edge swipe (the nested `Navigator` uses `MaterialPageRoute`, which gives the Cupertino swipe on iOS; verify it is not blocked);
+      - Android system/predictive back (handled by `NavigatorPopHandler` in `onboarding_flow.dart`).
+    - While habits are being saved (`_saving` on the reminder page), back and swipe stay blocked (`PopScope(canPop: !_saving)`, unchanged).
+    - Tests: the `onboarding-back` finders are removed or replaced by `tester.pageBack()` / a simulated system back. Add a widget test that "Bỏ qua" is right-aligned (its right edge ≈ screen width − `pageHorizontal`) on steps 1, 2 and 3.
+
+- [ ] **STX-F003**: Reminder step (3): skip alignment, footer icon, tap the time to open the Cupertino picker
+  - _Must-have · kind:feature · depends on: STX-F002_
+  - Files: `onboarding_reminder_page.dart` (footer ~L218–250; shared time card ~L395–470), `starnyx_form/presentation/widgets/starnyx_cupertino_picker.dart`
+  - Acceptance criteria:
+    - "Bỏ qua nhắc nhở" is right-aligned. This comes from F002; verify it here since this label is the longest, ellipsized only if it truly cannot fit.
+    - The footer line under the "Bắt đầu" button loses its leading `strokeRoundedSlidersHorizontal` icon: centered text only (`onboarding.reminder.footer`, `labelSmall`, `textTertiary`).
+    - The big shared time (`Key('onboarding-shared-time')`) becomes tappable. Tapping it opens `showStarnyxCupertinoDateTimePicker(mode: time)` with the current shared time, the same picker the per-habit rows already use via `_pickTime`.
+      - Confirming sets the shared time.
+      - Cancelling changes nothing.
+      - The ↓ / ↑ buttons stay as quick ±step adjusters.
+    - The time is wrapped in a real button: `Semantics(button: true, label: 'onboarding.reminder.edit_time')`, ≥ 44 px tall, with an ink/press state. It gets a subtle affordance: a 1 px dashed gold underline, or a small chevron-down after the time; pick one and match `06_habit_form.png` row style.
+    - Picker minute interval matches the stepper step (or 1 min if the stepper uses 1). The picked value round-trips through `_parse`/format without drift.
+    - Widget tests: tapping the shared time opens the picker; picking 21:30 updates the label; the per-habit row still opens its own picker.
+
+- [ ] **STX-F004**: Completion page: pin the "Vào màn hình chính" button to the bottom
+  - _Must-have · kind:polish · depends on: —_
+  - Files: `lib/features/onboarding/presentation/pages/onboarding_complete_page.dart` (CTA at ~L112 currently inside the `ListView` at ~L45)
+  - Acceptance criteria:
+    - The page is `Column(Expanded(scrollable content), bottom CTA area)`, the same structure as the reminder page footer.
+      - The CTA stays fixed above the bottom safe area: padding `AppSpacing.sm` top, `pageHorizontal` sides, `sm` + safe-area bottom.
+      - The habit rows and hero scroll behind it.
+    - When content is short, the CTA is still at the bottom, not floating under the list.
+    - When content is long (5 habits, 320×568, text scale 2.0), the list scrolls and nothing is hidden behind the button. Add an 8 px gap or a 24 px top fade on the CTA area.
+    - Widget test: on a 320×568 surface with 5 habits, the CTA's bottom equals screen height − safe area − padding, and the last habit row is reachable by scrolling.
+
+## Epic F-B - Settings
+
+- [ ] **STX-F005**: "Xóa toàn bộ dữ liệu ứng dụng" opens the backup screen instead of deleting
+  - _Must-have · kind:bug · depends on: —_
+  - Files: `lib/features/settings/presentation/pages/settings_page.dart` (~L127), `lib/features/settings/presentation/pages/backup_page.dart` (danger zone ~L154–200, confirm dialogs ~L240–260, success/error ~L85–100)
+  - Root cause:
+    - `onDeleteAllTap` pushes `BackupPage(onBack: …, showDangerZone: false)`, so it opens the backup screen with the delete section **hidden**. The delete flow only exists inside `BackupPage`'s danger zone.
+  - Acceptance criteria:
+    - Tapping "Xóa toàn bộ dữ liệu" in Settings runs the delete flow **in place**: the existing double confirm (`delete_all_confirm_*` then `delete_all_final_*`, destructive style) → `DeleteAllDataUseCase` → the success snackbar `delete_all_success`, or the error snackbar `delete_all_error`. There is no navigation to the backup page.
+    - Extract the flow from `BackupPage` into one shared function, e.g. `Future<bool> confirmAndDeleteAllData(BuildContext)` in `settings/presentation/`. Remove the danger zone and the `showDangerZone` flag from `BackupPage`: per `15_backup.png` the backup page has no delete section, and Settings is the single entry point.
+    - After a successful delete, the same side effects as today:
+      - `onDataReplaced` fires (habits/journal/overview reload);
+      - the onboarding flag resets (STX-U024), so the app returns to onboarding;
+      - reminders are cleared.
+    - Tests:
+      - tapping the Settings row shows the first confirm dialog, and no `BackupPage` is pushed;
+      - cancel at either step deletes nothing;
+      - confirming both steps calls the use case once and triggers `onDataReplaced`.
+
+- [ ] **STX-F006**: Storage row in Settings wraps; it needs room for the full text
+  - _Must-have · kind:bug · depends on: —_
+  - Files: `settings_page.dart` (storage row ~L590–630)
+  - Root cause:
+    - The title (`Flexible`) and the summary (`Expanded`, `bodyLarge` 16 px, `textAlign.end`) share one row. "4 thói quen · 812 sao · 46 ghi chép" (≈ 260 px at 16 px) plus "Dung lượng" do not fit in the 318 px card content width, so the summary drops to a second line mid-phrase. en/ja and large numbers are worse.
+  - Acceptance criteria:
+    - Layout becomes two lines, both full width:
+      - line 1 is the title "Dung lượng" at 13 px `textSecondary`;
+      - line 2 is the summary at 15 px `textPrimary` with tabular figures and `softWrap: true`;
+      - then the 6 px bar, 10 px below.
+      - If a phrase must wrap (2.0 text scale), it wraps at the `·` separators, never inside "812 sao": use non-breaking spaces (` `) between number and unit.
+    - No overflow and no clipped text at 320 px width, 2.0 text scale, in vi / en / ja, with large values (9 999 sao, 999 ghi chép).
+    - Widget test at 320×568 and text scale 2.0: no `RenderFlex` overflow; the summary is fully visible.
+
+- [ ] **STX-F007**: Storage analysis shows raw placeholders `{habits} thói quen {checkins} sao {journal} ghi chép`
+  - _Must-have · kind:bug · depends on: —_
+  - Files: `backup_page.dart` (`_StorageSummaryRow`, ~L675), all `assets/translations/*.json`
+  - Root cause:
+    - `settings.storage_summary` uses **named** placeholders (`{habits}`, `{checkins}`, `{journal}`).
+    - `backup_page.dart` passes **positional** `args: ['$habits', '$checkins', '$journal']`. easy_localization only replaces `{}` with positional args, so the braces are printed as-is.
+    - `settings_page.dart` already passes `namedArgs` correctly, which is why only one screen shows it.
+  - Acceptance criteria:
+    - `_StorageSummaryRow` uses `namedArgs: {'habits': …, 'checkins': …, 'journal': …}`. Better: both call sites use one helper, `storageSummaryText(StorageStats)`, so they cannot drift again.
+    - Audit for the same mistake across the app:
+      - grep every `.tr(args:` and `.plural(` call;
+      - check that its translation uses `{}`, not `{name}`;
+      - and the reverse: `namedArgs` with a `{}` string.
+      Fix every mismatch found and list them in the PR.
+    - Add a guard test that loads `vi.json` and fails if any key mixes `{}` and `{name}`. Optionally, a test that pumps Settings and Backup and asserts no `Text` contains `{` or `}`.
+    - Values shown match `StorageStats` (habit count, completion count, journal count), with plural forms correct in en ("1 habit · 1 star · 1 note").
+
+## Epic F-C - Navigation & Motion
+
+- [ ] **STX-F008**: Bottom nav: animated sliding pill and tab-switch transition
+  - _Must-have · kind:feature · depends on: STX-N006_
+  - Files: `lib/app/shell/app_shell.dart` (`AppShellBottomNavBar`, `_AppShellNavDestination` ~L230–345, `IndexedStack` ~L197), `lib/core/constants/app_durations.dart`
+  - Current:
+    - Each destination animates only its own width (`AnimatedSize`), so the gold pill jumps between tabs and the content swaps instantly.
+  - Acceptance criteria:
+    - **Sliding pill:**
+      - One gold-soft pill is painted **behind** the destinations. It animates its `left` + `width` from the old tab to the new one. Measure the slots with `GlobalKey`/`LayoutBuilder`, or use a fixed-width layout where the active slot is wider. ~280 ms, `Curves.easeOutCubic`.
+      - The 20×2 glow indicator rides with the pill.
+      - The label fades/slides in inside the new slot (≈ 120 ms delay, 160 ms fade); the old label fades out.
+      - Icon color tweens `textTertiary` ↔ gold.
+      - Light `HapticFeedback.selectionClick()` on change.
+    - **Tab content transition** (keep `IndexedStack` state: scroll offsets, blocs):
+      - a fade-through: the outgoing tab fades out over 90 ms; the incoming tab fades in and scales 0.98 → 1.0 over 210 ms;
+      - only the two tabs involved are animated; the others are `Offstage` + `TickerMode(enabled: false)`;
+      - re-tapping the active tab does nothing, or scrolls it to the top, as today.
+    - Reduced motion (`MediaQuery.disableAnimations`): no slide, no scale, instant switch.
+    - Fast double taps across 3 tabs never leave two tabs visible or the pill mid-way. The animation retargets from its current value.
+    - Works at 320 px and 2.0 text scale (the label may ellipsize, the pill never overflows the bar).
+    - Widget tests:
+      - after tapping Overview and pumping 300 ms, the pill rect equals the Overview slot;
+      - with `disableAnimations` the switch is complete after one frame;
+      - tab state is preserved (scroll offset kept after switching away and back).
+
+- [ ] **STX-F009**: Shared page transition for the whole app
+  - _Must-have · kind:feature · depends on: —_
+  - Files: `lib/app/theme/app_theme.dart` (`pageTransitionsTheme`), every `MaterialPageRoute` / `showModalBottomSheet` / dialog call (11 `MaterialPageRoute` today), `onboarding_flow.dart`, splash hand-off (`STX-N024`)
+  - Acceptance criteria:
+    - `AppTheme.dark()` sets one `PageTransitionsTheme`:
+      - iOS: `CupertinoPageTransitionsBuilder` (keeps the edge-swipe back);
+      - Android: `PredictiveBackPageTransitionsBuilder`, which supports Android 14+ predictive back and otherwise falls back to the default forward transition. Verify the builder exists in Flutter 3.47.8 via Context7/docs before coding; else use `FadeForwardsPageTransitionsBuilder` / `ZoomPageTransitionsBuilder` and document it.
+      - The page background during the transition is `#070A17`, so no white/black flash between pages.
+    - All pushes go through `MaterialPageRoute` (or a single `AppRoute` helper) so the theme applies. There are no ad-hoc `PageRouteBuilder`s with their own curves, except the splash → app cross-fade (250 ms) and full-screen editors that intentionally slide up: journal editor and habit form use a bottom-to-top `fullscreenDialog` transition, documented.
+    - Sheets (backup, language, pickers) share one motion: 300 ms `easeOutCubic` in, 200 ms `easeInCubic` out, 60 % scrim fade. Dialogs: 180 ms fade + scale 0.96 → 1.
+    - Durations live in `AppDurations` (`short 150`, `medium 250–300`, `long 400`); no magic numbers in widgets.
+    - Reduced motion: transitions become instant fades of ≤ 100 ms (or none).
+    - Manual check on iOS + Android: Settings → Backup → back, Home → Habit list → back, Journal → detail → editor → back, onboarding steps 1→2→3→back. Record a short screen video and attach it to the PR.
+
+## Epic F-D - Layout consistency
+
+- [ ] **STX-F010**: One spacing system for every screen
+  - _Must-have · kind:polish · depends on: —_
+  - Files: `lib/core/constants/app_spacing.dart` (`pageHorizontal = 20`, `pageTop = 12`), every page under `lib/features/**/pages/`, `lib/core/widgets/*`
+  - Current outliers found (not exhaustive; the PR must grep all `EdgeInsets` literals):
+    - `journal_page.dart:576` `fromLTRB(16, 14, 16, 14)`;
+    - `habit_list_page.dart:353` `fromLTRB(16, 14, 8, 14)`;
+    - `onboarding_template_picker_page.dart:212` `fromLTRB(16, 14, 16, 14)`;
+    - `overview_page.dart:182` `all(18)`;
+    - `onboarding_welcome_page.dart:72` `symmetric(horizontal: 24)`;
+    - `journal_editor_page.dart:242` `symmetric(horizontal: 20)`;
+    - `app_shell.dart:256` `fromLTRB(16, 0, 16, 24)` (nav inset, legitimate but should be a token);
+    - mixed `AppSpacing.md/lg/sm` page paddings across screens.
+  - Acceptance criteria:
+    - Spacing contract, added to `AppSpacing` / a new `AppInsets` and documented in its doc comment:
+
+      | Token | Value | Use |
+      |-------|-------|-----|
+      | `page` | horizontal **20** on every screen (tabs, sub-pages, onboarding, sheets) | Onboarding 24 → 20. |
+      | `pageTop` | **12** below the safe area | Then the 44 px header row. |
+      | `headerToContent` | **16** | Title/header → first block. |
+      | `section` | **24** | Gap between sections (overline + group). |
+      | `stack` | **12** | Gap between cards in a list. |
+      | `tight` | **8** | Gap between chips / tiles. |
+      | `card` | **16** all sides | Standard cards and rows. Hero cards (ring, grid, export/import) use `cardHero` **18**; list-row cards use `cardRow` `14 × 16` (v × h). |
+      | `navInset` | 16 sides / 24 bottom (floating nav) | |
+      | `navClearance` | 24 + 68 + 12 + safe area | Bottom padding of tab pages. |
+      | `sheet` | `10 20 34` | Sheets. |
+      | `ctaBottom` | **24** + safe area | Pinned CTA area on non-tab pages. |
+
+    - Every page and shared widget uses these tokens. `grep -rn "EdgeInsets\.\(all\|symmetric\|fromLTRB\|only\)([0-9]" lib/` returns 0 hits outside `app_spacing.dart`; component-internal paddings (icon button 0, chip 14) are named constants in the widget.
+    - Header rows are aligned: page title / back button / overline start at x = 20 on every screen, and the first card's top edge is at the same y on all four tabs (header → content = 16).
+    - The visual QA (STX-N020) is redone for padding only. Overlay screenshots of Home / Overview / Journal / Settings / Habit list / Backup / About / Onboarding ×4 at 390 px against a 20 px guide, attached to the PR.
+    - No overflow at 320 px / 2.0 scale after the change.
+
+## Epic F-E - Journal
+
+- [ ] **STX-F011**: Journal detail: the title is not centered
+  - _Must-have · kind:bug · depends on: —_
+  - Files: `lib/core/widgets/app_page_header.dart` (`centerTitle` branch ~L54), `journal_detail_page.dart` (~L120–150); also check `journal_editor_page.dart` and `starnyx_form_page.dart`, which use `centerTitle: true`
+  - Root cause:
+    - `AppPageHeader(centerTitle: true)` builds `Row(back, Expanded(title, textAlign: center), trailing)`, so the title is centered in the space *between* the slots, not on the screen. On the detail page the left slot is one 44 px button and the right slot is two (edit + delete ≈ 96 px), so the title is pushed left.
+    - The page also pads the header asymmetrically: `fromLTRB(xxs, xxs, pageHorizontal, xxs)`.
+  - Acceptance criteria:
+    - Fix it once in `AppPageHeader`: the centered title is laid out against the **full row width**, using `NavigationToolbar(centerMiddle: true)` or a `Stack` with the title `Center`ed and the leading/trailing slots on top. Its max width is `rowWidth − 2 × max(leadingWidth, trailingWidth)` so it never runs under the buttons; ellipsize past that.
+    - All `centerTitle` users (journal detail, journal editor, habit form) get symmetric outer padding `AppSpacing.page` (F010). The title's center x equals the screen center ±1 px.
+    - Widget test for `AppPageHeader`: with 1 leading and 2 trailing buttons, `tester.getCenter(title).dx == screenWidth / 2`. Same for 1/1 and 1/0.
