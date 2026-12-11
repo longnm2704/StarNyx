@@ -1,6 +1,6 @@
 # Zodia
 
-Zodia (trước đây là StarNyx) là ứng dụng mobile theo dõi thói quen theo hướng tối giản và riêng tư.
+Zodia là ứng dụng mobile theo dõi thói quen theo hướng tối giản và riêng tư.
 Mỗi thói quen được biểu diễn như một chòm sao, với tiến trình mỗi ngày hiển thị trên lưới sao theo năm.
 
 ## Current Status
@@ -17,14 +17,6 @@ Mỗi thói quen được biểu diễn như một chòm sao, với tiến trìn
 - Nhanh, đơn giản, dễ dùng
 - Giao diện mang cảm giác "bầu trời sao"
 
-## Docs Map
-
-- [Product Spec](docs/starnyx_spec.md): đặc tả sản phẩm cuối cùng cho MVP
-- [Implementation Plan](docs/starnyx_implementation_plan.md): phase plan, checklist và definition of done
-- [Flutter BLoC Structure](docs/flutter_bloc_structure_starnyx.md): cấu trúc code mục tiêu theo BLoC
-- [GitHub MCP Setup](docs/setup_mcp_github.md): tài liệu setup công cụ hỗ trợ làm việc với GitHub MCP
-- `docs/ui/`: mockup màn hình tham chiếu cho MVP
-
 ## MVP Scope
 
 - Tạo / sửa / xoá thói quen
@@ -35,13 +27,6 @@ Mỗi thói quen được biểu diễn như một chòm sao, với tiến trìn
 - Journal theo ngày
 - Reminder local
 - Export / import JSON có validate và rollback
-
-## Recommended Reading Order
-
-1. Đọc [Product Spec](docs/starnyx_spec.md)
-2. Đọc [Implementation Plan](docs/starnyx_implementation_plan.md)
-3. Đọc [Flutter BLoC Structure](docs/flutter_bloc_structure_starnyx.md)
-4. Đối chiếu mockup trong `docs/ui/`
 
 ## Quickstart
 
@@ -77,4 +62,3 @@ dart run build_runner build --delete-conflicting-outputs
 - Ưu tiên offline-first
 - Không thêm dependency hoặc abstraction nếu chưa phục vụ MVP rõ ràng
 - UI phải đi theo flow: `UI -> Bloc -> UseCase -> Repository -> Local DB`
-- Khi thay đổi product rule, cập nhật `docs/starnyx_spec.md` trước rồi mới sửa plan nếu cần
