@@ -1,6 +1,6 @@
-# StarNyx
+# Zodia
 
-StarNyx là ứng dụng mobile theo dõi thói quen theo hướng tối giản và riêng tư.
+Zodia (trước đây là StarNyx) là ứng dụng mobile theo dõi thói quen theo hướng tối giản và riêng tư.
 Mỗi thói quen được biểu diễn như một chòm sao, với tiến trình mỗi ngày hiển thị trên lưới sao theo năm.
 
 ## Current Status

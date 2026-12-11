@@ -54,7 +54,7 @@ void main() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PackageInfo.setMockInitialValues(
-      appName: 'StarNyx',
+      appName: 'Zodia',
       packageName: 'app.starnyx',
       version: '1.2.3',
       buildNumber: '45',

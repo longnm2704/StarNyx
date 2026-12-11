@@ -1446,3 +1446,9 @@ Tick `[x]` when an issue is done.
     - Screens use `context.accent` instead of `AppColors.primary` (journal, overview ring + heatmap, settings, backup sheets, language sheet, habit list, shared widgets).
   - Kept gold on purpose (brand): splash, zodiac wheel (onboarding/About/splash), notification icon, journal mood colors, onboarding (no habit yet).
   - Tests: `app_shell_test.dart` (nav takes the theme accent; cache notifies on save/clear). Visual harness renders with the accent.
+
+- [x] **STX-F014**: Rename the app to Zodia
+  - _Must-have · kind:chore · depends on: —_
+  - User decision: the app is called **Zodia** (zodiac theme); StarNyx no longer fits.
+  - Done: `app.title` and every user-facing "StarNyx" in vi/en/ja (habit-level errors now say "habit"/"thói quen"/"習慣"); iOS `CFBundleDisplayName`/`CFBundleName`; Android `android:label`; notification channel name; language-sheet preview; export file prefix `zodia_backup_` (old `starnyx_backup_` temp files still cleaned up); README title; brand SVG aria-labels.
+  - Kept on purpose: Dart package `starnyx`, bundle id / application id, class names, the backup format `starnyx-backup` and extension `.starnyxbak` (old backups keep importing), drift schema.

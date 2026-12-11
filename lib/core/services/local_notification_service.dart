@@ -13,7 +13,7 @@ import 'notification_service.dart';
 // renders a full-color launcher icon as a white square there.
 const String _smallIcon = 'ic_stat_starnyx';
 const String _channelId = 'starnyx.daily.reminder';
-const String _channelName = 'StarNyx Daily Reminder';
+const String _channelName = 'Zodia Daily Reminder';
 const String _channelDescription = 'Daily reminders for active StarNyx habits.';
 
 int _notificationIdFor(String starnyxId) {

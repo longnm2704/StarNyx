@@ -13,7 +13,7 @@ void main() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PackageInfo.setMockInitialValues(
-      appName: 'StarNyx',
+      appName: 'Zodia',
       packageName: 'app.starnyx',
       version: '1.2.3',
       buildNumber: '45',
@@ -46,7 +46,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Về StarNyx'), findsOneWidget);
+    expect(find.text('Về Zodia'), findsOneWidget);
     expect(find.text('Phiên bản 1.2.3 (45)'), findsOneWidget);
     expect(find.text('Sứ mệnh'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Bầu trời của riêng bạn'), 100);

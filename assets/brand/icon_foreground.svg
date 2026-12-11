@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StarNyx foreground">
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zodia foreground">
   <defs>
     <radialGradient id="snxGlow">
       <stop offset="0" stop-color="#F4C46A" stop-opacity="0.42"/>

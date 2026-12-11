@@ -330,7 +330,7 @@ class _PreviewCard extends StatelessWidget {
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              'StarNyx',
+                              'Zodia',
                               style: textTheme.labelMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,

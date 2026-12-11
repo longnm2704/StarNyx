@@ -91,7 +91,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('starnyx-splash')), findsOneWidget);
-    expect(find.text('StarNyx'), findsOneWidget);
+    expect(find.text('Zodia'), findsOneWidget);
     expect(find.byType(OnboardingFlow), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 600));

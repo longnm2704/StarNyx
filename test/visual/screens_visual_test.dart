@@ -83,7 +83,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
     PackageInfo.setMockInitialValues(
-      appName: 'StarNyx',
+      appName: 'Zodia',
       packageName: 'app.starnyx',
       version: '1.0.0',
       buildNumber: '1',
