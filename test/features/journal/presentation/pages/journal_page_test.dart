@@ -150,6 +150,38 @@ void main() {
     ]);
   });
 
+  testWidgets('picking a mood offers a sentence start; sleep has its own row', (
+    tester,
+  ) async {
+    final repository = _InMemoryJournalEntryRepository([]);
+    await _render(tester, repository, habit);
+
+    await tester.tap(find.byKey(const Key('journal-compose')));
+    await tester.pumpAndSettle();
+    final use = find.byKey(const Key('journal-mood-suggestion-use'));
+    expect(use, findsNothing);
+
+    await tester.tap(find.byKey(const Key('journal-mood-calm')));
+    await tester.pump();
+    await tester.ensureVisible(use);
+    await tester.tap(use);
+    await tester.pump();
+    final input = tester.widget<TextField>(
+      find.byKey(const Key('journal-editor-input')),
+    );
+    expect(input.controller!.text, 'journal.mood_suggestion_calm'.tr());
+    expect(use, findsNothing);
+
+    // Sleep and the keyword field each take the full width.
+    final sleep = tester.getSize(find.byKey(const Key('journal-sleep-button')));
+    final tags = tester.getRect(find.byKey(const Key('journal-tag-input')));
+    expect(sleep.width, greaterThan(tags.width));
+    expect(
+      tester.getRect(find.byKey(const Key('journal-sleep-button'))).bottom,
+      lessThan(tags.top),
+    );
+  });
+
   testWidgets('editor saves mood, energy, sleep and tags; card shows chips', (
     tester,
   ) async {

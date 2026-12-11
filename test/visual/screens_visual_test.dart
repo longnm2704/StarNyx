@@ -373,6 +373,8 @@ class _Harness {
     await shot('09_journal_list');
     await tapKey('journal-compose', ms: 800);
     await shot('10_journal_editor');
+    await tapKey('journal-mood-tired');
+    await shot('10b_journal_editor_mood_suggestion');
     await back();
     final entry = find.textContaining('Đọc được ba chương');
     if (entry.evaluate().isNotEmpty) {

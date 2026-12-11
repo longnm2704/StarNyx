@@ -156,6 +156,20 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
   AsyncStatus _status(JournalState state) =>
       _isEdit ? state.updateStatus : state.saveStatus;
 
+  /// Sentence start for the picked mood, offered while the note is empty.
+  String? get _moodSuggestion =>
+      _mood == null || _controller.text.trim().isNotEmpty
+      ? null
+      : 'journal.mood_suggestion_${_mood!.name}'.tr();
+
+  void _useMoodSuggestion(String suggestion) {
+    _controller.value = TextEditingValue(
+      text: suggestion,
+      selection: TextSelection.collapsed(offset: suggestion.length),
+    );
+    _onChanged(suggestion);
+  }
+
   void _onChanged(String value) {
     // Create mode shares the inline input bar's draft.
     if (!_isEdit) context.read<JournalBloc>().add(JournalDraftChanged(value));
@@ -295,7 +309,9 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                             height: 1.4,
                           ),
                           decoration: InputDecoration(
-                            hintText: widget.hint ?? 'journal.editor_hint'.tr(),
+                            hintText: _moodSuggestion != null
+                                ? '${_moodSuggestion!.trimRight()}…'
+                                : widget.hint ?? 'journal.editor_hint'.tr(),
                             hintStyle: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w500,
                               height: 1.4,
@@ -310,6 +326,24 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                           ),
                         ),
                       ),
+                      if (_moodSuggestion case final suggestion?)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            key: const Key('journal-mood-suggestion-use'),
+                            // Flush with the text above.
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                            ),
+                            onPressed: () => _useMoodSuggestion(suggestion),
+                            icon: const AppIcon(
+                              icon: HugeIconsStrokeRounded
+                                  .strokeRoundedArrowTurnBackward,
+                              size: 16,
+                            ),
+                            label: Text('journal.mood_suggestion_use'.tr()),
+                          ),
+                        ),
                       const SizedBox(height: AppSpacing.lg),
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
@@ -338,6 +372,56 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.roomy),
+                            _MetaButton(
+                              key: const Key('journal-sleep-button'),
+                              onTap: _pickSleep,
+                              child: Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      'journal.sleep_title'.tr(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                    ),
+                                  ),
+                                  Text(
+                                    _sleepMinutes == null
+                                        ? 'journal.sleep_empty'.tr()
+                                        : formatSleepMinutes(_sleepMinutes!),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontFeatures: AppFonts.tabularFigures,
+                                    ),
+                                  ),
+                                  if (_sleepMinutes != null)
+                                    GestureDetector(
+                                      key: const Key('journal-sleep-clear'),
+                                      onTap: () =>
+                                          setState(() => _sleepMinutes = null),
+                                      child: Semantics(
+                                        button: true,
+                                        label: 'journal.sleep_clear'.tr(),
+                                        child: const Padding(
+                                          padding: EdgeInsets.only(
+                                            left: AppSpacing.xs,
+                                          ),
+                                          child: AppIcon(
+                                            icon: HugeIconsStrokeRounded
+                                                .strokeRoundedCancel01,
+                                            size: 16,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
                             if (_tags.isNotEmpty) ...<Widget>[
                               Wrap(
                                 spacing: AppSpacing.xs,
@@ -365,104 +449,35 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                               ),
                               const SizedBox(height: AppSpacing.sm),
                             ],
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: _MetaButton(
-                                    key: const Key('journal-sleep-button'),
-                                    onTap: _pickSleep,
-                                    child: Row(
-                                      children: <Widget>[
-                                        Expanded(
-                                          child: Text(
-                                            'journal.sleep_title'.tr(),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.bodyMedium
-                                                ?.copyWith(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                          ),
-                                        ),
-                                        Text(
-                                          _sleepMinutes == null
-                                              ? 'journal.sleep_empty'.tr()
-                                              : formatSleepMinutes(
-                                                  _sleepMinutes!,
-                                                ),
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                color: AppColors.textPrimary,
-                                                fontFeatures:
-                                                    AppFonts.tabularFigures,
-                                              ),
-                                        ),
-                                        if (_sleepMinutes != null)
-                                          GestureDetector(
-                                            key: const Key(
-                                              'journal-sleep-clear',
-                                            ),
-                                            onTap: () => setState(
-                                              () => _sleepMinutes = null,
-                                            ),
-                                            child: Semantics(
-                                              button: true,
-                                              label: 'journal.sleep_clear'.tr(),
-                                              child: const Padding(
-                                                padding: EdgeInsets.only(
-                                                  left: AppSpacing.xs,
-                                                ),
-                                                child: AppIcon(
-                                                  icon: HugeIconsStrokeRounded
-                                                      .strokeRoundedCancel01,
-                                                  size: 16,
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                            if (_tags.length < JournalEntry.maxTags)
+                              _MetaButton(
+                                dashed: true,
+                                child: TextField(
+                                  key: const Key('journal-tag-input'),
+                                  controller: _tagController,
+                                  onSubmitted: _addTag,
+                                  textInputAction: TextInputAction.done,
+                                  inputFormatters: <TextInputFormatter>[
+                                    LengthLimitingTextInputFormatter(
+                                      JournalEntry.maxTagLength,
                                     ),
+                                  ],
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: '+ ${'journal.tags_title'.tr()}',
+                                    filled: false,
+                                    isDense: true,
+                                    constraints: const BoxConstraints(),
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    contentPadding: EdgeInsets.zero,
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.cozy),
-                                if (_tags.length < JournalEntry.maxTags)
-                                  Expanded(
-                                    child: _MetaButton(
-                                      dashed: true,
-                                      child: TextField(
-                                        key: const Key('journal-tag-input'),
-                                        controller: _tagController,
-                                        onSubmitted: _addTag,
-                                        textInputAction: TextInputAction.done,
-                                        inputFormatters: <TextInputFormatter>[
-                                          LengthLimitingTextInputFormatter(
-                                            JournalEntry.maxTagLength,
-                                          ),
-                                        ],
-                                        textAlign: TextAlign.center,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                              color: AppColors.textPrimary,
-                                            ),
-                                        decoration: InputDecoration(
-                                          hintText:
-                                              '+ ${'journal.tags_title'.tr()}',
-                                          filled: false,
-                                          isDense: true,
-                                          constraints: const BoxConstraints(),
-                                          border: InputBorder.none,
-                                          enabledBorder: InputBorder.none,
-                                          focusedBorder: InputBorder.none,
-                                          contentPadding: EdgeInsets.zero,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                              ),
                           ],
                         ),
                       ),
