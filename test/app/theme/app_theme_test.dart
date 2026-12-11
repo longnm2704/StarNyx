@@ -4,6 +4,43 @@ import 'package:starnyx/app/theme/app_theme.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 
 void main() {
+  test('page transitions: iOS Cupertino, Android predictive back', () {
+    final b = AppTheme.dark().pageTransitionsTheme.builders;
+    expect(
+      b.keys,
+      containsAll(<TargetPlatform>[TargetPlatform.android, TargetPlatform.iOS]),
+    );
+    expect(b, same(pageTransitions.builders));
+  });
+
+  testWidgets('pushed page fades only when animations are disabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        builder: (c, child) => MediaQuery(
+          data: MediaQuery.of(c).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (c) => TextButton(
+            onPressed: () => Navigator.of(
+              c,
+            ).push(MaterialPageRoute<void>(builder: (_) => const Text('next'))),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(FadeTransition), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(find.text('next'), findsOneWidget);
+  });
+
   testWidgets('AppTheme.dark renders without overflow at 320px', (
     tester,
   ) async {

@@ -1364,7 +1364,7 @@ Tick `[x]` when an issue is done.
       - with `disableAnimations` the switch is complete after one frame;
       - tab state is preserved (scroll offset kept after switching away and back).
 
-- [ ] **STX-F009**: Shared page transition for the whole app
+- [x] **STX-F009**: Shared page transition for the whole app
   - _Must-have · kind:feature · depends on: —_
   - Files: `lib/app/theme/app_theme.dart` (`pageTransitionsTheme`), every `MaterialPageRoute` / `showModalBottomSheet` / dialog call (11 `MaterialPageRoute` today), `onboarding_flow.dart`, splash hand-off (`STX-N024`)
   - Acceptance criteria:

@@ -20,7 +20,9 @@ Future<T?> showAppSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    sheetAnimationStyle: appSheetAnimation(context),
     useRootNavigator: useRootNavigator,
+    barrierColor: Colors.black.withValues(alpha: 0.6),
     builder: (sheetContext) => Padding(
       key: key,
       padding: EdgeInsets.only(
@@ -81,6 +83,7 @@ Future<T?> showAppCustomSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    sheetAnimationStyle: appSheetAnimation(context),
     useSafeArea: true,
     useRootNavigator: useRootNavigator,
     backgroundColor: fill,
@@ -152,5 +155,19 @@ Future<T?> showAppCustomSheet<T>({
         ),
       );
     },
+  );
+}
+
+/// Shared sheet motion: 300 ms easeOutCubic in, 200 ms easeInCubic out
+/// (instant when the platform asks for reduced motion).
+AnimationStyle appSheetAnimation(BuildContext context) {
+  if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    return AnimationStyle.noAnimation;
+  }
+  return const AnimationStyle(
+    duration: AppDurations.sheetIn,
+    reverseDuration: AppDurations.sheetOut,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
   );
 }

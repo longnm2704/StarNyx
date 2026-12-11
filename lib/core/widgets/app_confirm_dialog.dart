@@ -107,7 +107,7 @@ Future<T?> _showAppDialog<T>({
         child: FadeTransition(
           opacity: curved,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+            scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
             child: child,
           ),
         ),

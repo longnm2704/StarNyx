@@ -231,6 +231,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       canvasColor: AppColors.background,
       shadowColor: AppColors.black,
+      pageTransitionsTheme: pageTransitions,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
       appBarTheme: const AppBarTheme(
@@ -437,6 +438,46 @@ abstract final class AppTheme {
           );
         }),
       ),
+    );
+  }
+}
+
+/// One page transition for every pushed route. iOS keeps the Cupertino slide
+/// and edge-swipe back; Android uses predictive back (Android 14+) and the
+/// default forward transition otherwise. Reduced motion skips the animation.
+const pageTransitions = PageTransitionsTheme(
+  builders: <TargetPlatform, PageTransitionsBuilder>{
+    TargetPlatform.android: _ReducedMotionBuilder(
+      PredictiveBackPageTransitionsBuilder(),
+    ),
+    TargetPlatform.iOS: _ReducedMotionBuilder(
+      CupertinoPageTransitionsBuilder(),
+    ),
+  },
+);
+
+class _ReducedMotionBuilder extends PageTransitionsBuilder {
+  const _ReducedMotionBuilder(this.inner);
+
+  final PageTransitionsBuilder inner;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return FadeTransition(opacity: animation, child: child);
+    }
+    return inner.buildTransitions<T>(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
     );
   }
 }
