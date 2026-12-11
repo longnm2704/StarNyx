@@ -16,28 +16,18 @@ import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
 
-const _buttonHeight = 56.0;
-
-/// How the backup screen replaced local data; it pops with one of these.
-enum BackupOutcome { imported, deletedAll }
+/// How the backup screen replaced local data; it pops with this.
+enum BackupOutcome { imported }
 
 /// Full-screen backup & export screen (Nocturne `sao_luu_xuat_du_lieu`).
 ///
 /// Uses the [SettingsBloc] provided by the Settings tab. Pops with a
-/// [BackupOutcome] after an import or delete-all replaced local data so the
+/// [BackupOutcome] after an import replaced local data so the
 /// caller can reload (onboarding only finishes on an import).
 class BackupPage extends StatefulWidget {
-  const BackupPage({
-    required this.onBack,
-    this.showDangerZone = true,
-    super.key,
-  });
+  const BackupPage({required this.onBack, super.key});
 
   final VoidCallback onBack;
-
-  /// False when opened from onboarding's "restore": there is nothing to
-  /// delete yet, only something to import.
-  final bool showDangerZone;
 
   @override
   State<BackupPage> createState() => _BackupPageState();
@@ -78,22 +68,6 @@ class _BackupPageState extends State<BackupPage> {
                 _showSnackBar(
                   context,
                   'settings.import_error_title'.tr(),
-                  isError: true,
-                );
-              }
-            },
-          ),
-          BlocListener<SettingsBloc, SettingsState>(
-            listenWhen: (previous, current) =>
-                previous.deleteAllStatus != current.deleteAllStatus,
-            listener: (context, state) {
-              if (state.deleteAllStatus == AsyncStatus.success) {
-                _showSnackBar(context, 'settings.delete_all_success'.tr());
-                Navigator.of(context).pop(BackupOutcome.deletedAll);
-              } else if (state.deleteAllStatus == AsyncStatus.failure) {
-                _showSnackBar(
-                  context,
-                  'settings.delete_all_error'.tr(),
                   isError: true,
                 );
               }
@@ -151,51 +125,6 @@ class _BackupPageState extends State<BackupPage> {
                 padding: AppSectionLabel.aboveCard,
               ),
               _StorageCard(stats: state.storage),
-              if (widget.showDangerZone) ...<Widget>[
-                const SizedBox(height: AppSpacing.lg),
-                AppSectionLabel(
-                  'settings.danger_section'.tr(),
-                  padding: AppSectionLabel.aboveCard,
-                  color: AppColors.destructive,
-                  icon: HugeIconsStrokeRounded.strokeRoundedAlert01,
-                ),
-                AppCard(
-                  radius: AppRadius.group,
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(
-                        'settings.delete_all_title'.tr(),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontFamily: AppFonts.headline,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.destructive,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'settings.delete_all_message'.tr(),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppPrimaryButton(
-                        key: const Key('backup-delete-all-button'),
-                        variant: AppPrimaryButtonVariant.destructive,
-                        height: _buttonHeight,
-                        icon: HugeIconsStrokeRounded.strokeRoundedDelete02,
-                        label: 'settings.delete_all_button'.tr(),
-                        isLoading:
-                            state.deleteAllStatus == AsyncStatus.inProgress,
-                        onPressed: () => _handleDeleteAllTap(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -233,34 +162,6 @@ class _BackupPageState extends State<BackupPage> {
     }
     if (result.status == ShareResultStatus.success && context.mounted) {
       _showSnackBar(context, 'settings.export_success'.tr());
-    }
-  }
-
-  // Two separate confirmations: the first explains, the second commits.
-  Future<void> _handleDeleteAllTap(BuildContext context) async {
-    final proceed = await showAppConfirmDialog(
-      context: context,
-      title: 'settings.delete_all_confirm_title'.tr(),
-      message: 'settings.delete_all_confirm_message'.tr(),
-      cancelLabel: 'settings.backup_cancel'.tr(),
-      confirmLabel: 'settings.backup_export_confirm'.tr(),
-      icon: HugeIconsStrokeRounded.strokeRoundedAlert01,
-      actionStyle: AppConfirmActionStyle.destructive,
-    );
-    if (proceed != true || !context.mounted) {
-      return;
-    }
-    final confirmed = await showAppConfirmDialog(
-      context: context,
-      title: 'settings.delete_all_final_title'.tr(),
-      message: 'settings.delete_all_final_message'.tr(),
-      cancelLabel: 'settings.backup_cancel'.tr(),
-      confirmLabel: 'settings.delete_all_final_confirm'.tr(),
-      icon: HugeIconsStrokeRounded.strokeRoundedDelete02,
-      actionStyle: AppConfirmActionStyle.destructive,
-    );
-    if (confirmed == true && context.mounted) {
-      context.read<SettingsBloc>().add(const SettingsDeleteAllRequested());
     }
   }
 

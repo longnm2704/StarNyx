@@ -10,6 +10,7 @@ import 'package:starnyx/domain/entities/starnyx_progress_stats.dart';
 import 'package:starnyx/domain/entities/storage_stats.dart';
 import 'package:starnyx/domain/usecases/domain_usecases.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
 import 'package:starnyx/features/settings/presentation/pages/settings_page.dart';
 
 class _MockExport extends Mock implements ExportDataUseCase {}
@@ -44,6 +45,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _MockSetReminders setReminders;
+  late _MockDeleteAll deleteAll;
   // Built inside each test body so bloc streams run in the fake-async zone.
   late SettingsBloc Function() makeBloc;
 
@@ -84,6 +86,8 @@ void main() {
       ),
     );
     when(() => setReminders.call(any())).thenAnswer((_) async {});
+    deleteAll = _MockDeleteAll();
+    when(deleteAll.call).thenAnswer((_) async {});
 
     makeBloc = () => SettingsBloc(
       exportDataUseCase: _MockExport(),
@@ -93,7 +97,7 @@ void main() {
       loadActiveStarNyxUseCase: loadActive,
       loadStarNyxProgressStatsUseCase: stats,
       setAllRemindersEnabledUseCase: setReminders,
-      deleteAllDataUseCase: _MockDeleteAll(),
+      deleteAllDataUseCase: deleteAll,
       loadStorageStats: () async => const StorageStats(
         bytes: 0,
         habitCount: 1,
@@ -153,9 +157,56 @@ void main() {
 
     verify(() => setReminders.call(false)).called(1);
   });
+
+  group('delete all', () {
+    Future<void> openDelete(WidgetTester tester) async {
+      final row = find.byKey(const Key('settings-delete-all-row'));
+      await tester.scrollUntilVisible(row, 200);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('runs in place behind two confirmations', (tester) async {
+      var replaced = 0;
+      await _render(tester, makeBloc(), onDataReplaced: () => replaced++);
+
+      await openDelete(tester);
+      expect(find.text('Xóa toàn bộ dữ liệu?'), findsOneWidget);
+      expect(find.byType(BackupPage), findsNothing);
+      await tester.tap(find.byKey(const Key('app-confirm-confirm')));
+      await tester.pumpAndSettle();
+      verifyNever(deleteAll.call);
+      await tester.tap(find.byKey(const Key('app-confirm-confirm')));
+      await tester.pumpAndSettle();
+
+      verify(deleteAll.call).called(1);
+      expect(replaced, 1);
+      expect(find.byType(BackupPage), findsNothing);
+      expect(find.text('Đã xóa toàn bộ dữ liệu.'), findsOneWidget);
+    });
+
+    testWidgets('cancel at either step deletes nothing', (tester) async {
+      await _render(tester, makeBloc());
+
+      await openDelete(tester);
+      await tester.tap(find.byKey(const Key('app-confirm-cancel')));
+      await tester.pumpAndSettle();
+      await openDelete(tester);
+      await tester.tap(find.byKey(const Key('app-confirm-confirm')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-confirm-cancel')));
+      await tester.pumpAndSettle();
+
+      verifyNever(deleteAll.call);
+    });
+  });
 }
 
-Future<void> _render(WidgetTester tester, SettingsBloc bloc) async {
+Future<void> _render(
+  WidgetTester tester,
+  SettingsBloc bloc, {
+  VoidCallback? onDataReplaced,
+}) async {
   addTearDown(bloc.close);
   await tester.pumpWidget(
     EasyLocalization(
@@ -173,7 +224,7 @@ Future<void> _render(WidgetTester tester, SettingsBloc bloc) async {
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,
-          home: SettingsPage(bloc: bloc),
+          home: SettingsPage(bloc: bloc, onDataReplaced: onDataReplaced),
         ),
       ),
     ),

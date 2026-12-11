@@ -88,7 +88,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (result?.savedStarnyx != null) widget.onFinished();
   }
 
-  // Only an import finishes onboarding; a delete-all leaves it running.
+  // Only an import finishes onboarding.
   Future<void> _restore() async {
     final outcome = await _navigator.push<BackupOutcome>(
       MaterialPageRoute<BackupOutcome>(
@@ -96,10 +96,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           create: (_) => serviceLocator<SettingsBloc>(),
           child: Scaffold(
             backgroundColor: AppColors.background,
-            body: BackupPage(
-              onBack: () => Navigator.of(routeContext).pop(),
-              showDangerZone: false,
-            ),
+            body: BackupPage(onBack: () => Navigator.of(routeContext).pop()),
           ),
         ),
       ),

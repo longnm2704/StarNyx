@@ -76,12 +76,6 @@ void main() {
     expect(find.textContaining('notes'), findsOneWidget);
   });
 
-  testWidgets('onboarding restore hides the delete-all zone', (tester) async {
-    await _render(tester, makeBloc(), showDangerZone: false);
-
-    expect(find.byKey(const Key('backup-delete-all-button')), findsNothing);
-  });
-
   testWidgets('export row runs passphrase and privacy steps then exports', (
     tester,
   ) async {
@@ -98,33 +92,6 @@ void main() {
     await tester.pump();
 
     verify(export.call).called(1);
-  });
-
-  testWidgets('delete all needs two confirmations', (tester) async {
-    await _render(tester, makeBloc());
-    final button = find.byKey(const Key('backup-delete-all-button'));
-
-    await tester.scrollUntilVisible(button, 300);
-    await tester.ensureVisible(button);
-    await tester.pumpAndSettle();
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete all data?'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Are you sure?'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    verifyNever(deleteAll.call);
-
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete permanently'));
-    await tester.pump();
-
-    verify(deleteAll.call).called(1);
   });
 
   testWidgets(
@@ -189,14 +156,13 @@ void main() {
 Future<void> _render(
   WidgetTester tester,
   SettingsBloc bloc, {
-  bool showDangerZone = true,
   bool pushed = false,
 }) async {
   addTearDown(bloc.close);
   final page = Scaffold(
     body: BlocProvider<SettingsBloc>.value(
       value: bloc,
-      child: BackupPage(onBack: () {}, showDangerZone: showDangerZone),
+      child: BackupPage(onBack: () {}),
     ),
   );
   await tester.pumpWidget(

@@ -12,6 +12,7 @@ import 'package:starnyx/domain/usecases/sync_notifications_use_case.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_event.dart';
 import 'package:starnyx/features/settings/presentation/bloc/settings_state.dart';
+import 'package:starnyx/features/settings/presentation/delete_all_flow.dart';
 import 'package:starnyx/features/settings/presentation/pages/about_page.dart';
 import 'package:starnyx/features/settings/presentation/pages/backup_page.dart';
 
@@ -106,26 +107,45 @@ class _SettingsPageState extends State<SettingsPage> {
         backgroundColor: AppColors.background,
         body: SafeArea(
           bottom: false,
-          child: BlocConsumer<SettingsBloc, SettingsState>(
+          child: BlocListener<SettingsBloc, SettingsState>(
             listenWhen: (previous, current) =>
-                previous.remindersToggleFailureCount !=
-                current.remindersToggleFailureCount,
-            listener: (context, state) =>
-                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                  SnackBar(
-                    content: Text('settings.reminders_toggle_error'.tr()),
+                previous.deleteAllStatus != current.deleteAllStatus,
+            listener: (context, state) {
+              final ok = state.deleteAllStatus == AsyncStatus.success;
+              if (!ok && state.deleteAllStatus != AsyncStatus.failure) return;
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    (ok
+                            ? 'settings.delete_all_success'
+                            : 'settings.delete_all_error')
+                        .tr(),
                   ),
                 ),
-            builder: (context, state) => _SettingsContent(
-              state: state,
-              version: _version,
-              onLanguageTap: () => _showLanguagePicker(context),
-              onRemindersChanged: _onRemindersChanged,
-              onBackupTap: () => _push((onBack) => BackupPage(onBack: onBack)),
-              onImportTap: () => _push((onBack) => BackupPage(onBack: onBack)),
-              onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
-              onDeleteAllTap: () => _push(
-                (onBack) => BackupPage(onBack: onBack, showDangerZone: false),
+              );
+              if (ok) widget.onDataReplaced?.call();
+            },
+            child: BlocConsumer<SettingsBloc, SettingsState>(
+              listenWhen: (previous, current) =>
+                  previous.remindersToggleFailureCount !=
+                  current.remindersToggleFailureCount,
+              listener: (context, state) =>
+                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                    SnackBar(
+                      content: Text('settings.reminders_toggle_error'.tr()),
+                    ),
+                  ),
+              builder: (context, state) => _SettingsContent(
+                state: state,
+                version: _version,
+                onLanguageTap: () => _showLanguagePicker(context),
+                onRemindersChanged: _onRemindersChanged,
+                onBackupTap: () =>
+                    _push((onBack) => BackupPage(onBack: onBack)),
+                onImportTap: () =>
+                    _push((onBack) => BackupPage(onBack: onBack)),
+                onAboutTap: () => _push((onBack) => AboutPage(onBack: onBack)),
+                onDeleteAllTap: () => confirmAndDeleteAllData(context),
               ),
             ),
           ),

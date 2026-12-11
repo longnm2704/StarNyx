@@ -1290,7 +1290,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic F-B - Settings
 
-- [ ] **STX-F005**: "Xóa toàn bộ dữ liệu ứng dụng" opens the backup screen instead of deleting
+- [x] **STX-F005**: "Xóa toàn bộ dữ liệu ứng dụng" opens the backup screen instead of deleting
   - _Must-have · kind:bug · depends on: —_
   - Files: `lib/features/settings/presentation/pages/settings_page.dart` (~L127), `lib/features/settings/presentation/pages/backup_page.dart` (danger zone ~L154–200, confirm dialogs ~L240–260, success/error ~L85–100)
   - Root cause:
