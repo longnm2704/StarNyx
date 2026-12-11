@@ -296,7 +296,7 @@ class _DialogActions extends StatelessWidget {
             label: confirmLabel,
             // Gold for a normal confirm, rose when it destroys data.
             fill: switch (actionStyle) {
-              AppConfirmActionStyle.neutral => AppColors.primary,
+              AppConfirmActionStyle.neutral => context.accent,
               AppConfirmActionStyle.destructive => AppColors.destructive,
             },
             labelColor: switch (actionStyle) {

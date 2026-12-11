@@ -141,7 +141,7 @@ class _HabitListPageState extends State<HabitListPage> {
     if (!mounted || result == null || !result.hasChanges) {
       return;
     }
-    _bloc.add(const HabitListReloadRequested());
+    _bloc.add(HabitListReloadRequested());
   }
 
   Future<void> _openEdit(StarNyx habit) async {
@@ -150,7 +150,7 @@ class _HabitListPageState extends State<HabitListPage> {
     if (!mounted || result == null || !result.hasChanges) {
       return;
     }
-    _bloc.add(const HabitListReloadRequested());
+    _bloc.add(HabitListReloadRequested());
   }
 
   @override
@@ -170,7 +170,7 @@ class _HabitListPageState extends State<HabitListPage> {
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
+                constraints: BoxConstraints(maxWidth: 540),
                 child: BlocConsumer<HabitListBloc, HabitListState>(
                   listener: _onStateChanged,
                   builder: (BuildContext context, HabitListState state) {
@@ -181,7 +181,7 @@ class _HabitListPageState extends State<HabitListPage> {
                         message: 'habits.load_error_message'.tr(),
                         actionLabel: 'habits.retry'.tr(),
                         onActionPressed: () =>
-                            _bloc.add(const HabitListReloadRequested()),
+                            _bloc.add(HabitListReloadRequested()),
                       );
                     }
 
@@ -279,7 +279,7 @@ class _HabitListPageState extends State<HabitListPage> {
                   : null,
               style: TextButton.styleFrom(
                 foregroundColor: _isReorderMode
-                    ? AppColors.primary
+                    ? context.accent
                     : AppColors.textSecondary,
                 textStyle: textTheme.titleSmall,
               ),

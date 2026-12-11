@@ -1,23 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Color of the active habit: persisted for the next launch and exposed as
+/// [color] so the floating nav can follow it live.
 class ActiveStarnyxColorCache {
-  const ActiveStarnyxColorCache(this._preferences);
+  ActiveStarnyxColorCache(this._preferences)
+    : color = ValueNotifier<Color?>(_read(_preferences));
 
   static const _colorKey = 'active_starnyx_color_value';
 
   final SharedPreferences _preferences;
 
-  Color? readColor() {
-    final value = _preferences.getInt(_colorKey);
+  /// Null when there is no active habit (the nav then uses gold).
+  final ValueNotifier<Color?> color;
+
+  static Color? _read(SharedPreferences preferences) {
+    final value = preferences.getInt(_colorKey);
     return value == null ? null : Color(value);
   }
 
-  Future<void> saveColor(Color color) {
-    return _preferences.setInt(_colorKey, color.toARGB32());
+  Color? readColor() => _read(_preferences);
+
+  Future<void> saveColor(Color value) {
+    color.value = value;
+    return _preferences.setInt(_colorKey, value.toARGB32());
   }
 
   Future<void> clear() {
+    color.value = null;
     return _preferences.remove(_colorKey);
   }
 }

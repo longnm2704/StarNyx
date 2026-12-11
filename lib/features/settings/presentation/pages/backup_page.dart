@@ -94,7 +94,7 @@ class _BackupPageState extends State<BackupPage> {
               const SizedBox(height: AppSpacing.lg),
               _BackupCard(
                 icon: HugeIconsStrokeRounded.strokeRoundedUpload04,
-                accent: AppColors.primary,
+                accent: context.accent,
                 title: 'settings.export_label'.tr(),
                 hint: 'settings.backup_export_card_hint'.tr(),
                 children: <Widget>[

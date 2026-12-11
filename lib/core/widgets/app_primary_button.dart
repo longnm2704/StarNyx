@@ -42,7 +42,7 @@ class AppPrimaryButton extends StatefulWidget {
   final List<List<dynamic>>? icon;
   final bool isLoading;
 
-  /// Accent for primary/outline/dashed; defaults to [AppColors.primary].
+  /// Accent for primary/outline/dashed; defaults to [context.accent].
   final Color? color;
 
   /// Overrides the variant's label/icon color.
@@ -60,7 +60,7 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.color ?? AppColors.primary;
+    final accent = widget.color ?? context.accent;
     final radius = BorderRadius.circular(AppRadius.group);
 
     final (

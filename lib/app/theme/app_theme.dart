@@ -32,12 +32,13 @@ abstract final class AppTheme {
     ),
   );
 
-  static ThemeData dark() {
-    const colorScheme = ColorScheme(
+  /// [accent] is the active habit color (gold without one): STX-F013.
+  static ThemeData dark({Color accent = AppColors.primary}) {
+    final colorScheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: AppColors.primary,
+      primary: accent,
       onPrimary: AppColors.onPrimary,
-      primaryContainer: AppColors.primary,
+      primaryContainer: accent,
       onPrimaryContainer: AppColors.onPrimary,
       secondary: AppColors.lavender,
       onSecondary: AppColors.background,
@@ -65,7 +66,7 @@ abstract final class AppTheme {
       scrim: AppColors.black,
       inverseSurface: AppColors.textPrimary,
       onInverseSurface: AppColors.background,
-      inversePrimary: AppColors.primary,
+      inversePrimary: accent,
     );
 
     const headline = AppFonts.headline;
@@ -266,7 +267,7 @@ abstract final class AppTheme {
       iconTheme: const IconThemeData(color: AppColors.textPrimary),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: accent,
           disabledForegroundColor: AppColors.textTertiary,
           textStyle: buttonLabel,
           shape: pill,
@@ -276,7 +277,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: accent,
           foregroundColor: AppColors.onPrimary,
           disabledBackgroundColor: AppColors.track,
           disabledForegroundColor: AppColors.textTertiary,
@@ -345,15 +346,15 @@ abstract final class AppTheme {
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
+              ? accent
               : AppColors.dotMissed,
         ),
         trackOutlineColor: const WidgetStatePropertyAll<Color>(
           Colors.transparent,
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.primary,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: accent,
         linearTrackColor: AppColors.track,
         circularTrackColor: Colors.transparent,
       ),
@@ -433,7 +434,7 @@ abstract final class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? AppColors.primary : AppColors.textTertiary,
+            color: selected ? accent : AppColors.textTertiary,
             size: 22,
           );
         }),

@@ -40,7 +40,7 @@ class _AboutPageState extends State<AboutPage> {
     final cards = <(List<List<dynamic>>, Color, String, String)>[
       (
         HugeIconsStrokeRounded.strokeRoundedSparkles,
-        AppColors.primary,
+        context.accent,
         'settings.about_mission_title',
         'settings.about_mission_content',
       ),
@@ -101,8 +101,8 @@ class _AboutPageState extends State<AboutPage> {
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
                         colors: <Color>[
-                          AppColors.primary.withValues(alpha: 0.14),
-                          AppColors.primary.withValues(alpha: 0),
+                          context.accent.withValues(alpha: 0.14),
+                          context.accent.withValues(alpha: 0),
                         ],
                       ),
                     ),

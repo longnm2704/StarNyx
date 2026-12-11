@@ -31,6 +31,7 @@ import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/app/router/app_router.dart';
 import 'package:starnyx/app/shell/app_shell.dart';
 import 'package:starnyx/app/theme/app_theme.dart';
+import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/services/core_services.dart';
 import 'package:starnyx/core/utils/date_utils.dart' as core_date;
 import 'package:starnyx/core/widgets/core_widgets.dart';
@@ -189,17 +190,21 @@ class _Harness {
         child: Builder(
           builder: (context) => RepaintBoundary(
             key: _shotKey,
-            child: MaterialApp(
-              navigatorKey: _nav,
-              onGenerateRoute: serviceLocator<AppRouter>().onGenerateRoute,
-              theme: AppTheme.dark(),
-              debugShowCheckedModeBanner: false,
-              locale: context.locale,
-              supportedLocales: context.supportedLocales,
-              localizationsDelegates: context.localizationDelegates,
-              home: onboarding
-                  ? OnboardingFlow(onFinished: () {})
-                  : const AppRoot(),
+            // Same as StarNyxApp: the theme follows the active habit color.
+            child: ValueListenableBuilder<Color?>(
+              valueListenable: serviceLocator<ActiveStarnyxColorCache>().color,
+              builder: (context, accent, _) => MaterialApp(
+                navigatorKey: _nav,
+                onGenerateRoute: serviceLocator<AppRouter>().onGenerateRoute,
+                theme: AppTheme.dark(accent: accent ?? AppColors.primary),
+                debugShowCheckedModeBanner: false,
+                locale: context.locale,
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: context.localizationDelegates,
+                home: onboarding
+                    ? OnboardingFlow(onFinished: () {})
+                    : const AppRoot(),
+              ),
             ),
           ),
         ),

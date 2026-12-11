@@ -46,7 +46,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: entry.key == selected
-                          ? AppColors.primary
+                          ? context.accent
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),

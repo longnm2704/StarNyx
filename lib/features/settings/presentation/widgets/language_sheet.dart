@@ -34,7 +34,7 @@ Future<void> showLanguageSheet(
     fill: const Color(0xFF0D1229),
     radius: 32,
     scrim: 0.62,
-    glow: AppColors.primary,
+    glow: context.accent,
     builder: (_) => LanguageSheet(
       current: context.locale,
       locales: <Locale>[
@@ -263,7 +263,7 @@ class _PreviewCard extends StatelessWidget {
     final title = habit?.title ?? strings.get('settings.language_sample_habit');
     final signKey = habit?.icon ?? 'pisces';
     final color = habit == null
-        ? AppColors.primary
+        ? context.accent
         : starnyxColorFromHex(habit.color);
     final days = habit == null
         ? const <bool>[true, true, false, true, true, true, true]
@@ -313,11 +313,11 @@ class _PreviewCard extends StatelessWidget {
                     color: AppColors.surfaceLevel2,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: AppIcon(
                       icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
                       size: 16,
-                      color: AppColors.primary,
+                      color: context.accent,
                     ),
                   ),
                 ),
@@ -424,7 +424,7 @@ class _PreviewCard extends StatelessWidget {
             child: Container(
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: context.accent,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Row(
@@ -508,19 +508,19 @@ class _LanguageTile extends StatelessWidget {
               // Opaque: a translucent fill would show the box shadow through.
               color: selected
                   ? Color.alphaBlend(
-                      AppColors.primary.withValues(alpha: 0.10),
+                      context.accent.withValues(alpha: 0.10),
                       const Color(0xFF11173A),
                     )
                   : const Color(0xFF11173A),
               borderRadius: BorderRadius.circular(AppRadius.group),
               border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
+                color: selected ? context.accent : AppColors.border,
                 width: 1.5,
               ),
               boxShadow: selected
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.4),
+                        color: context.accent.withValues(alpha: 0.4),
                         offset: const Offset(0, 10),
                         blurRadius: 30,
                         spreadRadius: -14,
@@ -536,10 +536,7 @@ class _LanguageTile extends StatelessWidget {
                         padding: const EdgeInsets.all(AppSpacing.micro),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.primary,
-                            width: 1.5,
-                          ),
+                          border: Border.all(color: context.accent, width: 1.5),
                         ),
                         child: flag,
                       )
@@ -566,9 +563,7 @@ class _LanguageTile extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1,
-                    color: selected
-                        ? AppColors.primary
-                        : AppColors.textTertiary,
+                    color: selected ? context.accent : AppColors.textTertiary,
                   ),
                 ),
               ],

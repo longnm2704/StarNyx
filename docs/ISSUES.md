@@ -1436,3 +1436,13 @@ Tick `[x]` when an issue is done.
   - Done: `MaterialApp.builder: fixedTextBuilder` in `lib/app/app.dart` overrides `MediaQuery` with `textScaler: TextScaler.noScaling` and `boldText: false`.
   - Test: `test/app/fixed_text_builder_test.dart` sets the platform text scale to 2.0 and expects `TextScaler.noScaling`.
   - Trade-off: users with large system text get the design size. Overflow checks at text scale 2.0 in other issues no longer apply; 320×568 at scale 1.0 still does.
+
+- [x] **STX-F013**: The app accent follows the active habit's color
+  - _Must-have · kind:feature · depends on: —_
+  - User feedback: "bottom app bar có thể đổi màu theo màu của chòm sao đang chọn" → "màu mặc định toàn app sẽ thay đổi theo màu của chòm sao đang chọn luôn".
+  - Done:
+    - `ActiveStarnyxColorCache.color` is a `ValueNotifier`; Home saves the active habit's color and clears it when no habit is left (gold again).
+    - `StarNyxApp` rebuilds `AppTheme.dark(accent:)` on change, so `colorScheme.primary`, switches, progress, the nav pill/label and every `context.accent` / `context.accentSoft` (extension in `app_colors.dart`) take the habit color.
+    - Screens use `context.accent` instead of `AppColors.primary` (journal, overview ring + heatmap, settings, backup sheets, language sheet, habit list, shared widgets).
+  - Kept gold on purpose (brand): splash, zodiac wheel (onboarding/About/splash), notification icon, journal mood colors, onboarding (no habit yet).
+  - Tests: `app_shell_test.dart` (nav takes the theme accent; cache notifies on save/clear). Visual harness renders with the accent.

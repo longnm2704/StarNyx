@@ -5,19 +5,22 @@ import 'package:starnyx/core/constants/core_constants.dart';
 // 18px spinner inside a button.
 class AppLoadingIndicator extends StatelessWidget {
   const AppLoadingIndicator({super.key, this.label})
-    : color = AppColors.primary,
+    : color = null,
       _small = false;
 
-  const AppLoadingIndicator.small({super.key, this.color = AppColors.primary})
+  const AppLoadingIndicator.small({super.key, this.color})
     : label = null,
       _small = true;
 
   final String? label;
-  final Color color;
+
+  /// Defaults to the accent.
+  final Color? color;
   final bool _small;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.accent;
     if (_small) {
       return SizedBox.square(
         dimension: 18,

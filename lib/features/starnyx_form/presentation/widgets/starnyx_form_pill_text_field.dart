@@ -75,7 +75,7 @@ class _StarnyxFormPillTextFieldState extends State<StarnyxFormPillTextField> {
       maxLines: widget.maxLines,
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: textStyle,
-      cursorColor: AppColors.primary,
+      cursorColor: context.accent,
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintStyle: textStyle?.copyWith(color: AppColors.textTertiary),

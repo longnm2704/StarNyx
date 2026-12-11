@@ -195,7 +195,7 @@ class _RingCard extends StatelessWidget {
             builder: (context, value, _) => SizedBox.square(
               dimension: 112,
               child: CustomPaint(
-                painter: _RingPainter(progress: value),
+                painter: _RingPainter(progress: value, color: context.accent),
                 child: Center(
                   child: Text(
                     '${(value * 100).round()}%',
@@ -253,9 +253,10 @@ class _RingCard extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress});
+  const _RingPainter({required this.progress, required this.color});
 
   final double progress;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -275,13 +276,14 @@ class _RingPainter extends CustomPainter {
         -math.pi / 2,
         2 * math.pi * progress.clamp(0, 1),
         false,
-        paint..color = AppColors.primary,
+        paint..color = color,
       );
     }
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress || old.color != color;
 }
 
 /// "Ma trận kỷ luật": the selected range as a 26-column heatmap, four levels
@@ -292,15 +294,16 @@ class _HeatmapCard extends StatelessWidget {
   final OverviewStats stats;
   final int year;
 
-  static final List<Color> _levels = <Color>[
+  static List<Color> _levelsFor(Color accent) => <Color>[
     AppColors.track,
-    AppColors.primary.withValues(alpha: 0.3),
-    AppColors.primary.withValues(alpha: 0.6),
-    AppColors.primary,
+    accent.withValues(alpha: 0.3),
+    accent.withValues(alpha: 0.6),
+    accent,
   ];
 
   @override
   Widget build(BuildContext context) {
+    final levels = _levelsFor(context.accent);
     final start = stats.rangeStart;
     final end = stats.rangeEnd;
     if (start == null || end == null) return const SizedBox.shrink();
@@ -376,7 +379,7 @@ class _HeatmapCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: day.isAfter(today)
                         ? AppColors.surfaceActive
-                        : _levels[level],
+                        : levels[level],
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -391,7 +394,7 @@ class _HeatmapCard extends StatelessWidget {
                 'overview.legend_low'.tr(),
                 style: textTheme.labelMedium?.copyWith(fontSize: 11),
               ),
-              for (final color in _levels) ...<Widget>[
+              for (final color in levels) ...<Widget>[
                 const SizedBox(width: AppSpacing.xxs),
                 Container(
                   width: 9,

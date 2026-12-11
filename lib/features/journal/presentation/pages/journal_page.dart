@@ -250,7 +250,7 @@ class _JournalPageState extends State<JournalPage> {
 
   Widget _buildBody() {
     if (_resolving) {
-      return const Center(child: AppLoadingIndicator());
+      return Center(child: AppLoadingIndicator());
     }
     if (_loadFailed) {
       return _CenteredPadding(
@@ -279,7 +279,7 @@ class _JournalPageState extends State<JournalPage> {
       builder: (context, state) {
         if (state.status == JournalStatus.initial ||
             state.status == JournalStatus.loading) {
-          return const Center(child: AppLoadingIndicator());
+          return Center(child: AppLoadingIndicator());
         }
         if (state.status == JournalStatus.failure) {
           return _CenteredPadding(
@@ -435,7 +435,7 @@ class _ComposeCard extends StatelessWidget {
         color: AppColors.surfaceLevel1,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: AppColors.primary.withValues(alpha: 0.25)),
+          side: BorderSide(color: context.accent.withValues(alpha: 0.25)),
         ),
         child: InkWell(
           key: const Key('journal-compose'),
@@ -449,14 +449,14 @@ class _ComposeCard extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.16),
+                    color: context.accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: AppIcon(
                       icon: HugeIconsStrokeRounded.strokeRoundedPencilEdit02,
                       size: 18,
-                      color: AppColors.primary,
+                      color: context.accent,
                     ),
                   ),
                 ),
@@ -652,7 +652,7 @@ class JournalEntryCard extends StatelessWidget {
                                 child: Text(
                                   'journal.read_more'.tr(),
                                   style: theme.textTheme.labelMedium?.copyWith(
-                                    color: AppColors.primary,
+                                    color: context.accent,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -718,19 +718,19 @@ class _JournalEmptyView extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: <Color>[
-                    AppColors.primary.withValues(alpha: 0.18),
-                    AppColors.primary.withValues(alpha: 0.03),
+                    context.accent.withValues(alpha: 0.18),
+                    context.accent.withValues(alpha: 0.03),
                   ],
                 ),
               ),
-              child: const Stack(
+              child: Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
                   AppIcon(
                     icon: HugeIconsStrokeRounded.strokeRoundedBookOpen01,
                     size: 36,
                     strokeWidth: 1.6,
-                    color: AppColors.primary,
+                    color: context.accent,
                   ),
                   Positioned(
                     top: 10,
@@ -738,7 +738,7 @@ class _JournalEmptyView extends StatelessWidget {
                     child: AppIcon(
                       icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
                       size: 12,
-                      color: AppColors.primary,
+                      color: context.accent,
                     ),
                   ),
                 ],

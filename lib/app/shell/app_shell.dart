@@ -222,9 +222,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
           ],
         ),
+        // The nav follows the active habit's color (gold without one).
         bottomNavigationBar: AppShellBottomNavBar(
           currentIndex: _index,
           onDestinationSelected: _selectIndex,
+          accent: context.accent,
         ),
       ),
     );
@@ -240,11 +242,15 @@ class AppShellBottomNavBar extends StatelessWidget {
   const AppShellBottomNavBar({
     required this.currentIndex,
     required this.onDestinationSelected,
+    this.accent = AppColors.primary,
     super.key,
   });
 
   final int currentIndex;
   final ValueChanged<int> onDestinationSelected;
+
+  /// Pill, indicator, active icon and label color.
+  final Color accent;
 
   static const double barHeight = 68;
   static const double barRadius = 34;
@@ -358,7 +364,7 @@ class AppShellBottomNavBar extends StatelessWidget {
                           width: activeW,
                           top: 7,
                           height: 52,
-                          child: const _NavPill(),
+                          child: _NavPill(accent: accent, duration: duration),
                         ),
                         for (final tab in AppShellTab.values)
                           AnimatedPositioned(
@@ -371,6 +377,7 @@ class AppShellBottomNavBar extends StatelessWidget {
                             child: _Destination(
                               tab: tab,
                               active: tab.index == currentIndex,
+                              accent: accent,
                               duration: reduceMotion
                                   ? Duration.zero
                                   : AppDurations.medium,
@@ -391,7 +398,10 @@ class AppShellBottomNavBar extends StatelessWidget {
 }
 
 class _NavPill extends StatelessWidget {
-  const _NavPill();
+  const _NavPill({required this.accent, required this.duration});
+
+  final Color accent;
+  final Duration duration;
 
   @override
   Widget build(BuildContext context) {
@@ -399,24 +409,23 @@ class _NavPill extends StatelessWidget {
       clipBehavior: Clip.none,
       alignment: Alignment.topCenter,
       children: <Widget>[
-        DecoratedBox(
+        AnimatedContainer(
+          duration: duration,
           decoration: BoxDecoration(
-            color: AppColors.primarySoft,
+            color: accent.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(26),
           ),
-          child: const SizedBox.expand(),
         ),
         Positioned(
           top: -1,
-          child: Container(
+          child: AnimatedContainer(
+            duration: duration,
             width: 20,
             height: 2,
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: accent,
               borderRadius: BorderRadius.circular(2),
-              boxShadow: const <BoxShadow>[
-                BoxShadow(color: AppColors.primary, blurRadius: 10),
-              ],
+              boxShadow: <BoxShadow>[BoxShadow(color: accent, blurRadius: 10)],
             ),
           ),
         ),
@@ -429,12 +438,14 @@ class _Destination extends StatelessWidget {
   const _Destination({
     required this.tab,
     required this.active,
+    required this.accent,
     required this.duration,
     required this.onTap,
   });
 
   final AppShellTab tab;
   final bool active;
+  final Color accent;
   final Duration duration;
   final VoidCallback onTap;
 
@@ -457,7 +468,7 @@ class _Destination extends StatelessWidget {
               top: 15,
               child: TweenAnimationBuilder<Color?>(
                 tween: ColorTween(
-                  end: active ? AppColors.primary : AppColors.textTertiary,
+                  end: active ? accent : AppColors.textTertiary,
                 ),
                 duration: duration,
                 builder: (context, color, _) =>
@@ -485,7 +496,7 @@ class _Destination extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontFamily: AppFonts.headline,
-                          color: AppColors.primary,
+                          color: accent,
                         ),
                       ),
                     ),

@@ -247,7 +247,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                           key: const Key('journal-editor-save'),
                           onPressed: enabled ? _onSavePressed : null,
                           style: TextButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: context.accent,
                             foregroundColor: AppColors.onPrimary,
                             disabledBackgroundColor: AppColors.track,
                             disabledForegroundColor: AppColors.textDisabled,
@@ -555,11 +555,11 @@ class _MoodGrid extends StatelessWidget {
         button: true,
         selected: isSelected,
         child: Material(
-          color: isSelected ? AppColors.primarySoft : AppColors.surfaceLevel2,
+          color: isSelected ? context.accentSoft : AppColors.surfaceLevel2,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.tile),
             side: isSelected
-                ? const BorderSide(color: AppColors.primary)
+                ? BorderSide(color: context.accent)
                 : BorderSide.none,
           ),
           child: InkWell(
@@ -581,7 +581,7 @@ class _MoodGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: isSelected
-                          ? AppColors.primary
+                          ? context.accent
                           : AppColors.textPrimary,
                     ),
                   ),
@@ -649,7 +649,7 @@ class _EnergyBar extends StatelessWidget {
                   height: AppSize.iconButton,
                   decoration: BoxDecoration(
                     color: (value ?? 0) >= level
-                        ? AppColors.primary.withValues(
+                        ? context.accent.withValues(
                             alpha:
                                 0.48 +
                                 0.52 *

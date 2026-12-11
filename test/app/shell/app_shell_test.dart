@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:starnyx/app/theme/app_theme.dart';
 import 'package:starnyx/app/router/app_router.dart';
+import 'package:starnyx/core/constants/core_constants.dart';
+import 'package:starnyx/core/services/active_starnyx_color_cache.dart';
 import 'package:starnyx/app/shell/app_shell.dart';
 
 void main() {
@@ -139,6 +142,32 @@ void main() {
     expect(find.text('journal-screen'), findsNothing);
   });
 
+  testWidgets('the nav takes the theme accent (the active habit color)', (
+    tester,
+  ) async {
+    Color? labelColor() =>
+        tester.widget<Text>(find.text('Sky').last).style?.color;
+
+    await tester.pumpWidget(_buildApp(theme: AppTheme.dark()));
+    await tester.pumpAndSettle();
+    expect(labelColor(), AppColors.primary);
+
+    const lavender = Color(0xFFB49CFF);
+    await tester.pumpWidget(_buildApp(theme: AppTheme.dark(accent: lavender)));
+    await tester.pumpAndSettle();
+    expect(labelColor(), lavender);
+  });
+
+  test('the color cache notifies on save and clear', () async {
+    final cache = ActiveStarnyxColorCache(
+      await SharedPreferences.getInstance(),
+    );
+    await cache.saveColor(const Color(0xFF6FD3E8));
+    expect(cache.color.value, const Color(0xFF6FD3E8));
+    await cache.clear();
+    expect(cache.color.value, isNull);
+  });
+
   testWidgets('disableAnimations switches in one frame', (tester) async {
     await tester.pumpWidget(_buildApp(disableAnimations: true));
     await tester.pumpAndSettle();
@@ -177,7 +206,7 @@ void main() {
   });
 }
 
-Widget _buildApp({bool disableAnimations = false}) {
+Widget _buildApp({bool disableAnimations = false, ThemeData? theme}) {
   return EasyLocalization(
     supportedLocales: const <Locale>[Locale('en')],
     fallbackLocale: const Locale('en'),
@@ -186,6 +215,7 @@ Widget _buildApp({bool disableAnimations = false}) {
     child: Builder(
       builder: (context) {
         return MaterialApp(
+          theme: theme,
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,

@@ -417,7 +417,7 @@ class _StarnyxFormPageState extends State<StarnyxFormPage> {
                         AppSpacing.md + mediaQuery.padding.bottom,
                       ),
                       child: isBusy
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: AppSize.cta,
                               child: AppLoadingIndicator(),
                             )

@@ -48,7 +48,7 @@ class AppEmptyState extends StatelessWidget {
               child: AppIcon(
                 icon: icon,
                 size: 28,
-                color: AppColors.primary,
+                color: context.accent,
                 semanticsLabel: title,
               ),
             ),

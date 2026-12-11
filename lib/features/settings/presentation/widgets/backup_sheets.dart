@@ -96,10 +96,10 @@ class _ExportSheetState extends State<_ExportSheet> {
           ),
           child: Row(
             children: <Widget>[
-              const AppIcon(
+              AppIcon(
                 icon: HugeIconsStrokeRounded.strokeRoundedSquareLock02,
                 size: 20,
-                color: AppColors.primary,
+                color: context.accent,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -142,8 +142,8 @@ class _ExportSheetState extends State<_ExportSheet> {
         const SizedBox(height: AppSpacing.md),
         _SheetNote(
           icon: HugeIconsStrokeRounded.strokeRoundedInformationCircle,
-          color: AppColors.primary,
-          textColor: AppColors.primary,
+          color: context.accent,
+          textColor: context.accent,
           text: 'settings.backup_sheet_info'.tr(),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -532,7 +532,7 @@ class _BackupPasswordFieldState extends State<BackupPasswordField> {
                 : border(AppColors.border),
             focusedBorder: hasError
                 ? border(AppColors.destructive, 1.5)
-                : border(AppColors.primary.withValues(alpha: 0.6), 1.5),
+                : border(context.accent.withValues(alpha: 0.6), 1.5),
           ),
         ),
         if (hasError) ...<Widget>[

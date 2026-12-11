@@ -62,7 +62,7 @@ class AppSectionLabel extends StatelessWidget {
                 trailing!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: overline?.copyWith(color: AppColors.primary),
+                style: overline?.copyWith(color: context.accent),
               ),
             ),
           ],

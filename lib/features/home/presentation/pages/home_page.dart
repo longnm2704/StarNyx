@@ -241,6 +241,14 @@ class _HomePageState extends State<HomePage> {
     if (resolvedColor != null) {
       _lastActiveAccentColor = resolvedColor;
       _cacheActiveAccentColor(resolvedColor);
+    } else if (state.status == HomeStatus.success &&
+        state.starnyxs.isEmpty &&
+        _lastSavedAccentColor != null) {
+      // No habits left: the nav goes back to gold.
+      _lastSavedAccentColor = null;
+      if (serviceLocator.isRegistered<ActiveStarnyxColorCache>()) {
+        unawaited(serviceLocator<ActiveStarnyxColorCache>().clear());
+      }
     }
 
     // ── Selection feedback ─────────────────────────────────────────────────

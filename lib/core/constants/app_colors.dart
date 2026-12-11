@@ -45,3 +45,13 @@ abstract final class AppColors {
     '#FF8FA3', // rose
   ];
 }
+
+/// Accent of the whole UI: the active habit's color, gold without one
+/// (STX-F013). Brand surfaces (splash, zodiac wheel, notification icon) keep
+/// [AppColors.primary].
+extension AccentColors on BuildContext {
+  Color get accent => Theme.of(this).colorScheme.primary;
+
+  /// [accent] at 14 %, like [AppColors.primarySoft].
+  Color get accentSoft => accent.withValues(alpha: 0.14);
+}

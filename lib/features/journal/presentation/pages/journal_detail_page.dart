@@ -286,7 +286,7 @@ class _MetaRow extends StatelessWidget {
                 return _Pill(
                   icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
                   label: 'journal.detail_lumen'.tr(args: <String>['$count']),
-                  color: AppColors.primary,
+                  color: context.accent,
                 );
               },
             ),
@@ -356,7 +356,7 @@ class _ReflectionCard extends StatelessWidget {
               if (energy != null)
                 _ReflectionTile(
                   icon: HugeIconsStrokeRounded.strokeRoundedFlash,
-                  color: AppColors.primary,
+                  color: context.accent,
                   label: 'journal.energy_title'.tr(),
                   value: Semantics(
                     label: 'journal.energy_level_semantics'.tr(
@@ -375,7 +375,7 @@ class _ReflectionCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: i <= energy
-                                  ? AppColors.primary
+                                  ? context.accent
                                   : AppColors.track,
                             ),
                           ),
@@ -386,7 +386,7 @@ class _ReflectionCard extends StatelessWidget {
               if (sleep != null)
                 _ReflectionTile(
                   icon: HugeIconsStrokeRounded.strokeRoundedMoon02,
-                  color: AppColors.primary,
+                  color: context.accent,
                   label: 'journal.sleep_title'.tr(),
                   value: Text(
                     formatSleepMinutes(sleep),
@@ -489,10 +489,10 @@ class _ContentCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const AppIcon(
+              AppIcon(
                 icon: HugeIconsStrokeRounded.strokeRoundedNoteEdit,
                 size: 16,
-                color: AppColors.primary,
+                color: context.accent,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
@@ -530,9 +530,9 @@ class _ContentCard extends StatelessWidget {
                 0,
                 AppSpacing.xs,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  left: BorderSide(color: AppColors.primary, width: 3),
+                  left: BorderSide(color: context.accent, width: 3),
                 ),
               ),
               child: Column(
@@ -540,7 +540,7 @@ class _ContentCard extends StatelessWidget {
                 children: <Widget>[
                   AppSectionLabel(
                     'journal.detail_quote_title'.tr(),
-                    color: AppColors.primary,
+                    color: context.accent,
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
@@ -629,13 +629,13 @@ class _StreakSection extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.xs),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.12),
+                        color: context.accent.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: const AppIcon(
+                      child: AppIcon(
                         icon: HugeIconsStrokeRounded.strokeRoundedFire,
                         size: 18,
-                        color: AppColors.primary,
+                        color: context.accent,
                       ),
                     ),
                   ],
