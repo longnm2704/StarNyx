@@ -118,11 +118,9 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
               children: <Widget>[
                 Padding(
                   // Same 56px band the Material app bar used to take.
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xxs,
-                    AppSpacing.xxs,
-                    AppSpacing.pageHorizontal,
-                    AppSpacing.xxs,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageHorizontal,
+                    vertical: AppSpacing.xxs,
                   ),
                   child: AppPageHeader(
                     title: 'journal.detail_title'.tr(),

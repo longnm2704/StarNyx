@@ -1416,7 +1416,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic F-E - Journal
 
-- [ ] **STX-F011**: Journal detail: the title is not centered
+- [x] **STX-F011**: Journal detail: the title is not centered
   - _Must-have · kind:bug · depends on: —_
   - Files: `lib/core/widgets/app_page_header.dart` (`centerTitle` branch ~L54), `journal_detail_page.dart` (~L120–150); also check `journal_editor_page.dart` and `starnyx_form_page.dart`, which use `centerTitle: true`
   - Root cause:

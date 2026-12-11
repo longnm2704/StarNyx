@@ -52,29 +52,22 @@ class AppPageHeader extends StatelessWidget {
           );
 
     if (centerTitle) {
-      return Row(
-        children: <Widget>[
-          back,
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-                ?subtitleText,
-              ],
-            ),
+      // Title is centered against the full row, not the gap between slots.
+      return SizedBox(
+        height: AppSize.iconButton,
+        child: NavigationToolbar(
+          centerMiddle: true,
+          middleSpacing: AppSpacing.xs,
+          leading: back,
+          middle: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(width: AppSpacing.xs),
-          // Mirrors the back circle so the title stays centered.
-          trailing ?? const SizedBox(width: AppSize.iconButton),
-        ],
+          trailing: trailing,
+        ),
       );
     }
 
