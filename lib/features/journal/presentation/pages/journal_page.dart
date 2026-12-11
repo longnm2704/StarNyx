@@ -139,8 +139,8 @@ class _JournalPageState extends State<JournalPage> {
     _bloc.add(JournalStarted(habit.id));
   }
 
-  Future<void> _openEditor() =>
-      JournalEditorPage.open(context, bloc: _bloc, habit: _habit);
+  Future<void> _openEditor({String? hint}) =>
+      JournalEditorPage.open(context, bloc: _bloc, habit: _habit, hint: hint);
 
   Future<void> _onDeletePressed(JournalEntry entry) async {
     final confirmed = await showAppConfirmDialog(
@@ -194,10 +194,14 @@ class _JournalPageState extends State<JournalPage> {
             bottom: false,
             child: Column(
               children: <Widget>[
-                _JournalHeader(
-                  hasHabit: _habit != null,
-                  searchOpen: _searchOpen,
-                  onSearchPressed: _toggleSearch,
+                BlocBuilder<JournalBloc, JournalState>(
+                  buildWhen: (a, b) => a.entries.isEmpty != b.entries.isEmpty,
+                  builder: (context, state) => _JournalHeader(
+                    // Nothing to search while the journal is empty.
+                    hasHabit: _habit != null && state.entries.isNotEmpty,
+                    searchOpen: _searchOpen,
+                    onSearchPressed: _toggleSearch,
+                  ),
                 ),
                 if (_searchOpen)
                   _JournalSearchField(
@@ -288,12 +292,8 @@ class _JournalPageState extends State<JournalPage> {
           );
         }
         if (state.entries.isEmpty) {
-          return _CenteredPadding(
-            child: AppEmptyState(
-              title: 'journal.empty_title'.tr(),
-              message: 'journal.empty_message'.tr(),
-              icon: HabitSymbols.iconFor(habit.icon),
-            ),
+          return _JournalEmptyView(
+            onPromptPressed: (p) => _openEditor(hint: p),
           );
         }
 
@@ -464,6 +464,8 @@ class _ComposeCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'journal.compose_hint'.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
@@ -674,6 +676,129 @@ class JournalEntryCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Habit exists, no entries (STX-N026): gold open-book disc, title, message
+/// and three writing prompts that open the editor with the prompt as hint.
+class _JournalEmptyView extends StatelessWidget {
+  const _JournalEmptyView({required this.onPromptPressed});
+
+  final ValueChanged<String> onPromptPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final prompts = <String>[
+      for (var i = 1; i <= 3; i++) 'journal.prompt_$i'.tr(),
+    ];
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        28,
+        AppSpacing.pageHorizontal,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(
+            child: Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: <Color>[
+                    AppColors.primary.withValues(alpha: 0.18),
+                    AppColors.primary.withValues(alpha: 0.03),
+                  ],
+                ),
+              ),
+              child: const Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  AppIcon(
+                    icon: HugeIconsStrokeRounded.strokeRoundedBookOpen01,
+                    size: 36,
+                    strokeWidth: 1.6,
+                    color: AppColors.primary,
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 12,
+                    child: AppIcon(
+                      icon: HugeIconsStrokeRounded.strokeRoundedSparkles,
+                      size: 12,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'journal.empty_title'.tr(),
+            textAlign: TextAlign.center,
+            style: textTheme.headlineMedium?.copyWith(fontSize: 22),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'journal.empty_message'.tr(),
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppSectionLabel('journal.prompts_title'.tr()),
+          const SizedBox(height: AppSpacing.xs),
+          for (final (i, prompt) in prompts.indexed) ...<Widget>[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            Material(
+              color: AppColors.surfaceLevel1,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                key: Key('journal-prompt-$i'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onPromptPressed(prompt),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            prompt,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        const AppIcon(
+                          icon:
+                              HugeIconsStrokeRounded.strokeRoundedArrowRight01,
+                          size: 16,
+                          color: AppColors.textTertiary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

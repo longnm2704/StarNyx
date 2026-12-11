@@ -315,6 +315,24 @@ void main() {
 
     expect(find.text('Chưa có gì được ghi lại'), findsOneWidget);
     expect(find.byType(JournalEntryCard), findsNothing);
+    expect(find.byKey(const Key('journal-search-button')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('journal-prompt-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('journal-editor-input')), findsOneWidget);
+    expect(find.text('Một việc nhỏ bạn đã làm tốt hôm nay'), findsOneWidget);
+  });
+
+  testWidgets('empty journal fits 320x568 at 2x text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    await _render(tester, _InMemoryJournalEntryRepository([]), habit);
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows error state when entries fail to load', (tester) async {

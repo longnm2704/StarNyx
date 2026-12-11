@@ -7,6 +7,10 @@
     "discard_cancel": "Keep editing"
   },
   "home": {
+    "empty_subtitle": "{days} stars waiting to be lit",
+    "empty_title": "The sky is still empty",
+    "empty_message": "Create your first habit and pick a zodiac sign for it. Each day you do it, that sign lights up.",
+    "empty_action": "Create your first habit",
     "days_left_suffix": {
       "one": "day left",
       "other": "days left"
@@ -101,6 +105,10 @@
     "reminder_at": "Remind at"
   },
   "journal": {
+    "prompts_title": "Prompts to get started",
+    "prompt_1": "What made you feel at peace today?",
+    "prompt_2": "One small thing you did well today",
+    "prompt_3": "Something you want to remember about this day",
     "title": "Journal",
     "empty_title": "Nothing recorded yet",
     "empty_message": "Capture a short note after today's check-in so you can remember how the day felt.",
@@ -263,9 +271,10 @@
     "legend_low": "Less",
     "legend_high": "More",
     "per_habit": "By habit",
-    "empty_title": "No habits yet",
-    "empty_message": "Add your first habit to see an overview of your progress.",
+    "empty_title": "Nothing to show yet",
+    "empty_message": "Add your first habit. Completion rate, streaks and the discipline matrix will appear here once you light your first star.",
     "empty_action": "Create habit",
+    "empty_ring_sub": "No stars yet",
     "error_title": "Couldn't load the overview",
     "error_message": "Something went wrong while reading your data.",
     "retry": "Try again",

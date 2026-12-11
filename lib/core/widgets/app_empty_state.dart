@@ -76,3 +76,62 @@ class AppEmptyState extends StatelessWidget {
     );
   }
 }
+
+/// Title, body and a gold "+" CTA for the Nocturne empty views (STX-N026).
+/// Centered text, a full-width CTA below; the caller supplies page padding.
+class AppEmptyBlock extends StatelessWidget {
+  const AppEmptyBlock({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onActionPressed,
+    super.key,
+    this.titleSize = 22,
+    this.ctaKey,
+  });
+
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onActionPressed;
+  final double titleSize;
+  final Key? ctaKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Column(
+            children: <Widget>[
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: textTheme.headlineMedium?.copyWith(fontSize: titleSize),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        AppPrimaryButton(
+          key: ctaKey,
+          label: actionLabel,
+          icon: HugeIconsStrokeRounded.strokeRoundedAdd01,
+          onPressed: onActionPressed,
+        ),
+      ],
+    );
+  }
+}

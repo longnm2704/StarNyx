@@ -7,6 +7,10 @@
     "discard_cancel": "編集を続ける"
   },
   "home": {
+    "empty_subtitle": "{days}個の星が灯る時を待っています",
+    "empty_title": "空はまだ空っぽです",
+    "empty_message": "最初の習慣を作って、星座を選びましょう。できた日ごとに、その星座が輝きます。",
+    "empty_action": "最初の習慣を作る",
     "days_left_suffix": {
       "one": "日残り",
       "other": "日残り"
@@ -101,6 +105,10 @@
     "reminder_at": "リマインド"
   },
   "journal": {
+    "prompts_title": "書き始めのヒント",
+    "prompt_1": "今日、心が安らいだことは何ですか？",
+    "prompt_2": "今日うまくできた小さなこと",
+    "prompt_3": "この日について覚えておきたいこと",
     "title": "ジャーナル",
     "empty_title": "まだ記録がありません",
     "empty_message": "今日のチェックイン後に短いメモを残して、その日の気持ちを覚えておきましょう。",
@@ -263,9 +271,10 @@
     "legend_low": "少ない",
     "legend_high": "多い",
     "per_habit": "習慣ごと",
-    "empty_title": "習慣がありません",
-    "empty_message": "最初の習慣を追加して進捗の概要を見ましょう。",
+    "empty_title": "まだ集計するものがありません",
+    "empty_message": "最初の習慣を追加してください。最初の星を灯すと、達成率・連続日数・マトリクスがここに表示されます。",
     "empty_action": "習慣を作成",
+    "empty_ring_sub": "星はまだありません",
     "error_title": "概要を読み込めませんでした",
     "error_message": "データの読み取り中にエラーが発生しました。",
     "retry": "再試行",

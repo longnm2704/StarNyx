@@ -26,7 +26,13 @@ import 'package:starnyx/features/journal/presentation/widgets/journal_metadata.d
 /// Below the text sit the optional metadata inputs: mood, energy (1–5), sleep
 /// duration and tags. Tapping a selected mood or energy dot clears it.
 class JournalEditorPage extends StatefulWidget {
-  const JournalEditorPage({this.entry, this.date, this.habit, super.key});
+  const JournalEditorPage({
+    this.entry,
+    this.date,
+    this.habit,
+    this.hint,
+    super.key,
+  });
 
   final JournalEntry? entry;
 
@@ -36,6 +42,9 @@ class JournalEditorPage extends StatefulWidget {
   /// Day a new entry is saved for (create mode); null means today.
   final DateTime? date;
 
+  /// Placeholder shown instead of the default hint (a writing prompt).
+  final String? hint;
+
   /// Pushes the editor on top of the current route, sharing [bloc].
   static Future<bool?> open(
     BuildContext context, {
@@ -43,12 +52,18 @@ class JournalEditorPage extends StatefulWidget {
     JournalEntry? entry,
     DateTime? date,
     StarNyx? habit,
+    String? hint,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => BlocProvider<JournalBloc>.value(
           value: bloc,
-          child: JournalEditorPage(entry: entry, date: date, habit: habit),
+          child: JournalEditorPage(
+            entry: entry,
+            date: date,
+            habit: habit,
+            hint: hint,
+          ),
         ),
       ),
     );
@@ -278,7 +293,7 @@ class _JournalEditorPageState extends State<JournalEditorPage> {
                             height: 1.4,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'journal.editor_hint'.tr(),
+                            hintText: widget.hint ?? 'journal.editor_hint'.tr(),
                             hintStyle: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w500,
                               height: 1.4,

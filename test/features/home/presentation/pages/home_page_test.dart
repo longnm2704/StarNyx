@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:starnyx/domain/entities/domain_entities.dart';
 import 'package:starnyx/domain/repositories/domain_repositories.dart';
 import 'package:starnyx/domain/usecases/domain_usecases.dart';
 import 'package:starnyx/features/home/presentation/pages/home_page.dart';
-import 'package:starnyx/core/widgets/core_widgets.dart';
+import 'package:starnyx/features/home/presentation/widgets/home_widgets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -52,11 +53,45 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.byType(AppEmptyState), findsOneWidget);
-      expect(find.text('No habits yet'), findsOneWidget);
-      expect(find.text('Create habit'), findsOneWidget);
+      expect(find.byType(HomeEmptyView), findsOneWidget);
+      expect(find.text('The sky is still empty'), findsOneWidget);
+      expect(find.text('Create your first habit'), findsOneWidget);
     },
   );
+  _emptyViewTests();
+}
+
+void _emptyViewTests() {
+  testWidgets('empty view CTA fires and fits 320x568 at 2x text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    rootBundle.clear();
+    var created = 0;
+
+    await tester.pumpWidget(
+      _buildLocalizedApp(
+        HomeEmptyView(
+          year: 2024,
+          onCreatePressed: () => created++,
+          onProfilePressed: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('366 stars waiting to be lit'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('home-empty-create')));
+    await tester.tap(find.byKey(const Key('home-empty-create')));
+    expect(created, 1);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _buildLocalizedApp(Widget child) {

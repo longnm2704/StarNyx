@@ -181,8 +181,36 @@ void main() {
 
     await _renderOverview(tester, bloc);
 
-    expect(find.text('Chưa có thói quen'), findsOneWidget);
+    expect(find.text('Chưa có gì để thống kê'), findsOneWidget);
+    expect(find.byKey(const Key('overview-range')), findsNothing);
     expect(find.text('Tạo thói quen'), findsOneWidget);
+
+    // The CTA opens StarnyxFormPage (needs the DI container, so only its
+    // presence is checked here).
+    expect(find.byKey(const Key('overview-empty-create')), findsOneWidget);
+  });
+
+  testWidgets('empty view fits 320x568 at 2x text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final bloc = OverviewBloc(
+      loadOverviewStatsUseCase: LoadOverviewStatsUseCase(
+        LoadStarnyxsUseCase(_InMemoryStarNyxRepository()),
+        _InMemoryCompletionRepository(),
+        LoadStarNyxProgressStatsUseCase(
+          _InMemoryStarNyxRepository(),
+          _InMemoryCompletionRepository(),
+        ),
+      ),
+      nowBuilder: () => DateTime(2026, 6, 15, 10),
+    );
+
+    await _renderOverview(tester, bloc);
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders error state when stats fail to load', (tester) async {

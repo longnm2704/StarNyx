@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hugeicons/styles/stroke_rounded.dart';
 import 'package:starnyx/app/di/service_locator.dart';
 import 'package:starnyx/core/constants/core_constants.dart';
 import 'package:starnyx/core/utils/date_utils.dart' as core_date_utils;
@@ -598,27 +597,155 @@ class _SkeletonBlock extends StatelessWidget {
   }
 }
 
+/// No habits (STX-N026): the real layout as a quiet "ghost" (empty ring, 7x26
+/// empty matrix), then the explanation and a create CTA. Habits that exist but
+/// are all unlit keep the normal Overview with zeros.
 class _OverviewEmptyView extends StatelessWidget {
   const _OverviewEmptyView();
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        AppSpacing.lg,
-        AppSpacing.pageHorizontal,
-        AppSpacing.xl,
+    final textTheme = Theme.of(context).textTheme;
+    const side = EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal);
+
+    Widget metric(String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          '0',
+          style: textTheme.titleLarge?.copyWith(color: AppColors.textTertiary),
+        ),
+        Text(label, style: textTheme.labelMedium),
+      ],
+    );
+
+    return ListView(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),
-      child: Column(
-        children: <Widget>[
-          const _OverviewHeader(),
-          const SizedBox(height: AppSpacing.lg),
-          AppEmptyState(
-            icon: HugeIconsStrokeRounded.strokeRoundedChartBarLine,
+      children: <Widget>[
+        const _OverviewHeader(),
+        const SizedBox(height: 18),
+        Padding(
+          padding: side,
+          // ExcludeSemantics: the ghost is decoration, the text below explains.
+          child: ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLevel1,
+                borderRadius: BorderRadius.circular(AppRadius.hero),
+              ),
+              child: Row(
+                children: <Widget>[
+                  SizedBox.square(
+                    dimension: 112,
+                    child: CustomPaint(
+                      painter: const _GhostRingPainter(),
+                      child: Center(
+                        child: Text(
+                          '0%',
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'overview.completion_rate'.tr().toUpperCase(),
+                          style: textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'overview.empty_ring_sub'.tr(),
+                          style: textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.xs,
+                          children: <Widget>[
+                            metric('overview.metric_longest'.tr()),
+                            metric('overview.metric_stars'.tr()),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: side,
+          child: ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLevel1,
+                borderRadius: BorderRadius.circular(AppRadius.hero),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'overview.discipline_matrix'.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${DateTime.now().year}',
+                        style: textTheme.labelMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 26,
+                          crossAxisSpacing: 3,
+                          mainAxisSpacing: 3,
+                        ),
+                    itemCount: 7 * 26,
+                    itemBuilder: (_, _) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLevel2,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Padding(
+          padding: side,
+          child: AppEmptyBlock(
             title: 'overview.empty_title'.tr(),
             message: 'overview.empty_message'.tr(),
             actionLabel: 'overview.empty_action'.tr(),
+            ctaKey: const Key('overview-empty-create'),
             onActionPressed: () async {
               if (!context.isTopRoute) return;
               final result = await StarnyxFormPage.open(context);
@@ -629,10 +756,40 @@ class _OverviewEmptyView extends StatelessWidget {
               }
             },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+/// Empty track plus a dotted inner ring (dash 2 / gap 7).
+class _GhostRingPainter extends CustomPainter {
+  const _GhostRingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final ring = Path()..addOval(Rect.fromCircle(center: center, radius: 48));
+    canvas.drawPath(
+      ring,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..color = AppColors.track,
+    );
+    final dots = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = AppColors.dotMissed;
+    for (final metric in ring.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 9) {
+        canvas.drawPath(metric.extractPath(d, d + 2), dots);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GhostRingPainter old) => false;
 }
 
 class _OverviewErrorView extends StatelessWidget {

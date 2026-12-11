@@ -965,7 +965,7 @@ Tick `[x]` when an issue is done.
 
 ## Epic N-M - Empty States & Secondary Screens
 
-- [ ] **STX-N026**: Empty states for Home, Overview and Journal
+- [x] **STX-N026**: Empty states for Home, Overview and Journal
   - _Must-have · kind:feature · depends on: STX-N007, STX-N011, STX-N012_
   - Design: `11_home_empty.png`, `12_overview_empty.png`, `13_journal_empty.png`; sources `HomeEmpty.dc.html`, `OverviewEmpty.dc.html`, `JournalEmpty.dc.html`
   - Files: `home_body_builder.dart` / `home_shell_view.dart` (no-habit branch), `overview_page.dart`, `journal_page.dart`, `lib/core/widgets/app_empty_state.dart`

@@ -7,6 +7,10 @@
     "discard_cancel": "Tiếp tục sửa"
   },
   "home": {
+    "empty_subtitle": "{days} ngôi sao đang chờ được thắp",
+    "empty_title": "Bầu trời còn trống",
+    "empty_message": "Tạo thói quen đầu tiên và chọn cung hoàng đạo cho nó. Mỗi ngày làm được, cung ấy sẽ sáng lên.",
+    "empty_action": "Tạo thói quen đầu tiên",
     "days_left_suffix": {
       "one": "ngày còn lại",
       "other": "ngày còn lại"
@@ -101,6 +105,10 @@
     "reminder_at": "Nhắc lúc"
   },
   "journal": {
+    "prompts_title": "Gợi ý để bắt đầu",
+    "prompt_1": "Hôm nay điều gì khiến bạn thấy bình an?",
+    "prompt_2": "Một việc nhỏ bạn đã làm tốt hôm nay",
+    "prompt_3": "Điều bạn muốn nhớ về ngày này",
     "title": "Nhật ký",
     "empty_title": "Chưa có gì được ghi lại",
     "empty_message": "Ghi một dòng ngắn sau khi check-in hôm nay để nhớ cảm giác của ngày hôm đó.",
@@ -263,9 +271,10 @@
     "legend_low": "Ít",
     "legend_high": "Nhiều",
     "per_habit": "Theo từng thói quen",
-    "empty_title": "Chưa có thói quen",
-    "empty_message": "Thêm thói quen đầu tiên để xem tổng quan tiến độ.",
+    "empty_title": "Chưa có gì để thống kê",
+    "empty_message": "Thêm thói quen đầu tiên. Tỷ lệ hoàn thành, chuỗi ngày và ma trận kỷ luật sẽ hiện ở đây khi bạn thắp ngôi sao đầu tiên.",
     "empty_action": "Tạo thói quen",
+    "empty_ring_sub": "Chưa có ngôi sao nào",
     "error_title": "Không thể tải tổng quan",
     "error_message": "Đã xảy ra lỗi khi đọc dữ liệu.",
     "retry": "Thử lại",
